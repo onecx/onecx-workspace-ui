@@ -925,8 +925,6 @@ describe('WorkspaceSlotsComponent', () => {
       let items: any = []
       component.quickFilterOptions$!.subscribe((data) => (items = data))
 
-      items[0].value
-
       expect(items[0].value).toEqual('ALL')
     })
   })

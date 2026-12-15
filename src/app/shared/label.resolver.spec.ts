@@ -1,4 +1,9 @@
+import { TestBed } from '@angular/core/testing'
+import { TranslateService } from '@ngx-translate/core'
 import { Observable, of } from 'rxjs'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+
 import { LabelResolver } from './label.resolver'
 
 let labelResolver: LabelResolver
@@ -16,14 +21,24 @@ describe('LabelResolver', () => {
   const routerStateSpy = jasmine.createSpyObj('RouterStateSnapshot', [''])
 
   beforeEach(async () => {
-    labelResolver = new LabelResolver(translateServiceSpy)
-    translateServiceSpy.get.calls.reset()
-    const dataSpy = Object.getOwnPropertyDescriptor(activatedRouteSpy, 'data')?.get as jasmine.Spy<() => {}>
+    TestBed.configureTestingModule({
+      providers: [
+        LabelResolver,
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
+      ]
+    })
+    labelResolver = TestBed.inject(LabelResolver)
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
+    const dataSpy = Object.getOwnPropertyDescriptor(activatedRouteSpy, 'data')?.get as jasmine.Spy<() => object>
     dataSpy.and.returnValue({})
   })
 
   it('should translate if breadcrumb is present', (done: DoneFn) => {
-    const dataSpy = Object.getOwnPropertyDescriptor(activatedRouteSpy, 'data')?.get as jasmine.Spy<() => {}>
+    const dataSpy = Object.getOwnPropertyDescriptor(activatedRouteSpy, 'data')?.get as jasmine.Spy<() => object>
     dataSpy.and.returnValue({
       breadcrumb: 'defined'
     })
@@ -47,7 +62,7 @@ describe('LabelResolver', () => {
 
   it('should return an empty string if neither breadcrumb nor route.routeConfig.path are present', () => {
     const routeConfigSpy = Object.getOwnPropertyDescriptor(activatedRouteSpy, 'routeConfig')?.get as jasmine.Spy<
-      () => {}
+      () => object
     >
     routeConfigSpy.and.returnValue({})
     const result = labelResolver.resolve(activatedRouteSpy, routerStateSpy)

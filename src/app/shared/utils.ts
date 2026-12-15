@@ -33,7 +33,9 @@ const Utils = {
     if (form instanceof FormGroup || form instanceof FormArray) {
       for (const inner in form.controls) {
         const control = form.get(inner)
-        control && this.forceFormValidation(control)
+        if (control) {
+          this.forceFormValidation(control)
+        }
       }
     } else {
       form.markAsDirty()
