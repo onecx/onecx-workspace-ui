@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core'
 import { HttpHeaders } from '@angular/common/http'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -19,6 +19,10 @@ import { MenuItemAPIService, MenuSnapshot } from 'src/app/shared/generated'
   styleUrls: ['./menu-import.component.scss']
 })
 export class MenuImportComponent implements OnInit {
+  private readonly menuApi = inject(MenuItemAPIService)
+  private readonly translate = inject(TranslateService)
+  private readonly msgService = inject(PortalMessageService)
+
   @Input() workspaceName!: string
   @Input() displayDialog = false
   @Output() public hideDialog = new EventEmitter()
@@ -27,12 +31,6 @@ export class MenuImportComponent implements OnInit {
   public menuImportError = false
   public httpHeaders!: HttpHeaders
   private menuItemStructure: MenuSnapshot | undefined
-
-  constructor(
-    private readonly menuApi: MenuItemAPIService,
-    private readonly translate: TranslateService,
-    private readonly msgService: PortalMessageService
-  ) {}
 
   public ngOnInit(): void {
     this.httpHeaders = new HttpHeaders()

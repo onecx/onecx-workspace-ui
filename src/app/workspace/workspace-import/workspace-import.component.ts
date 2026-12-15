@@ -4,6 +4,7 @@ import {
   Input,
   Output,
   EventEmitter,
+  inject,
   OnChanges,
   ChangeDetectionStrategy,
   ChangeDetectorRef
@@ -64,6 +65,14 @@ export type Theme = {
   styleUrls: ['./workspace-import.component.scss']
 })
 export class WorkspaceImportComponent implements OnInit, OnChanges {
+  private readonly user = inject(UserService)
+  private readonly router = inject(Router)
+  private readonly route = inject(ActivatedRoute)
+  private readonly translate = inject(TranslateService)
+  private readonly workspaceApi = inject(WorkspaceAPIService)
+  private readonly msgService = inject(PortalMessageService)
+  private readonly cdr = inject(ChangeDetectorRef)
+
   @Input() displayDialog = false
   @Input() resetDialog = true // provoke the onChange
   @Output() toggleImportDialogEvent = new EventEmitter<boolean>()
@@ -80,15 +89,7 @@ export class WorkspaceImportComponent implements OnInit, OnChanges {
   public hasPermission = false
   public importResponse: ImportResponse | undefined = undefined
 
-  constructor(
-    private readonly user: UserService,
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-    private readonly translate: TranslateService,
-    private readonly workspaceApi: WorkspaceAPIService,
-    private readonly msgService: PortalMessageService,
-    private readonly cdr: ChangeDetectorRef
-  ) {
+  constructor() {
     this.steps = [
       { label: this.translate.instant('WORKSPACE_IMPORT.CHOOSE_FILE') },
       { label: this.translate.instant('WORKSPACE_IMPORT.PREVIEW') },

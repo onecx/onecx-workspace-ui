@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnChanges } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output, OnChanges } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -39,6 +39,11 @@ import { ChangeMode, Role } from '../workspace-roles/workspace-roles.component'
   templateUrl: './workspace-role-detail.component.html'
 })
 export class WorkspaceRoleDetailComponent implements OnChanges {
+  private readonly wRoleApi = inject(WorkspaceRolesAPIService)
+  private readonly user = inject(UserService)
+  private readonly translate = inject(TranslateService)
+  private readonly msgService = inject(PortalMessageService)
+
   @Input() workspace!: Workspace | undefined
   @Input() role: Role | undefined
   @Input() roles: Role[] = []
@@ -49,12 +54,7 @@ export class WorkspaceRoleDetailComponent implements OnChanges {
   public dateFormat = 'M/d/yy, hh:mm:ss a'
   public formGroupRole: FormGroup
 
-  constructor(
-    private readonly wRoleApi: WorkspaceRolesAPIService,
-    private readonly user: UserService,
-    private readonly translate: TranslateService,
-    private readonly msgService: PortalMessageService
-  ) {
+  constructor() {
     this.dateFormat = this.user.lang$.getValue() === 'de' ? 'dd.MM.yyyy HH:mm:ss' : 'M/d/yy, hh:mm:ss a'
     this.formGroupRole = new FormGroup({
       id: new FormControl(null),
@@ -68,7 +68,11 @@ export class WorkspaceRoleDetailComponent implements OnChanges {
     if (this.role) {
       this.formGroupRole.controls['name'].patchValue(this.role.name)
       this.formGroupRole.controls['description'].patchValue(this.role.description)
-      this.changeMode === 'VIEW' ? this.formGroupRole.disable() : this.formGroupRole.enable()
+      if (this.changeMode === 'VIEW') {
+        this.formGroupRole.disable()
+      } else {
+        this.formGroupRole.enable()
+      }
     }
   }
 

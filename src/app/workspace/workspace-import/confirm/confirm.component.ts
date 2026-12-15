@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output, OnInit } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -26,9 +26,10 @@ import { ImportWorkspace } from '../workspace-import.component'
   templateUrl: './confirm.component.html'
 })
 export class ConfirmComponent implements OnInit {
+  private readonly workspaceApi = inject(WorkspaceAPIService)
+
   @Input() public importWorkspace: ImportWorkspace | undefined
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  @Input() public importResponse: {} | undefined
+  @Input() public importResponse: object | undefined
 
   @Output() public isLoading = new EventEmitter<boolean>(true)
   @Output() public isFormValide = new EventEmitter<boolean>()
@@ -43,8 +44,6 @@ export class ConfirmComponent implements OnInit {
   public themeName?: string
   public baseUrl?: string
   public mandatory?: boolean
-
-  constructor(private readonly workspaceApi: WorkspaceAPIService) {}
 
   public ngOnInit(): void {
     if (this.importWorkspace) {
