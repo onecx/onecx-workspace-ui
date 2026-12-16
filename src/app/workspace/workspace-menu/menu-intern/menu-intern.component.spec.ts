@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideRouter } from '@angular/router'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { provideRouter } from '@angular/router'
+import { TranslateService } from '@ngx-translate/core'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuInternComponent } from './menu-intern.component'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 
 describe('MenuInternComponent', () => {
   let component: MenuInternComponent
@@ -13,20 +15,21 @@ describe('MenuInternComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        MenuInternComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [MenuInternComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
-        provideRouter([{ path: '', component: MenuInternComponent }])
+        provideRouter([{ path: '', component: MenuInternComponent }]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {

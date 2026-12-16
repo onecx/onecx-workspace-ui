@@ -2,10 +2,9 @@ import { TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom } from 'rxjs'
 
-import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-utils'
 import { CONFIG_KEY, MfeInfo } from '@onecx/angular-integration-interface'
 import {
   AppStateServiceMock,
@@ -13,9 +12,11 @@ import {
   provideAppStateServiceMock,
   provideConfigurationServiceMock
 } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-utils'
+import { Config, Workspace } from '@onecx/integration-interface'
 
 import { OneCXVersionInfoComponent, Version } from './version-info.component'
-import { Config, Workspace } from '@onecx/integration-interface'
 
 const workspace1: Partial<Workspace> = {
   id: 'w1',
@@ -55,22 +56,23 @@ describe('OneCXVersionInfoComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        OneCXVersionInfoComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXVersionInfoComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideAppStateServiceMock(),
         provideConfigurationServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     // Initialize Mocks
     mockConfigurationService = TestBed.inject(ConfigurationServiceMock)

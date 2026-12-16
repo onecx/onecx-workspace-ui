@@ -1,9 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormControl, FormGroup } from '@angular/forms'
 import { provideRouter } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { Workspace } from 'src/app/shared/generated'
 import { WorkspaceContactComponent } from './workspace-contact.component'
@@ -49,22 +51,23 @@ describe('WorkspaceContactComponent', () => {
     }
   }
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceContactComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspaceContactComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: '', component: WorkspaceContactComponent }])
+        provideRouter([{ path: '', component: WorkspaceContactComponent }]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
-  }))
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
+  })
 
   beforeEach(() => {
     initializeComponent()

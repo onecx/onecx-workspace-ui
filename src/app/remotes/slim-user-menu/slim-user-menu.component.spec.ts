@@ -2,11 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { NoopAnimationsModule } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject, Subject, throwError } from 'rxjs'
 
-import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
-import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { AppStateService, Capability } from '@onecx/angular-integration-interface'
 import {
   provideAppStateServiceMock,
   provideShellCapabilityServiceMock,
@@ -14,9 +13,10 @@ import {
   ShellCapabilityServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
-import { AppStateService, Capability } from '@onecx/angular-integration-interface'
 import { Workspace } from '@onecx/integration-interface'
-import { TestbedHarnessEnvironment } from '@onecx/angular-testing'
+import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
+import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { provideTranslateTestingService, TestbedHarnessEnvironment } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -105,20 +105,17 @@ describe('OneCXSlimUserMenuComponent', () => {
   let userServiceMock: UserServiceMock
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        OneCXSlimUserMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en'),
-        NoopAnimationsModule
-      ],
+      imports: [OneCXSlimUserMenuComponent, NoopAnimationsModule],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideShellCapabilityServiceMock(),
         provideAppStateServiceMock(),
         provideUserServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: MenuService, useValue: menuServiceSpy },
         // MenuItemService is providedIn 'root', so a root-level useValue applies to the component.
         { provide: MenuItemService, useValue: menuItemServiceSpy },
@@ -139,6 +136,8 @@ describe('OneCXSlimUserMenuComponent', () => {
     menuItemServiceSpy.mapMenuItemsToSlimMenuItems.and.returnValue([])
     menuItemServiceSpy.constructMenuItems.and.returnValue([])
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     userServiceMock = TestBed.inject(UserServiceMock)
     userServiceMock.lang$.next('en')
     ShellCapabilityServiceMock.setCapabilities([Capability.CURRENT_LOCATION_TOPIC])

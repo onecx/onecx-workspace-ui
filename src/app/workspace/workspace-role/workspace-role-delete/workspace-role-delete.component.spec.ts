@@ -1,15 +1,16 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
 
 import { PortalMessageService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { WorkspaceRolesAPIService } from 'src/app/shared/generated'
-import { Role } from '../workspace-roles/workspace-roles.component'
 import { WorkspaceRoleDeleteComponent } from './workspace-role-delete.component'
+import { Role } from '../workspace-roles/workspace-roles.component'
 
 const wRole: Role = {
   name: 'role name',
@@ -31,14 +32,16 @@ describe('WorkspaceRoleDeleteComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceRoleDeleteComponent,
-        TranslateTestingModule.withTranslations({
+      imports: [WorkspaceRoleDeleteComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideNoopAnimations(),
+        provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations()]
+        })
+      ]
     })
       .overrideComponent(WorkspaceRoleDeleteComponent, {
         add: {
@@ -49,6 +52,9 @@ describe('WorkspaceRoleDeleteComponent', () => {
         }
       })
       .compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {

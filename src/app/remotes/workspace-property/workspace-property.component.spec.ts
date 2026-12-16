@@ -1,12 +1,11 @@
-import { TestBed, waitForAsync } from '@angular/core/testing'
 import { AsyncPipe } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { TestBed, waitForAsync } from '@angular/core/testing'
 import { NoopAnimationsModule } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom } from 'rxjs'
 
-import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-utils'
 import { CONFIG_KEY, UserService } from '@onecx/angular-integration-interface'
 import {
   AppStateServiceMock,
@@ -16,9 +15,11 @@ import {
   provideUserServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-utils'
+import { Config, Workspace } from '@onecx/integration-interface'
 
 import { OneCXDisplayWorkspacePropertyComponent } from './workspace-property.component'
-import { Config, Workspace } from '@onecx/integration-interface'
 
 const workspace1: Partial<Workspace> = {
   id: 'w1',
@@ -59,28 +60,29 @@ describe('OneCXDisplayWorkspacePropertyComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [],
-      imports: [
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en'),
-        NoopAnimationsModule
-      ],
+      imports: [NoopAnimationsModule],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideAppStateServiceMock(),
         provideConfigurationServiceMock(),
         provideUserServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig }
       ]
     })
       .overrideComponent(OneCXDisplayWorkspacePropertyComponent, {
         set: {
-          imports: [TranslateTestingModule, AsyncPipe]
+          imports: [AsyncPipe]
         }
       })
       .compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     // Initialize Mocks
     mockConfigurationService = TestBed.inject(ConfigurationServiceMock)

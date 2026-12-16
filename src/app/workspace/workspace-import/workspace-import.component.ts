@@ -15,7 +15,7 @@ import { MenuItem } from 'primeng/api'
 
 import { ButtonModule } from 'primeng/button'
 import { DialogModule } from 'primeng/dialog'
-import { StepsModule } from 'primeng/steps'
+import { StepperModule } from 'primeng/stepper'
 import { TooltipModule } from 'primeng/tooltip'
 
 import { PortalMessageService, UserService } from '@onecx/angular-integration-interface'
@@ -54,7 +54,7 @@ export type Theme = {
     TranslateModule,
     ButtonModule,
     DialogModule,
-    StepsModule,
+    StepperModule,
     TooltipModule,
     ChooseFileComponent,
     ConfirmComponent,

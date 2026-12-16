@@ -337,8 +337,8 @@ export class MenuDetailComponent implements OnChanges {
     }
   }
 
-  public onTabChange(e: string | number): void {
-    this.selectedTabIndex = typeof e === 'number' ? e.toString() : e
+  public onTabChange(e: string | number | undefined): void {
+    this.selectedTabIndex = typeof e === 'number' ? e.toString() : (e as string)
     this.prepareLanguagePanel()
   }
 

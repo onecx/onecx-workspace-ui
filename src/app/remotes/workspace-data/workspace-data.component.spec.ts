@@ -3,14 +3,15 @@ import { AsyncPipe } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
 
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
 import { provideAppConfigServiceMock } from '@onecx/angular-integration-interface/mocks'
 
 import { SearchWorkspacesResponse, Workspace, WorkspaceAPIService } from 'src/app/shared/generated'
 import { OneCXWorkspaceDataComponent } from './workspace-data.component'
+import { TranslateService } from '@ngx-translate/core'
 
 const workspace1: Workspace = {
   id: 'w1',
@@ -50,29 +51,28 @@ describe('OneCXWorkspaceDataComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [],
-      imports: [
-        OneCXWorkspaceDataComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXWorkspaceDataComponent, AsyncPipe],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideAppConfigServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig }
       ]
     })
       .overrideComponent(OneCXWorkspaceDataComponent, {
         set: {
-          imports: [TranslateTestingModule, AsyncPipe],
           providers: [{ provide: WorkspaceAPIService, useValue: workspaceApiSpy }]
         }
       })
       .compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     workspaceApiSpy.searchWorkspaces.calls.reset()
     workspaceApiSpy.getWorkspaceByName.calls.reset()
   })

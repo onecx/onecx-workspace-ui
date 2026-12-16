@@ -1,18 +1,17 @@
-import { Component } from '@angular/core'
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing'
 import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { Component } from '@angular/core'
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing'
 import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms'
 import { By } from '@angular/platform-browser'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute, ActivatedRouteSnapshot, provideRouter } from '@angular/router'
 import { BehaviorSubject, of, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
 import { PortalMessageService, UserService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
-import { MenuDetailComponent } from './menu-detail.component'
 import {
   WorkspaceMenuItem,
   WorkspaceProductAPIService,
@@ -23,7 +22,7 @@ import {
   Scope,
   Target
 } from 'src/app/shared/generated'
-import { MenuURL } from './menu-detail.component'
+import { MenuDetailComponent, MenuURL } from './menu-detail.component'
 
 const form = new FormGroup({
   parentItemId: new FormControl('some parent id'),
@@ -158,33 +157,23 @@ describe('MenuDetailComponent', () => {
   beforeEach(waitForAsync(() => {
     mockUserService = { lang$: new BehaviorSubject('de') }
     TestBed.configureTestingModule({
-      imports: [
-        MenuDetailComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [MenuDetailComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideRouter([{ path: '', component: MenuDetailComponent }]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Location, useValue: locationSpy },
-        { provide: UserService, useValue: mockUserService }
+        { provide: UserService, useValue: mockUserService },
+        { provide: PortalMessageService, useValue: msgServiceSpy },
+        { provide: WorkspaceProductAPIService, useValue: wProductApiServiceSpy },
+        { provide: MenuItemAPIService, useValue: menuApiServiceSpy }
       ]
-    })
-    // WorkspaceProductAPIService and MenuItemAPIService use `providedIn: 'any'`, which TestBed
-    // providers do not reliably override for standalone components - add providers on the component itself.
-    TestBed.overrideComponent(MenuDetailComponent, {
-      add: {
-        providers: [
-          { provide: PortalMessageService, useValue: msgServiceSpy },
-          { provide: WorkspaceProductAPIService, useValue: wProductApiServiceSpy },
-          { provide: MenuItemAPIService, useValue: menuApiServiceSpy }
-        ]
-      }
     })
     TestBed.compileComponents()
 

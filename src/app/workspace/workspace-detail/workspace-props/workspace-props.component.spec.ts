@@ -1,16 +1,17 @@
-import { SimpleChanges } from '@angular/core'
-import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { SimpleChanges } from '@angular/core'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 
-import { SlotService } from '@onecx/angular-remote-components'
-import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
 import { UserService, WorkspaceService } from '@onecx/angular-integration-interface'
 import { provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { SlotService } from '@onecx/angular-remote-components'
+import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import {
   ExtendedTheme,
@@ -102,18 +103,16 @@ describe('WorkspacePropsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        WorkspacePropsComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspacePropsComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideRouter([]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         // Provide the granting mock at root level: the *ocxIfPermission directive resolves its
         // checker via HAS_PERMISSION_CHECKER (wired by AngularAcceleratorModule at the module
         // injector), which falls back to the root UserService - so it must be this mock.
@@ -132,6 +131,9 @@ describe('WorkspacePropsComponent', () => {
         }
       })
       .compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(() => {

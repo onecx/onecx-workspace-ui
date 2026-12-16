@@ -2,14 +2,15 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 
 import { PortalMessageService, UserService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { Slot, SlotAPIService } from 'src/app/shared/generated'
-import { ExtendedSlot, ExtendedComponent, PSSlot } from '../workspace-slots/workspace-slots.component'
 import { WorkspaceSlotDetailComponent } from './workspace-slot-detail.component'
+import { ExtendedSlot, ExtendedComponent, PSSlot } from '../workspace-slots/workspace-slots.component'
 
 describe('WorkspaceSlotDetailComponent', () => {
   let component: WorkspaceSlotDetailComponent
@@ -33,17 +34,15 @@ describe('WorkspaceSlotDetailComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceSlotDetailComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspaceSlotDetailComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: UserService, useValue: mockUserService }
       ]
     })
@@ -56,6 +55,9 @@ describe('WorkspaceSlotDetailComponent', () => {
         }
       })
       .compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     msgServiceSpy.success.calls.reset()
     msgServiceSpy.error.calls.reset()
@@ -613,6 +615,15 @@ describe('WorkspaceSlotDetailComponent', () => {
         }
       ]
       component.psComponents = [
+        {
+          productName: 'product1',
+          appId: 'app1',
+          name: 'comp1',
+          changes: false,
+          exists: true,
+          undeployed: false,
+          deprecated: false
+        },
         {
           productName: 'product2',
           appId: 'app2',

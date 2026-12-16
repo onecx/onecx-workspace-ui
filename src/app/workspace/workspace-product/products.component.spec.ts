@@ -1,19 +1,19 @@
-import { SimpleChanges } from '@angular/core'
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { SimpleChanges } from '@angular/core'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { FormBuilder, FormArray, FormControl, FormGroup } from '@angular/forms'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs'
 
+import { MfeInfo } from '@onecx/integration-interface'
 import {
   AppStateService,
   PortalMessageService,
   UserService,
   WorkspaceService
 } from '@onecx/angular-integration-interface'
-import { MfeInfo } from '@onecx/integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import {
   Product,
@@ -218,17 +218,15 @@ describe('WorkspaceProductComponent', () => {
   beforeEach(waitForAsync(() => {
     mockAppState = { currentMfe$: of(mfeInfo) }
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceProductComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspaceProductComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: AppStateService, useValue: mockAppState },
         { provide: WorkspaceService, useValue: workspaceServiceSpy },
         { provide: UserService, useValue: mockUserService }

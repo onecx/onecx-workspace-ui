@@ -1,21 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
-import { provideRouter, Router } from '@angular/router'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { provideRouter, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
 
 import { AppConfigService } from '@onecx/angular-integration-interface'
-import {
-  RemoteComponentConfig,
-  REMOTE_COMPONENT_CONFIG,
-  SLOT_SERVICE,
-  SlotService
-} from '@onecx/angular-remote-components'
-import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
 import {
   AppConfigServiceMock,
   AppStateServiceMock,
@@ -24,6 +16,14 @@ import {
   provideUserServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
+import {
+  RemoteComponentConfig,
+  REMOTE_COMPONENT_CONFIG,
+  SLOT_SERVICE,
+  SlotService
+} from '@onecx/angular-remote-components'
+import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { UserProfile, Workspace } from '@onecx/integration-interface'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
@@ -77,13 +77,7 @@ describe('OneCXUserAvatarMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXUserAvatarMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXUserAvatarMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -91,6 +85,10 @@ describe('OneCXUserAvatarMenuComponent', () => {
         provideUserServiceMock(),
         provideAppStateServiceMock(),
         provideAppConfigServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
         { provide: SlotService, useClass: SlotServiceMock },
         provideRouter([{ path: 'admin/user-profile', component: OneCXUserAvatarMenuComponent }])
@@ -107,6 +105,9 @@ describe('OneCXUserAvatarMenuComponent', () => {
         ]
       }
     })
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     appConfigMock = TestBed.inject(AppConfigServiceMock)
     userMock = TestBed.inject(UserServiceMock)

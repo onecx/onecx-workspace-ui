@@ -1,17 +1,18 @@
-import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
+import { Workspace } from '@onecx/integration-interface'
+import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
 import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
-import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { Workspace } from '@onecx/integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
-import { OneCXCurrentWorkspaceLogoComponent } from './current-workspace-logo.component'
 import { RefType } from 'src/app/shared/generated'
+import { OneCXCurrentWorkspaceLogoComponent } from './current-workspace-logo.component'
 
 const workspace1: Partial<Workspace> = {
   id: 'w1',
@@ -45,23 +46,23 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXCurrentWorkspaceLogoComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXCurrentWorkspaceLogoComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideAppStateServiceMock(),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
-        { provide: SlotService, useClass: SlotServiceMock }
+        { provide: SlotService, useClass: SlotServiceMock },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     mockAppStateService = TestBed.inject(AppStateServiceMock)
     mockAppStateService.currentWorkspace$.publish({
       workspaceName: workspace1.workspaceName,

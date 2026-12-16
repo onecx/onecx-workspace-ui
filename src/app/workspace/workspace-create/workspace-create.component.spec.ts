@@ -3,13 +3,14 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { FormControl, FormGroup, Validators } from '@angular/forms'
 import { provideRouter, Router } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 
+import { PortalMessageService, ThemeService } from '@onecx/angular-integration-interface'
 import { SlotService } from '@onecx/angular-remote-components'
 import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
-import { PortalMessageService, ThemeService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { ProductAPIService, Workspace, WorkspaceAPIService } from 'src/app/shared/generated'
 import { Theme, WorkspaceCreateComponent } from './workspace-create.component'
@@ -47,22 +48,23 @@ describe('WorkspaceCreateComponent', () => {
   beforeEach(waitForAsync(() => {
     mockThemeService = new MockThemeService()
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceCreateComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspaceCreateComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideRouter([{ path: '', component: WorkspaceCreateComponent }]),
         { provide: ThemeService, useValue: mockThemeService },
-        { provide: SlotService, useClass: SlotServiceMock }
+        { provide: SlotService, useClass: SlotServiceMock },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {

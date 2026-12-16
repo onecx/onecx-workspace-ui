@@ -5,14 +5,14 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter, Router } from '@angular/router'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
 import { Menubar } from 'primeng/menubar'
 import { PrimeIcons } from 'primeng/api'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
-import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
 import { provideAppStateServiceMock, provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -60,13 +60,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXHorizontalMainMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXHorizontalMainMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -75,7 +69,11 @@ describe('OneCXHorizontalMainMenuComponent', () => {
         provideUserServiceMock(),
         provideAppStateServiceMock(),
         { provide: MenuService, useValue: menuServiceSpy },
-        { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig }
+        { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 

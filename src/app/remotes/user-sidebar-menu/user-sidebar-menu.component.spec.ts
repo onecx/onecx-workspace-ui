@@ -1,17 +1,13 @@
-import { TestBed } from '@angular/core/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
-
 import { PrimeIcons } from 'primeng/api'
 
-import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
-import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
 import {
   AppConfigServiceMock,
   AppStateServiceMock,
@@ -20,6 +16,9 @@ import {
   provideUserServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
+import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
+import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { UserProfile, Workspace } from '@onecx/integration-interface'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
@@ -64,13 +63,7 @@ describe('OneCXUserSidebarMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXUserSidebarMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXUserSidebarMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -78,6 +71,10 @@ describe('OneCXUserSidebarMenuComponent', () => {
         provideUserServiceMock(),
         provideAppStateServiceMock(),
         provideAppConfigServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: MenuItemAPIService, useValue: menuItemApiSpy },
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
         { provide: MenuService, useValue: menuServiceSpy },
