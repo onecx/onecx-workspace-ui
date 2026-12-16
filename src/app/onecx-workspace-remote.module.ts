@@ -48,6 +48,7 @@ const routes: Routes = [
     LabelResolver,
     { provide: Configuration, useFactory: apiConfigProvider },
     provideTranslateService({
+      defaultLanguage: 'en',
       loader: provideTranslateLoader(OnecxTranslateLoader),
       missingTranslationHandler: provideMissingTranslationHandler(MultiLanguageMissingTranslationHandler)
     }),

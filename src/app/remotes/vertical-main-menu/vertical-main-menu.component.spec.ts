@@ -4,13 +4,12 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideRouter, Router } from '@angular/router'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, throwError } from 'rxjs'
 
 import { PrimeIcons } from 'primeng/api'
 
 import { AppStateService, Capability } from '@onecx/angular-integration-interface'
-import { RemoteComponentConfig } from '@onecx/angular-remote-components'
 import {
   FakeTopic,
   provideAppConfigServiceMock,
@@ -19,6 +18,8 @@ import {
   provideUserServiceMock,
   ShellCapabilityServiceMock
 } from '@onecx/angular-integration-interface/mocks'
+import { RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -64,13 +65,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        OneCXVerticalMainMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXVerticalMainMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -80,10 +75,16 @@ describe('OneCXVerticalMainMenuComponent', () => {
         provideUserServiceMock(),
         provideAppStateServiceMock(),
         provideShellCapabilityServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: MenuService, useValue: menuServiceSpy }
       ]
     })
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     menuServiceSpy.isActive.and.returnValue(of(true))
     menuServiceSpy.isVisible.and.returnValue(of(true))
     ShellCapabilityServiceMock.setCapabilities([Capability.CURRENT_LOCATION_TOPIC])
