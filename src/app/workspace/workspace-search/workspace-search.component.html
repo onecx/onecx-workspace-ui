@@ -177,7 +177,7 @@
               <p-card
                 [id]="'ws_search_data_grid_row_' + item.name"
                 [style]="{ margin: '0rem;' }"
-                styleClass="cursor-pointer hover:bg-gray-200 text-center m-2 p-1"
+                class="cursor-pointer hover:bg-gray-200 text-center m-2 p-1"
                 [attr.aria-label]="item.displayName"
                 [routerLink]="['./', item.name]"
                 (keydown.enter)="$any($event.target).click()"

@@ -185,7 +185,7 @@
             <p-card
               [id]="'ws_roles_grid_row_' + item.id"
               [style]="{ margin: '0rem;' }"
-              styleClass="relative hover:bg-gray-200 text-center m-2 p-1 cursor-pointer"
+              class="relative hover:bg-gray-200 text-center m-2 p-1 cursor-pointer"
               [attr.aria-label]="'DIALOG.ROLE.HEADER.' + (hasEditPermission ? 'EDIT' : 'VIEW') | translate"
               (click)="onEditRole($event, item)"
               (keydown.enter)="$any($event.target).click()"

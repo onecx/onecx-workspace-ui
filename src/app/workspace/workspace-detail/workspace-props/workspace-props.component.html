@@ -69,7 +69,7 @@
               #wsThemeName
               id="ws_detail_props_item_theme"
               formControlName="theme"
-              styleClass="w-full inputgroup-dropdown-with-link input-field-correction"
+              class="w-full inputgroup-dropdown-with-link input-field-correction"
               [options]="checkAndExtendThemes(themes())"
               optionLabel="displayName"
               optionValue="name"
@@ -186,7 +186,7 @@
           id="ws_detail_props_item_home_page"
           inputId="ws_detail_props_item_home_page_input"
           formControlName="homePage"
-          styleClass="w-full inputgroup-dropdown-with-link input-field-correction"
+          class="w-full inputgroup-dropdown-with-link input-field-correction"
           (onClick)="onOpenProductPaths()"
           [options]="productPaths()"
           [appendTo]="'body'"

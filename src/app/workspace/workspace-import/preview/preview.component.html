@@ -33,7 +33,7 @@
             <p-select
               id="ws_import_preview_theme"
               formControlName="theme"
-              styleClass="w-full inputgroup-dropdown-with-link input-field-correction"
+              class="w-full inputgroup-dropdown-with-link input-field-correction"
               [options]="checkAndExtendThemes(themes)"
               optionLabel="displayName"
               optionValue="name"
@@ -90,7 +90,7 @@
     <div class="flex justify-content-center align-items-center">
       <p-checkbox
         inputId="ws_import_preview_mandatory"
-        styleClass="cursor-pointer shadow-none"
+        class="cursor-pointer shadow-none"
         formControlName="mandatory"
         [binary]="true"
         (onChange)="onModelChange()"
@@ -144,7 +144,7 @@
       <p-tabpanel value="0">
         <div class="max-h-13rem overflow-auto">
           <p-tree
-            styleClass="p-0"
+            class="p-0"
             id="ws_import_preview_menu_not_exist"
             [value]="menuItems"
             [emptyMessage]="'DIALOG.MENU.MENU_NOT_EXIST' | translate"
