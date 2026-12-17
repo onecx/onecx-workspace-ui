@@ -19,11 +19,8 @@
     [chooseLabel]="'ACTIONS.CHOOSE' | translate"
   />
   @if (importError) {
-    <p-message
-      styleClass="mt-4 w-fit"
-      id="ws_import_choose_file_upload_error"
-      severity="error"
-      [text]="validationErrorCause"
-    ></p-message>
+    <p-message styleClass="mt-4 w-fit" id="ws_import_choose_file_upload_error" severity="error">{{
+      validationErrorCause
+    }}</p-message>
   }
 </div>

@@ -12,21 +12,15 @@
   <ocx-content class="ocx-content">
     @if (loading) {
       <div class="p-1">
-        <p-message
-          id="ws_detail_loading_message"
-          severity="info"
-          styleClass="m-3 w-fit"
-          [text]="'ACTIONS.LOADING' | translate"
-        ></p-message>
+        <p-message id="ws_detail_loading_message" severity="info" styleClass="m-3 w-fit">{{
+          'ACTIONS.LOADING' | translate
+        }}</p-message>
       </div>
     } @else if (exceptionKey) {
       <div class="p-1">
-        <p-message
-          id="ws_detail_error_message"
-          severity="error"
-          styleClass="m-3 w-fit"
-          [text]="exceptionKey | translate"
-        ></p-message>
+        <p-message id="ws_detail_error_message" severity="error" styleClass="m-3 w-fit">{{
+          exceptionKey | translate
+        }}</p-message>
       </div>
     } @else {
       <p-tabs [lazy]="false" [(value)]="selectedTabIndex" (valueChange)="onTabChange($event, workspace)">

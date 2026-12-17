@@ -12,12 +12,9 @@
   @let exceptionMessage = exceptionKey();
 
   @if (exceptionMessage) {
-    <p-message
-      id="ws_roles_message_error"
-      severity="error"
-      styleClass="m-3 w-fit"
-      [text]="exceptionMessage | translate"
-    ></p-message>
+    <p-message id="ws_roles_message_error" severity="error" styleClass="m-3 w-fit">{{
+      exceptionMessage | translate
+    }}</p-message>
   } @else {
     <div class="px-3">
       <!-- HEADER -->
@@ -28,20 +25,14 @@
         @if (!isComponentDefined || loadingIamRoles() || wsLoading()) {
           <div id="ws_roles_messages">
             @if (isComponentDefined && (loadingIamRoles() || wsLoading())) {
-              <p-message
-                id="ws_roles_message_loading"
-                styleClass="w-fit"
-                severity="info"
-                [text]="'ACTIONS.LOADING' | translate"
-              ></p-message>
+              <p-message id="ws_roles_message_loading" styleClass="w-fit" severity="info">{{
+                'ACTIONS.LOADING' | translate
+              }}</p-message>
             }
             @if (!isComponentDefined) {
-              <p-message
-                id="ws_roles_exception_component_not_exist"
-                styleClass="w-fit"
-                severity="error"
-                [text]="'EXCEPTIONS.NOT_FOUND.IAM_COMPONENT' | translate"
-              ></p-message>
+              <p-message id="ws_roles_exception_component_not_exist" styleClass="w-fit" severity="error">{{
+                'EXCEPTIONS.NOT_FOUND.IAM_COMPONENT' | translate
+              }}</p-message>
             }
           </div>
         } @else {

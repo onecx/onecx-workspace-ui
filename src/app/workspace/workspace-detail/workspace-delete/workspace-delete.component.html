@@ -15,12 +15,9 @@
       <div class="pi pi-question-circle text-3xl danger-action-text"></div>
       <div class="flex flex-column row-gap-3">
         @if (workspace?.mandatory) {
-          <p-message
-            id="th_delete_reject_mandatory_message"
-            styleClass="w-fit"
-            severity="info"
-            [text]="'ACTIONS.DELETE.WORKSPACE.MESSAGE.REJECT_MANDATORY' | translate"
-          ></p-message>
+          <p-message id="th_delete_reject_mandatory_message" styleClass="w-fit" severity="info">{{
+            'ACTIONS.DELETE.WORKSPACE.MESSAGE.REJECT_MANDATORY' | translate
+          }}</p-message>
         } @else if (!workspace?.mandatory) {
           <div class="flex flex-column row-gap-2">
             <div id="ws_delete_message" class="font-bold">
@@ -35,12 +32,9 @@
               </div>
             </div>
             @if (workspace?.operator) {
-              <p-message
-                id="ws_delete_operator_hint"
-                severity="info"
-                styleClass="mt-1 w-fit"
-                [text]="'ACTIONS.DELETE.WORKSPACE.MESSAGE.INFO_OPERATOR' | translate"
-              ></p-message>
+              <p-message id="ws_delete_operator_hint" severity="info" styleClass="mt-1 w-fit">{{
+                'ACTIONS.DELETE.WORKSPACE.MESSAGE.INFO_OPERATOR' | translate
+              }}</p-message>
             } @else {
               <div>{{ 'ACTIONS.DELETE.INFO' | translate }}</div>
             }

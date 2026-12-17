@@ -163,12 +163,9 @@
               }
             </ul>
           } @else {
-            <p-message
-              id="ws_import_preview_roles_message"
-              styleClass="w-fit"
-              severity="info"
-              [text]="wrsMessageKey | translate"
-            ></p-message>
+            <p-message id="ws_import_preview_roles_message" styleClass="w-fit" severity="info">{{
+              wrsMessageKey | translate
+            }}</p-message>
           }
         </div>
       </p-tabpanel>
@@ -179,12 +176,9 @@
         @let wpsMessageKey =
           wps.length === 0 ? 'WORKSPACE_IMPORT.VALIDATION.WORKSPACE.PRODUCTS_MISSING' : 'WORKSPACE_IMPORT.PRODUCT_HINT';
         <div class="px-3 max-h-13rem">
-          <p-message
-            id="ws_import_preview_product_message"
-            styleClass="w-fit"
-            severity="info"
-            [text]="wpsMessageKey | translate"
-          ></p-message>
+          <p-message id="ws_import_preview_product_message" styleClass="w-fit" severity="info">{{
+            wpsMessageKey | translate
+          }}</p-message>
           @if (wps.length > 0) {
             <ul id="ws_import_preview_products_list" class="max-h-10rem overflow-auto">
               @for (p of wps; track p) {
