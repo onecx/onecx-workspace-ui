@@ -22,7 +22,6 @@ import { Config, Workspace } from '@onecx/integration-interface'
 import { OneCXDisplayWorkspacePropertyComponent } from './workspace-property.component'
 
 const workspace1: Partial<Workspace> = {
-  id: 'w1',
   workspaceName: 'workspace1',
   displayName: 'Workspace 1'
 }
@@ -179,7 +178,6 @@ describe('OneCXDisplayWorkspacePropertyComponent', () => {
     it('should fall back to workspace property when i18n entry for propertyName is null', async () => {
       mockAppStateService.currentWorkspace$.publish({
         ...workspace1,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         i18n: { displayName: null as any }
       } as Workspace)
       const { component } = await setUp(cfg)

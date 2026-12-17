@@ -19,7 +19,6 @@ import { Config, Workspace } from '@onecx/integration-interface'
 import { OneCXVersionInfoComponent, Version } from './version-info.component'
 
 const workspace1: Partial<Workspace> = {
-  id: 'w1',
   workspaceName: 'workspace1',
   displayName: 'Workspace 1'
 }

@@ -43,7 +43,6 @@ export class MenuService {
   private readonly destroyRef = inject(DestroyRef)
   private readonly userService = inject(UserService)
   private readonly capabilityService = inject(ShellCapabilityService)
-  // eslint-disable-next-line @typescript-eslint/prefer-readonly
   private staticMenuState$ = new StaticMenuStateTopic()
 
   private readonly menuMode$: Observable<MenuMode> = this.userService.profile$.pipe(

@@ -30,7 +30,6 @@ describe('WorkspaceSearchComponent', () => {
 
   let mockAppStateService: AppStateServiceMock
   let router: Router
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let searchWorkspacesSpy: jasmine.Spy
 
   beforeEach(waitForAsync(() => {
@@ -68,7 +67,6 @@ describe('WorkspaceSearchComponent', () => {
     // The module-level useValue override is not honoured by the component's own inject(),
     // so stub the exact instance the component resolved. Done before detectChanges() so the
     // ngOnInit-triggered initial load never reaches the network.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     searchWorkspacesSpy = spyOn((component as any).workspaceApi, 'searchWorkspaces').and.returnValue(of({}))
   }))
 

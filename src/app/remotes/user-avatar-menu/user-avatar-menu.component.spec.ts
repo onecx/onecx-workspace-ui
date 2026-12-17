@@ -383,10 +383,10 @@ describe('OneCXUserAvatarMenuComponent', () => {
     it('should publish an event on logout click', async () => {
       const { component } = await setupWithHarnessAndInit()
 
-      spyOn(component.eventsPublisher$, 'publish')
+      spyOn(component.eventsTopic$, 'publish')
       component.onLogout()
 
-      expect(component.eventsPublisher$.publish).toHaveBeenCalledWith({
+      expect(component.eventsTopic$.publish).toHaveBeenCalledWith({
         type: 'authentication#logoutButtonClicked'
       })
     })
@@ -396,10 +396,10 @@ describe('OneCXUserAvatarMenuComponent', () => {
       const { avatarMenuHarness, component } = await setupWithHarnessAndInit()
       const logoutItem = await avatarMenuHarness.getLogoutMenuItem()
 
-      spyOn(component.eventsPublisher$, 'publish')
+      spyOn(component.eventsTopic$, 'publish')
       await logoutItem.click()
 
-      expect(component.eventsPublisher$.publish).toHaveBeenCalledWith({
+      expect(component.eventsTopic$.publish).toHaveBeenCalledWith({
         type: 'authentication#logoutButtonClicked'
       })
     })

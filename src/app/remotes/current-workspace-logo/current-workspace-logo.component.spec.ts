@@ -15,7 +15,6 @@ import { RefType } from 'src/app/shared/generated'
 import { OneCXCurrentWorkspaceLogoComponent } from './current-workspace-logo.component'
 
 const workspace1: Partial<Workspace> = {
-  id: 'w1',
   workspaceName: 'workspace1',
   displayName: 'Workspace 1',
   // valid hostnames: the ocxSrc directive calls new URL(...) on the logo url and logs

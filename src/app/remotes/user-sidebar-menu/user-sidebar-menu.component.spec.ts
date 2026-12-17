@@ -522,13 +522,13 @@ describe('OneCXUserSidebarMenuComponent', () => {
     it('should publish event on logout click', async () => {
       const { component, sidebarMenuHarness } = await setUpWithHarnessAndInit()
 
-      spyOn(component.eventsPublisher$, 'publish')
+      spyOn(component.eventsTopic$, 'publish')
 
       await sidebarMenuHarness.expandAccordion()
       const panels = await (await sidebarMenuHarness.getPanelMenu())?.getAllPanels()
       await panels![0].click()
 
-      expect(component.eventsPublisher$.publish).toHaveBeenCalledOnceWith({
+      expect(component.eventsTopic$.publish).toHaveBeenCalledOnceWith({
         type: 'authentication#logoutButtonClicked'
       })
     })
