@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
@@ -34,7 +33,6 @@ describe('MenuDeleteComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideRouter([]),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),

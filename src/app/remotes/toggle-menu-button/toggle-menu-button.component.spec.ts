@@ -1,7 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { firstValueFrom, of, ReplaySubject } from 'rxjs'
 
 import { Capability } from '@onecx/angular-integration-interface'
@@ -41,7 +40,6 @@ describe('OneCXToggleMenuButtonComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideUserServiceMock(),
         provideShellCapabilityServiceMock(),
         { provide: MenuService, useValue: menuServiceSpy },

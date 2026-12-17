@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { of, ReplaySubject, throwError } from 'rxjs'
 
 import { AppStateService, Capability, UserService } from '@onecx/angular-integration-interface'
@@ -60,7 +59,6 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideShellCapabilityServiceMock(),
         provideAppStateServiceMock(),
         provideUserServiceMock(),

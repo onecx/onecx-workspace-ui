@@ -5,7 +5,6 @@ import { FormControl, FormGroup, Validators } from '@angular/forms'
 import { provideRouter, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 
 import { PortalMessageService, ThemeService } from '@onecx/angular-integration-interface'
 import { SlotService } from '@onecx/angular-remote-components'
@@ -52,7 +51,6 @@ describe('WorkspaceCreateComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideRouter([{ path: '', component: WorkspaceCreateComponent }]),
         { provide: ThemeService, useValue: mockThemeService },
         { provide: SlotService, useClass: SlotServiceMock },

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject, Subject, throwError } from 'rxjs'
 
@@ -105,17 +105,18 @@ describe('OneCXSlimUserMenuComponent', () => {
   let userServiceMock: UserServiceMock
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [OneCXSlimUserMenuComponent, NoopAnimationsModule],
+      imports: [OneCXSlimUserMenuComponent],
       providers: [
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideNoopAnimations(),
         provideShellCapabilityServiceMock(),
-        provideAppStateServiceMock(),
-        provideUserServiceMock(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
         }),
+        provideUserServiceMock(),
         { provide: MenuService, useValue: menuServiceSpy },
         // MenuItemService is providedIn 'root', so a root-level useValue applies to the component.
         { provide: MenuItemService, useValue: menuItemServiceSpy },
@@ -277,7 +278,7 @@ describe('OneCXSlimUserMenuComponent', () => {
     spyGetMenuItems(component).and.callFake(() => of(fakeResponse))
     triggerWorkspace()
     await flush(fixture)
-    spyOn(component['eventsPublisher'], 'publish')
+    spyOn(component['eventsTopic'], 'publish')
 
     const slimUserMenu = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXSlimUserMenuHarness)
     await slimUserMenu.open()
@@ -285,7 +286,7 @@ describe('OneCXSlimUserMenuComponent', () => {
     expect(items).toHaveSize(1) // Only the logout item
     await items[items.length - 1].click() // Click the logout item
 
-    expect(component['eventsPublisher'].publish).toHaveBeenCalledWith({ type: 'authentication#logoutButtonClicked' })
+    expect(component['eventsTopic'].publish).toHaveBeenCalledWith({ type: 'authentication#logoutButtonClicked' })
   })
 
   describe('displayName$', () => {

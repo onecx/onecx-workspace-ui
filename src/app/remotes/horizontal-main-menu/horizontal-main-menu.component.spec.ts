@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter, Router } from '@angular/router'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
 
@@ -64,7 +63,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideRouter([{ path: 'admin/welcome', component: OneCXHorizontalMainMenuComponent }]),
         provideUserServiceMock(),
         provideAppStateServiceMock(),

@@ -1,7 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom } from 'rxjs'
 
@@ -59,7 +58,6 @@ describe('OneCXVersionInfoComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideAppStateServiceMock(),
         provideConfigurationServiceMock(),
         provideTranslateTestingService({

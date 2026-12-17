@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing'
 import { AsyncPipe } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
 
 import { provideTranslateTestingService } from '@onecx/angular-testing'
@@ -55,7 +54,6 @@ describe('OneCXWorkspaceDataComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideAppConfigServiceMock(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject } from 'rxjs'
 
@@ -60,7 +59,6 @@ describe('OneCXTopbarLogoComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideAppConfigServiceMock(),
         provideAppStateServiceMock(),
         provideTranslateTestingService({

@@ -3,7 +3,6 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { SimpleChanges } from '@angular/core'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { FormBuilder, FormArray, FormControl, FormGroup } from '@angular/forms'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs'
 
 import { MfeInfo } from '@onecx/integration-interface'
@@ -222,7 +221,6 @@ describe('WorkspaceProductComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
