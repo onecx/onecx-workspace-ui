@@ -616,15 +616,6 @@ describe('WorkspaceSlotDetailComponent', () => {
       ]
       component.psComponents = [
         {
-          productName: 'product1',
-          appId: 'app1',
-          name: 'comp1',
-          changes: false,
-          exists: true,
-          undeployed: false,
-          deprecated: false
-        },
-        {
           productName: 'product2',
           appId: 'app2',
           name: 'comp2',

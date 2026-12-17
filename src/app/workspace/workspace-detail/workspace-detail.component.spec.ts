@@ -109,7 +109,7 @@ describe('WorkspaceDetailComponent', () => {
       .overrideComponent(WorkspaceDetailComponent, {
         add: {
           providers: [
-            { provide: BreadcrumbService, useValue: {} },
+            { provide: BreadcrumbService, useValue: { generatedItemsSource: of([]), itemsHandler: of([]) } },
             { provide: UserService, useValue: mockUserService },
             { provide: PortalMessageService, useValue: msgServiceSpy },
             { provide: WorkspaceAPIService, useValue: apiServiceSpy },

@@ -2,7 +2,7 @@ import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { Component } from '@angular/core'
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms'
 import { By } from '@angular/platform-browser'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
@@ -151,12 +151,13 @@ describe('MenuDetailComponent', () => {
   function initTestComponent(): void {
     fixture = TestBed.createComponent(MenuDetailComponent)
     component = fixture.componentInstance
+    component.workspaceId = 'workspaceId'
     fixture.detectChanges()
   }
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     mockUserService = { lang$: new BehaviorSubject('de') }
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [MenuDetailComponent],
       providers: [
         provideHttpClient(),
@@ -175,7 +176,16 @@ describe('MenuDetailComponent', () => {
         { provide: MenuItemAPIService, useValue: menuApiServiceSpy }
       ]
     })
-    TestBed.compileComponents()
+      .overrideComponent(MenuDetailComponent, {
+        set: {
+          providers: [
+            { provide: MenuItemAPIService, useValue: menuApiServiceSpy },
+            { provide: WorkspaceProductAPIService, useValue: wProductApiServiceSpy },
+            { provide: PortalMessageService, useValue: msgServiceSpy }
+          ]
+        }
+      })
+      .compileComponents()
 
     msgServiceSpy.success.calls.reset()
     msgServiceSpy.error.calls.reset()
@@ -184,7 +194,7 @@ describe('MenuDetailComponent', () => {
     menuApiServiceSpy.createMenuItemForWorkspace.calls.reset()
     menuApiServiceSpy.updateMenuItem.calls.reset()
     translateServiceSpy.get.calls.reset()
-  }))
+  })
 
   beforeEach(() => {
     initTestComponent()
@@ -240,7 +250,7 @@ describe('MenuDetailComponent', () => {
       expect(component.getMaxChildrenPosition(item)).toEqual(1)
     })
 
-    it('should get menu item in view mode onChanges with extra ROOT menu url entry', fakeAsync(() => {
+    it('should get menu item in view mode onChanges with extra ROOT menu url entry', async () => {
       const menuItem = { ...mockMenuItems[0], url: '/' }
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(menuItem))
       wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([product]))
@@ -249,10 +259,10 @@ describe('MenuDetailComponent', () => {
       component.displayDetailDialog = true
 
       component.ngOnChanges()
-      tick(300)
+      await fixture.whenStable()
 
       expect(component.menuItem).toEqual(menuItem)
-    }))
+    })
 
     it('should prepare mfe paths for menu items - empty product path', () => {
       component.changeMode = 'VIEW'
@@ -305,7 +315,7 @@ describe('MenuDetailComponent', () => {
       expect(component.menuItem).toBeUndefined()
     })
 
-    it('should call getMenuItem in view mode onChanges and catch error if api call fails', () => {
+    it('should call getMenuItem in view mode onChanges and catch error if api call fails', async () => {
       const errorResponse = { status: 400, statusText: 'Error on getting menu items' }
       menuApiServiceSpy.getMenuItemById.and.returnValue(throwError(() => errorResponse))
       component.changeMode = 'VIEW'
@@ -314,6 +324,7 @@ describe('MenuDetailComponent', () => {
       spyOn(console, 'error')
 
       component.ngOnChanges()
+      await fixture.whenStable()
 
       expect(msgServiceSpy.error).toHaveBeenCalledWith({ summaryKey: 'DIALOG.MENU.MENU_ITEM_NOT_FOUND' })
       expect(console.error).toHaveBeenCalledWith('getMenuItemById', errorResponse)
@@ -328,7 +339,7 @@ describe('MenuDetailComponent', () => {
     })
 
     describe('loadMfeUrls', () => {
-      it('should loadMfeUrls: with product display name', fakeAsync(() => {
+      it('should loadMfeUrls: with product display name', async () => {
         menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
         wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([product]))
         component.changeMode = 'VIEW'
@@ -337,16 +348,16 @@ describe('MenuDetailComponent', () => {
         component.displayDetailDialog = true
 
         component.ngOnChanges()
-        tick(200)
+        await fixture.whenStable()
 
         const controlMfeItems: MenuURL[] = []
         controlMfeItems.push({ mfePath: '/workspace', product: 'MENU_ITEM.URL.UNKNOWN.PRODUCT', isSpecial: true })
         controlMfeItems.push({ mfePath: '', product: 'MENU_ITEM.URL.EMPTY' })
         controlMfeItems.push({ ...microfrontend, mfePath: '/base/path', product: 'display name', isSpecial: false })
         expect(component.mfeItems).toEqual(controlMfeItems)
-      }))
+      })
 
-      it('should display error when trying to loadMfeUrls', () => {
+      it('should display error when trying to loadMfeUrls', async () => {
         const errorResponse = { status: 400, statusText: 'Error on getting workspace products' }
         menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
         wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(throwError(() => errorResponse))
@@ -357,6 +368,7 @@ describe('MenuDetailComponent', () => {
         spyOn(console, 'error')
 
         component.ngOnChanges()
+        await fixture.whenStable()
 
         expect(console.error).toHaveBeenCalledWith('getProductsByWorkspaceId', errorResponse)
       })
@@ -769,12 +781,13 @@ describe('MenuDetailComponent', () => {
     })
 
     it('should assign filtered MenuURL items if query equals microfrontend mfePath', () => {
-      const mf: Microfrontend = {
+      const mf: MenuURL = {
         id: 'id',
         appId: 'appId',
-        basePath: '/path'
+        basePath: '/path',
+        mfePath: '/path'
       }
-      const mockEvent = { originalEvent: new Event('filter'), query: '' }
+      const mockEvent = { originalEvent: new Event('filter'), query: '/path' }
 
       component.mfeItems = [mf]
       component.onFilterPaths(mockEvent)

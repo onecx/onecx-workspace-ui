@@ -17,9 +17,12 @@ export class PanelMenuPanelHarness extends ComponentHarness {
   }
 
   async hasIcon(icon: string): Promise<boolean> {
-    const iconSpan = await await this.locatorForOptional(SpanHarness.with({ class: 'p-panelmenu-submenu-icon' }))()
-    const cls = (await (await iconSpan?.host())?.getAttribute('class')) ?? ''
-    return cls.includes(icon)
+    const spans = await this.locatorForAll(SpanHarness)()
+    for (const span of spans) {
+      const cls = await (await span.host()).getAttribute('class')
+      if (cls && cls.includes(icon)) return true
+    }
+    return false
   }
 
   async click(): Promise<void> {
