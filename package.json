@@ -48,7 +48,6 @@
     "@angular/platform-browser-dynamic": "^20.3.30",
     "@angular/router": "^20.3.30",
     "@ngx-translate/core": "^17.0.0",
-    "@ngx-translate/http-loader": "^17.0.0",
     "@onecx/accelerator": "^7.16.1",
     "@onecx/angular-accelerator": "^7.16.1",
     "@onecx/angular-auth": "^7.16.1",
