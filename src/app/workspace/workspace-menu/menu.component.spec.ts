@@ -666,7 +666,7 @@ describe('MenuComponent', () => {
       component.onCreateMenu()
 
       expect(component.changeMode).toEqual('CREATE')
-      expect(component.menuItem).toEqual(undefined)
+      expect(component.menuItem).toBeUndefined()
       expect(component.displayDetailDialog).toBeTrue()
     })
   })

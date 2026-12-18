@@ -168,7 +168,7 @@ export class MenuDetailComponent implements OnChanges {
           target: Target.Self
         } as MenuItem
         this.fillForm(this.menuItem)
-      } else this.getMenuItem() // edit
+      } else this.getMenuItem().catch((err) => console.error(err)) // edit
     }
   }
 

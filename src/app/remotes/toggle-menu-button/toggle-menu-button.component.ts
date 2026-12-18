@@ -32,7 +32,7 @@ export class OneCXToggleMenuButtonComponent implements ocxRemoteWebcomponent {
 
   private readonly menuService = inject(MenuService)
   private readonly shellCapabilityService = inject(ShellCapabilityService)
-  private staticMenuStatePublisher = new StaticMenuStatePublisher() // NOSONAR
+  private readonly staticMenuStatePublisher = new StaticMenuStatePublisher() // NOSONAR
   public isStaticMenuActive$: Observable<boolean>
   public isStaticMenuVisible$: Observable<boolean>
   public isActive$: Observable<boolean>

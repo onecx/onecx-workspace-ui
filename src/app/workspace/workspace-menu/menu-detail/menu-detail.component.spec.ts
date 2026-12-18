@@ -330,6 +330,19 @@ describe('MenuDetailComponent', () => {
       expect(console.error).toHaveBeenCalledWith('getMenuItemById', errorResponse)
     })
 
+    it('should log an error when getMenuItem rejects', async () => {
+      const error = new Error('getMenuItem failed')
+      spyOn(component as any, 'getMenuItem').and.returnValue(Promise.reject(error))
+      const consoleErrorSpy = spyOn(console, 'error')
+      component.changeMode = 'VIEW'
+      component.displayDetailDialog = true
+
+      component.ngOnChanges()
+      await Promise.resolve()
+
+      expect(consoleErrorSpy).toHaveBeenCalledOnceWith(error)
+    })
+
     it('should filter out items with isSpecial set to true', () => {
       component.mfeItems = [{ isSpecial: false }, { isSpecial: true }, { isSpecial: false }, { isSpecial: true }]
 

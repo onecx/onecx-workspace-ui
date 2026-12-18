@@ -69,13 +69,15 @@ export class ResizedEventsTopic extends Topic<TopicResizedEventType> {
     // Request an initial update when registering to make sure the listener has the latest information
     // Without this, the listener might have to wait until the next resize to get any data
     // Its important that this is called after the listener is registered
-    new ResizedEventsPublisher().publish({
-      type: ResizedEventType.REQUESTED_EVENTS_CHANGED,
-      payload: {
-        type: eventType,
-        name: entityName
-      }
-    })
+    new ResizedEventsPublisher()
+      .publish({
+        type: ResizedEventType.REQUESTED_EVENTS_CHANGED,
+        payload: {
+          type: eventType,
+          name: entityName
+        }
+      })
+      .catch((err) => console.error(err))
   }
 
   override publish(event: TopicResizedEventType): Promise<void> {

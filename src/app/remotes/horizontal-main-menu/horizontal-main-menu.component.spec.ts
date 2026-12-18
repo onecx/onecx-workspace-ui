@@ -149,7 +149,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(2)
+    expect(menuItems).toHaveSize(2)
 
     expect(await menuItems[0].getText()).toEqual('Announcement and Help')
     expect(await menuItems[1].getText()).toEqual('Welcome Page')
@@ -185,7 +185,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
 
     expect(await menuItems[0].getText()).toEqual('English welcome page')
   })
@@ -218,7 +218,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
 
     expect(await menuItems[0].hasIcon(PrimeIcons.HOME)).toBeTrue()
   })
@@ -251,7 +251,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
     await menuItems[0].click()
     expect(router.url).toBe('/admin/welcome')
   })
@@ -283,7 +283,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
     expect(await menuItems[0].getLink()).toBe('https://www.google.com/')
   })
 
@@ -343,7 +343,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(4)
+    expect(menuItems).toHaveSize(4)
 
     expect(await menuItems[0].getChildren()).toHaveSize(0)
     const secondItemChildren = await menuItems[1].getChildren()
@@ -369,7 +369,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(0)
+    expect(menuItems).toHaveSize(0)
     expect(console.error).toHaveBeenCalled()
   })
 

@@ -599,7 +599,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             undeployed: m.undeployed,
             new: mfe?.id === undefined,
             change: undefined, // user can set: 'create' for creation, 'delete' for deletion
-            endpoints: m?.endpoints?.sort(this.sortEndpointsByName)
+            endpoints: [...(m?.endpoints ?? [])].sort(this.sortEndpointsByName)
           })
           moduleIndex++
         }

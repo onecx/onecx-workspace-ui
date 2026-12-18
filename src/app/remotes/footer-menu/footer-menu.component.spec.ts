@@ -135,7 +135,7 @@ describe('OneCXFooterMenuComponent', () => {
 
     const harness = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXFooterMenuHarness)
     const menuItems = await harness.getMenuItems()
-    expect(menuItems.length).toEqual(2)
+    expect(menuItems).toHaveSize(2)
 
     const translatedItem = await harness.getMenuItem('ws_footer_menu_footer_contact_link')
     expect(translatedItem).toBeTruthy()
@@ -162,7 +162,7 @@ describe('OneCXFooterMenuComponent', () => {
 
     const harness = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXFooterMenuHarness)
     const menuItems = await harness.getMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
 
     const item = menuItems[0]
     expect(item).toBeTruthy()
@@ -183,7 +183,7 @@ describe('OneCXFooterMenuComponent', () => {
 
     const harness = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXFooterMenuHarness)
     const menuItems = await harness.getMenuItems()
-    expect(menuItems.length).toEqual(0)
+    expect(menuItems).toHaveSize(0)
     expect(consoleErrorSpy).toHaveBeenCalled()
   })
 })

@@ -448,8 +448,8 @@ describe('WorkspaceRolesComponent', () => {
 
         component.ngOnChanges(changes as unknown as SimpleChanges)
 
-        expect(component.wRoles.length).toEqual(1)
-        expect(component.iamRoles.length).toEqual(0)
+        expect(component.wRoles).toHaveSize(1)
+        expect(component.iamRoles).toHaveSize(0)
 
         expect(component.onGetQuickFilterCount('IAM')).toEqual('0')
         expect(component.onGetQuickFilterCount('WORKSPACE')).toEqual('1')

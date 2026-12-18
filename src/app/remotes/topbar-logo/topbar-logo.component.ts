@@ -72,7 +72,7 @@ export class OneCXTopbarLogoComponent implements ocxRemoteComponent, ocxRemoteWe
 
   private readonly menuService = inject(MenuService)
   public readonly currentImageType = signal<RefType>(RefType.Logo)
-  private resizedEventsTopic = new ResizedEventsTopic() // NOSONAR
+  private readonly resizedEventsTopic = new ResizedEventsTopic() // NOSONAR
   public isStaticMenuActive$: Observable<boolean>
   public isStaticMenuVisible$: Observable<boolean>
   private readonly staticMenuMode: MenuMode = 'static'

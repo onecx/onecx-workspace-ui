@@ -150,6 +150,17 @@ describe('ResizedEventsTopic', () => {
       })
     })
 
+    it('should log an error when publishing a REQUESTED_EVENTS_CHANGED event fails', async () => {
+      const error = new Error('publish failed')
+      spyOn(ResizedEventsPublisher.prototype, 'publish').and.returnValue(Promise.reject(error))
+      const consoleErrorSpy = spyOn(console, 'error')
+
+      ResizedEventsTopic.requestEvent(ResizedEventType.SLOT_RESIZED, 'my-slot')
+      await Promise.resolve()
+
+      expect(consoleErrorSpy).toHaveBeenCalledOnceWith(error)
+    })
+
     it('should initialize window properties if not set before calling requestEvent', () => {
       delete (window as any)['@onecx/integration-interface']
 

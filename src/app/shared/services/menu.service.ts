@@ -43,7 +43,7 @@ export class MenuService {
   private readonly destroyRef = inject(DestroyRef)
   private readonly userService = inject(UserService)
   private readonly capabilityService = inject(ShellCapabilityService)
-  private staticMenuState$ = new StaticMenuStateTopic()
+  private readonly staticMenuState$ = new StaticMenuStateTopic()
 
   private readonly menuMode$: Observable<MenuMode> = this.userService.profile$.pipe(
     map((p) => {

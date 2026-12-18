@@ -168,7 +168,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(2)
+    expect(panels).toHaveSize(2)
 
     expect(await panels[0].getText()).toEqual('Announcement & Help')
     expect(await panels[1].getText()).toEqual('Welcome Page')
@@ -207,7 +207,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(1)
+    expect(panels).toHaveSize(1)
 
     expect(await panels[0].getText()).toEqual('English welcome page')
   })
@@ -242,7 +242,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(1)
+    expect(panels).toHaveSize(1)
 
     expect(await panels[0].hasIcon(PrimeIcons.HOME)).toBeTrue()
   })
@@ -277,7 +277,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(1)
+    expect(panels).toHaveSize(1)
     await panels[0].click()
     expect(router.url).toBe('/admin/welcome')
   })
@@ -311,7 +311,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(1)
+    expect(panels).toHaveSize(1)
     expect(await panels[0].getLink()).toBe('https://www.google.com/')
   })
 
@@ -374,7 +374,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(2)
+    expect(panels).toHaveSize(2)
 
     expect(await panels[0].getChildren()).toHaveSize(0)
     const secondItemChildren = await panels[1].getChildren()
@@ -450,7 +450,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(2)
+    expect(panels).toHaveSize(2)
 
     expect(await panels[0].getChildren()).toHaveSize(0)
     const secondItemChildren = await panels[1].getChildren()
@@ -527,7 +527,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
       const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
       const panels = await menu.getAllPanels()
-      expect(panels.length).toEqual(2)
+      expect(panels).toHaveSize(2)
 
       expect(await panels[0].getChildren()).toHaveSize(0)
       const secondItemChildren = await panels[1].getChildren()
@@ -652,7 +652,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, PanelMenuHarness)
     const panels = await menu.getAllPanels()
-    expect(panels.length).toEqual(0)
+    expect(panels).toHaveSize(0)
     expect(console.error).toHaveBeenCalled()
   })
 })

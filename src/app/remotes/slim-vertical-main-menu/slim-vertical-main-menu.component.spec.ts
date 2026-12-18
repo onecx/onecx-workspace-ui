@@ -264,7 +264,7 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
       OneCXSlimVerticalMainMenuHarness
     )
     const items = await slimVerticalMenu.getListItems()
-    expect(items.length).toEqual(3)
+    expect(items).toHaveSize(3)
     expect(menuItemServiceSpy.constructMenuItems).toHaveBeenCalledOnceWith([{ id: 'fake' } as any], 'en', '/')
     expect(menuItemServiceSpy.mapMenuItemsToSlimMenuItems).toHaveBeenCalledOnceWith(menuItems, '/')
   })
