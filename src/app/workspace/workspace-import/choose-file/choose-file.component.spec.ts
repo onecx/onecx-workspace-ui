@@ -2,14 +2,14 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { of } from 'rxjs'
 import { FileSelectEvent } from 'primeng/fileupload'
 
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { PortalMessageService } from '@onecx/angular-integration-interface'
 
-import { ChooseFileComponent } from './choose-file.component'
 import { WorkspaceAPIService } from 'src/app/shared/generated'
+import { ChooseFileComponent } from './choose-file.component'
 
 const snapshot: any = {
   workspaces: {
@@ -33,20 +33,21 @@ describe('ChooseFileComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        ChooseFileComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ChooseFileComponent],
       providers: [
         provideHttpClientTesting(),
         provideHttpClient(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: PortalMessageService, useValue: msgServiceSpy },
         { provide: WorkspaceAPIService, useValue: apiServiceSpy }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     msgServiceSpy.success.calls.reset()
     msgServiceSpy.error.calls.reset()
     apiServiceSpy.portalImportRequest.calls.reset()

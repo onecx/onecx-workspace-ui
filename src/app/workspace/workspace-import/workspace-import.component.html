@@ -11,7 +11,15 @@
     styleClass="disable-max-height-preset"
   >
     <div class="py-1 px-3 border-solid border-1 border-black-alpha-20 border-round-sm bg-gray-50">
-      <p-steps [model]="steps" [activeIndex]="activeIndex" styleClass="mt-2"></p-steps>
+      <p-stepper [(value)]="activeIndex" [linear]="true" class="mt-2">
+        <p-step-list>
+          @for (step of steps; track $index) {
+            <p-step [value]="$index">
+              {{ step.label }}
+            </p-step>
+          }
+        </p-step-list>
+      </p-stepper>
 
       <div class="p-0 mx-0 mb-2">
         @switch (activeIndex) {
@@ -69,8 +77,7 @@
             [pTooltip]="'ACTIONS.NAVIGATION.NEXT.TOOLTIP' | translate"
             tooltipPosition="top"
             tooltipEvent="hover"
-          >
-          </p-button>
+          ></p-button>
         }
         @if (activeIndex === 2) {
           <p-button

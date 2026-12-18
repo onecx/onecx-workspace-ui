@@ -11,21 +11,15 @@
   <ocx-content class="ocx-content">
     @if (exceptionMessage) {
       <div class="p-1">
-        <p-message
-          id="ws_search_message_error"
-          severity="error"
-          styleClass="m-3 w-fit"
-          [text]="exceptionMessage | translate"
-        ></p-message>
+        <p-message id="ws_search_message_error" severity="error" styleClass="m-3 w-fit">{{
+          exceptionMessage | translate
+        }}</p-message>
       </div>
     } @else if (loading()) {
       <div class="p-1">
-        <p-message
-          id="ws_search_message_loading"
-          severity="info"
-          styleClass="m-3 w-fit"
-          [text]="'ACTIONS.LOADING' | translate"
-        ></p-message>
+        <p-message id="ws_search_message_loading" severity="info" styleClass="m-3 w-fit">{{
+          'ACTIONS.LOADING' | translate
+        }}</p-message>
       </div>
     } @else {
       <section [attr.aria-label]="'DIALOG.SEARCH.RESULTS' | translate">
@@ -177,7 +171,7 @@
               <p-card
                 [id]="'ws_search_data_grid_row_' + item.name"
                 [style]="{ margin: '0rem;' }"
-                styleClass="cursor-pointer hover:bg-gray-200 text-center m-2 p-1"
+                class="cursor-pointer hover:bg-gray-200 text-center m-2 p-1"
                 [attr.aria-label]="item.displayName"
                 [routerLink]="['./', item.name]"
                 (keydown.enter)="$any($event.target).click()"

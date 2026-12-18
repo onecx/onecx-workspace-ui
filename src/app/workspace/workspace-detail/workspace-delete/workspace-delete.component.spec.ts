@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { Workspace } from 'src/app/shared/generated'
-
 import { WorkspaceDeleteComponent } from './workspace-delete.component'
 
 describe('WorkspaceDeleteComponent', () => {
@@ -19,14 +20,17 @@ describe('WorkspaceDeleteComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceDeleteComponent,
-        TranslateTestingModule.withTranslations({
+      imports: [WorkspaceDeleteComponent],
+      providers: [
+        provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
+        })
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {

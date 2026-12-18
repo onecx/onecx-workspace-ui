@@ -1,6 +1,7 @@
 import {
   ChangeDetectorRef,
   Component,
+  inject,
   EventEmitter,
   Input,
   Output,
@@ -183,6 +184,18 @@ export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx
   styleUrls: ['./products.component.scss']
 })
 export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
+  private readonly workspaceService = inject(WorkspaceService)
+  private readonly wProductApi = inject(WorkspaceProductAPIService)
+  private readonly psProductApi = inject(ProductAPIService)
+  private readonly imageApi = inject(ImagesInternalAPIService)
+  private readonly slotApi = inject(SlotAPIService)
+  private readonly user = inject(UserService)
+  private readonly appState = inject(AppStateService)
+  private readonly translate = inject(TranslateService)
+  private readonly msgService = inject(PortalMessageService)
+  private readonly fb = inject(FormBuilder)
+  private readonly cdr = inject(ChangeDetectorRef)
+
   @Input() workspace!: Workspace | undefined
   @Output() changed = new EventEmitter()
 
@@ -222,19 +235,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   public psProductsOrg!: Map<string, ExtendedProduct> // all products in product store (not undeployed)
   public currentMfe!: MfeInfo
 
-  constructor(
-    private readonly workspaceService: WorkspaceService,
-    private readonly wProductApi: WorkspaceProductAPIService,
-    private readonly psProductApi: ProductAPIService,
-    private readonly imageApi: ImagesInternalAPIService,
-    private readonly slotApi: SlotAPIService,
-    private readonly user: UserService,
-    private readonly appState: AppStateService,
-    private readonly translate: TranslateService,
-    private readonly msgService: PortalMessageService,
-    private readonly fb: FormBuilder,
-    private readonly cdr: ChangeDetectorRef
-  ) {
+  constructor() {
     this.appState.currentMfe$.pipe(takeUntil(this.destroy$)).subscribe((mfe) => (this.currentMfe = mfe))
     this.formGroup = this.fb.group({
       displayName: new FormControl({ value: null, disabled: true }),
@@ -598,7 +599,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             undeployed: m.undeployed,
             new: mfe?.id === undefined,
             change: undefined, // user can set: 'create' for creation, 'delete' for deletion
-            endpoints: m?.endpoints?.sort(this.sortEndpointsByName)
+            endpoints: [...(m?.endpoints ?? [])].sort(this.sortEndpointsByName)
           })
           moduleIndex++
         }

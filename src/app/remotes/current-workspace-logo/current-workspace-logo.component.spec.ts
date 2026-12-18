@@ -1,20 +1,20 @@
-import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
+import { Workspace } from '@onecx/integration-interface'
+import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
 import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
-import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { Workspace } from '@onecx/integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
-import { OneCXCurrentWorkspaceLogoComponent } from './current-workspace-logo.component'
 import { RefType } from 'src/app/shared/generated'
+import { OneCXCurrentWorkspaceLogoComponent } from './current-workspace-logo.component'
 
 const workspace1: Partial<Workspace> = {
-  id: 'w1',
   workspaceName: 'workspace1',
   displayName: 'Workspace 1',
   // valid hostnames: the ocxSrc directive calls new URL(...) on the logo url and logs
@@ -45,23 +45,23 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXCurrentWorkspaceLogoComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXCurrentWorkspaceLogoComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideAppStateServiceMock(),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
-        { provide: SlotService, useClass: SlotServiceMock }
+        { provide: SlotService, useClass: SlotServiceMock },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     mockAppStateService = TestBed.inject(AppStateServiceMock)
     mockAppStateService.currentWorkspace$.publish({
       workspaceName: workspace1.workspaceName,
@@ -123,6 +123,7 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
     describe('image load error, with log', () => {
       it('should fall back from workspace external URL to custom input URL', () => {
         const { component } = setUp()
+        const infoSpy = spyOn(console, 'info')
         component.workspaceName = workspace1.workspaceName
         component.logEnabled = true
         component.imageUrl = 'http://custom/logo.png'
@@ -133,6 +134,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
         component.onImageLoadError('http://external/logo.png')
 
         expect(imageUrlSpy).toHaveBeenCalledWith('http://custom/logo.png')
+        expect(infoSpy).toHaveBeenCalledWith(
+          'onecx-current-workspace-logo:  => onImageLoadError using => http://external/logo.png'
+        )
+        expect(infoSpy).toHaveBeenCalledWith('onecx-current-workspace-logo:  => onImageLoadError using => ext-url')
       })
 
       it('should fall back from custom input URL to BFF server endpoint', () => {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, OnChanges, Output } from '@angular/core'
 import { Location } from '@angular/common'
 import {
   DefaultValueAccessor,
@@ -80,6 +80,13 @@ DefaultValueAccessor.prototype.registerOnChange = function (fn) {
   styleUrls: ['./menu-detail.component.scss']
 })
 export class MenuDetailComponent implements OnChanges {
+  private readonly user = inject(UserService)
+  private readonly icon = inject(IconService)
+  private readonly menuApi = inject(MenuItemAPIService)
+  private readonly wProductApi = inject(WorkspaceProductAPIService)
+  private readonly translate = inject(TranslateService)
+  private readonly msgService = inject(PortalMessageService)
+
   @Input() public workspaceId: string | undefined
   @Input() public menuItemOrg: WorkspaceMenuItem | undefined
   @Input() public menuItems: WorkspaceMenuItem[] | undefined
@@ -116,14 +123,7 @@ export class MenuDetailComponent implements OnChanges {
     sk: 'Slovak'
   }
 
-  constructor(
-    private readonly user: UserService,
-    private readonly icon: IconService,
-    private readonly menuApi: MenuItemAPIService,
-    private readonly wProductApi: WorkspaceProductAPIService,
-    private readonly translate: TranslateService,
-    private readonly msgService: PortalMessageService
-  ) {
+  constructor() {
     this.dateFormat = this.user.lang$.getValue() === 'de' ? 'dd.MM.yyyy HH:mm:ss' : 'M/d/yy, hh:mm:ss a'
     this.iconItems.push(...this.icon.icons.map((i) => ({ label: i, value: i })))
     this.iconItems.sort(Utils.dropDownSortItemsByLabel)
@@ -168,7 +168,7 @@ export class MenuDetailComponent implements OnChanges {
           target: Target.Self
         } as MenuItem
         this.fillForm(this.menuItem)
-      } else this.getMenuItem() // edit
+      } else this.getMenuItem().catch((err) => console.error(err)) // edit
     }
   }
 
@@ -337,8 +337,8 @@ export class MenuDetailComponent implements OnChanges {
     }
   }
 
-  public onTabChange(e: string | number): void {
-    this.selectedTabIndex = typeof e === 'number' ? e.toString() : e
+  public onTabChange(e: string | number | undefined): void {
+    this.selectedTabIndex = typeof e === 'number' ? e.toString() : (e as string)
     this.prepareLanguagePanel()
   }
 

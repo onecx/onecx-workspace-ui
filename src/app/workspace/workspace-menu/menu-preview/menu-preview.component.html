@@ -16,7 +16,7 @@
     <div class="mt-4 flex flex-wrap justify-content-between align-items-start gap-2">
       <p-toggleButton
         inputId="ws_menu_preview_tree_toggle"
-        styleClass="white-space-nowrap"
+        class="white-space-nowrap"
         [onIcon]="'pi pi-arrow-down-left-and-arrow-up-right-to-center'"
         [offIcon]="'pi pi-arrow-up-right-and-arrow-down-left-from-center'"
         [onLabel]="'ACTIONS.TREE.COLLAPSE_ALL' | translate"
@@ -32,7 +32,7 @@
         <p-select
           id="ws_menu_preview_language_list_input"
           inputId="ws_menu_preview_language_list"
-          styleClass="reduced-field-size"
+          class="reduced-field-size"
           [placeholder]="'DIALOG.MENU.PREVIEW.LANG' | translate"
           [appendTo]="'body'"
           [emptyMessage]="'DIALOG.MENU.PREVIEW.LANG.EMPTY' | translate"
@@ -48,7 +48,7 @@
       </p-floatlabel>
     </div>
 
-    <p-card styleClass="p-0 my-3">
+    <p-card class="p-0 my-3">
       <p-tree
         #previewTree
         [value]="menuNodes"
@@ -60,7 +60,7 @@
         (onNodeCollapse)="onHierarchyViewChange($event)"
         (onNodeExpand)="onHierarchyViewChange($event)"
         scrollHeight="400px"
-        styleClass="py-0 px-2"
+        class="py-0 px-2"
       >
         <ng-template let-node pTemplate="default">{{ node.label }} </ng-template>
       </p-tree>

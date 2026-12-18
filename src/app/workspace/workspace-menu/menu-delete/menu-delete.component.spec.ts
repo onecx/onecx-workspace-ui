@@ -1,12 +1,12 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
+import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
 import { PortalMessageService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuItemAPIService, WorkspaceMenuItem } from 'src/app/shared/generated'
 import { MenuDeleteComponent } from './menu-delete.component'
@@ -29,14 +29,16 @@ describe('MenuDeleteComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        MenuDeleteComponent,
-        TranslateTestingModule.withTranslations({
+      imports: [MenuDeleteComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([])]
+        })
+      ]
     })
     // PortalMessageService and MenuItemAPIService use `providedIn: 'any'`, which TestBed
     // providers do not reliably override for standalone components - add providers on the component itself.
@@ -50,6 +52,8 @@ describe('MenuDeleteComponent', () => {
     })
     TestBed.compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     msgServiceSpy.success.calls.reset()
     msgServiceSpy.error.calls.reset()
     menuApiServiceSpy.deleteMenuItemById.calls.reset()

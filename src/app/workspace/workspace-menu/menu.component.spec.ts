@@ -1,16 +1,19 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute, ActivatedRouteSnapshot, provideRouter } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, firstValueFrom, of, throwError } from 'rxjs'
 
 import { TreeNode, TreeDragDropService } from 'primeng/api'
 import { TreeTableNodeExpandEvent } from 'primeng/treetable'
 
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { providePermissionService } from '@onecx/angular-utils'
 
 import {
   Workspace,
@@ -24,8 +27,6 @@ import {
 } from 'src/app/shared/generated'
 import { MenuStateService, MenuState } from './services/menu-state.service'
 import { MenuComponent, MenuItemNodeData } from './menu.component'
-import { providePermissionService } from '@onecx/angular-utils'
-import { BreadcrumbService } from '@onecx/angular-accelerator'
 
 const workspace: Workspace = {
   id: 'id',
@@ -139,18 +140,16 @@ describe('MenuComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        MenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [MenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         providePermissionService(),
         provideNoopAnimations(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideRouter([{ path: '', component: MenuComponent }]),
         TreeDragDropService,
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -161,7 +160,7 @@ describe('MenuComponent', () => {
     TestBed.overrideComponent(MenuComponent, {
       add: {
         providers: [
-          { provide: BreadcrumbService, useValue: {} },
+          { provide: BreadcrumbService, useValue: { generatedItemsSource: of([]), itemsHandler: of([]) } },
           { provide: UserService, useValue: mockUserService },
           { provide: PortalMessageService, useValue: msgServiceSpy },
           { provide: WorkspaceService, useValue: workspaceServiceSpy },
@@ -173,6 +172,9 @@ describe('MenuComponent', () => {
       }
     })
     TestBed.compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {
@@ -664,7 +666,7 @@ describe('MenuComponent', () => {
       component.onCreateMenu()
 
       expect(component.changeMode).toEqual('CREATE')
-      expect(component.menuItem).toEqual(undefined)
+      expect(component.menuItem).toBeUndefined()
       expect(component.displayDetailDialog).toBeTrue()
     })
   })

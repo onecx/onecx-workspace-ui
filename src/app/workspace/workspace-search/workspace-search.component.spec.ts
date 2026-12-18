@@ -1,13 +1,14 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideRouter, Router } from '@angular/router'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { provideRouter, Router } from '@angular/router'
+import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
 
 import { RowListGridData, DataSortDirection } from '@onecx/angular-accelerator'
 import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { providePermissionService } from '@onecx/angular-utils'
 import { Workspace } from '@onecx/integration-interface'
 
@@ -29,29 +30,29 @@ describe('WorkspaceSearchComponent', () => {
 
   let mockAppStateService: AppStateServiceMock
   let router: Router
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let searchWorkspacesSpy: jasmine.Spy
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceSearchComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspaceSearchComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideAppStateServiceMock(),
         ...providePermissionService(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideRouter([{ path: '', component: WorkspaceSearchComponent }]),
         // neutral fallback so any DI-resolved client is safe before we stub the instance below
         { provide: WorkspaceAPIService, useValue: { searchWorkspaces: () => of({}) } }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     mockAppStateService = TestBed.inject(AppStateServiceMock)
     mockAppStateService.currentWorkspace$.publish({
@@ -66,7 +67,6 @@ describe('WorkspaceSearchComponent', () => {
     // The module-level useValue override is not honoured by the component's own inject(),
     // so stub the exact instance the component resolved. Done before detectChanges() so the
     // ngOnInit-triggered initial load never reaches the network.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     searchWorkspacesSpy = spyOn((component as any).workspaceApi, 'searchWorkspaces').and.returnValue(of({}))
   }))
 

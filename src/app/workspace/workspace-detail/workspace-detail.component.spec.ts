@@ -2,23 +2,22 @@ import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideRouter, Router } from '@angular/router'
-import { ActivatedRoute } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { ActivatedRoute, provideRouter, Router } from '@angular/router'
+import { TranslateService } from '@ngx-translate/core'
 import { of, BehaviorSubject, throwError } from 'rxjs'
 
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
+import { provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { providePermissionService } from '@onecx/angular-utils'
 
 import { Workspace, WorkspaceAPIService } from 'src/app/shared/generated'
-
 import { WorkspaceDetailComponent } from './workspace-detail.component'
 import { WorkspaceContactComponent } from './workspace-contact/workspace-contact.component'
 import { WorkspacePropsComponent } from './workspace-props/workspace-props.component'
 import { WorkspaceInternComponent } from './workspace-intern/workspace-intern.component'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { providePermissionService } from '@onecx/angular-utils'
-import { BreadcrumbService } from '@onecx/angular-accelerator'
-import { provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 
 const workspace: Workspace = {
   id: 'id',
@@ -91,19 +90,17 @@ describe('WorkspaceDetailComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceDetailComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WorkspaceDetailComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideAppStateServiceMock(),
         providePermissionService(),
         provideNoopAnimations(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         // real child components check endpoints on creation; without a stub they log "Routing not possible"
         { provide: WorkspaceService, useValue: { doesUrlExistFor: () => of(true), getUrl: () => of('/url') } },
         provideRouter([{ path: '', component: WorkspaceDetailComponent }])
@@ -112,7 +109,7 @@ describe('WorkspaceDetailComponent', () => {
       .overrideComponent(WorkspaceDetailComponent, {
         add: {
           providers: [
-            { provide: BreadcrumbService, useValue: {} },
+            { provide: BreadcrumbService, useValue: { generatedItemsSource: of([]), itemsHandler: of([]) } },
             { provide: UserService, useValue: mockUserService },
             { provide: PortalMessageService, useValue: msgServiceSpy },
             { provide: WorkspaceAPIService, useValue: apiServiceSpy },
@@ -133,6 +130,8 @@ describe('WorkspaceDetailComponent', () => {
     // to spy data: refill with neutral data
     apiServiceSpy.getWorkspaceByName.and.returnValue(of({}))
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     // setup router spies based on provided Router instance
     const router = TestBed.inject(Router)
     // fake router navigation
@@ -236,7 +235,7 @@ describe('WorkspaceDetailComponent', () => {
         error: () => {
           expect(component.exceptionKey).toBe('EXCEPTIONS.HTTP_STATUS_' + errorResponse.status + '.WORKSPACE')
           expect(console.error).toHaveBeenCalledWith('getWorkspaceByName', errorResponse)
-          done.fail
+          done.fail()
         }
       })
     })

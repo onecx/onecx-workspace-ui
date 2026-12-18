@@ -2,12 +2,9 @@
 @let rows = data();
 <div class="flex flex-column justify-content-between row-gap-3">
   @if (exceptionMessage) {
-    <p-message
-      id="ws_slots_message_error"
-      severity="error"
-      styleClass="m-3 w-fit"
-      [text]="exceptionMessage | translate"
-    ></p-message>
+    <p-message id="ws_slots_message_error" severity="error" styleClass="m-3 w-fit">{{
+      exceptionMessage | translate
+    }}</p-message>
   } @else {
     <div class="px-3">
       <!-- HEADER -->
@@ -15,12 +12,9 @@
         class="mb-3 py-3 flex flex-row flex-wrap justify-content-between align-items-center column-gap-4 row-gap-1 border-bottom-1 border-100"
       >
         @if (loading()) {
-          <p-message
-            id="ws_slots_message_loading"
-            styleClass="w-fit"
-            severity="info"
-            [text]="'ACTIONS.LOADING' | translate"
-          ></p-message>
+          <p-message id="ws_slots_message_loading" styleClass="w-fit" severity="info">{{
+            'ACTIONS.LOADING' | translate
+          }}</p-message>
         } @else {
           <!-- QUICK FILTER -->
           <nav
@@ -150,7 +144,7 @@
             <p-card
               [id]="'ws_slots_grid_row_' + item.id"
               [style]="{ margin: '0rem;' }"
-              styleClass="relative hover:bg-gray-200 text-center m-2 p-1 cursor-pointer"
+              class="relative hover:bg-gray-200 text-center m-2 p-1 cursor-pointer"
               [attr.aria-label]="'DIALOG.SLOT.HEADER.' + (hasEditPermission ? 'EDIT' : 'VIEW') | translate"
               (click)="onSlotDetail($event, item)"
               (keydown.enter)="$any($event.target).click()"

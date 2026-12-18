@@ -1,18 +1,19 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
+import { FakeTopic } from '@onecx/accelerator'
+import { provideAppConfigServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
 import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
-import { provideAppConfigServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { FakeTopic, Topic } from '@onecx/accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { RefType } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
 import { ResizedEventType } from 'src/app/shared/resized-events/v1/resized-event-type'
+import { ResizedEventsTopic } from 'src/app/shared/resized-events/v1/resized-events.topic'
 
 import { OneCXTopbarLogoComponent } from './topbar-logo.component'
 import { OneCXCurrentWorkspaceLogoComponent } from '../current-workspace-logo/current-workspace-logo.component'
@@ -30,12 +31,13 @@ describe('OneCXTopbarLogoComponent', () => {
   let fakeEventsTopic: FakeTopic<any>
 
   function setUp() {
+    fakeEventsTopic = new FakeTopic()
+    spyOn(ResizedEventsTopic.prototype, 'pipe').and.callFake((...operations: any[]) =>
+      fakeEventsTopic.pipe(...operations)
+    )
     const fixture = TestBed.createComponent(OneCXTopbarLogoComponent)
     const component = fixture.componentInstance
     fixture.detectChanges()
-    // swap in a controllable topic so resize events can be published synchronously
-    fakeEventsTopic = new FakeTopic()
-    component['resizedEventsTopic'] = fakeEventsTopic as unknown as Topic<any>
     return { fixture, component }
   }
 
@@ -55,26 +57,24 @@ describe('OneCXTopbarLogoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXTopbarLogoComponent,
-        OneCXCurrentWorkspaceLogoComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXTopbarLogoComponent, OneCXCurrentWorkspaceLogoComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideAppConfigServiceMock(),
         provideAppStateServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: MenuService, useValue: menuServiceSpy },
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
         { provide: SlotService, useClass: SlotServiceMock }
       ]
     }).compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     rcConfig.next(defaultConfig)
     menuServiceSpy.isActive.and.returnValue(of(true))
     menuServiceSpy.isVisible.and.returnValue(of(true))

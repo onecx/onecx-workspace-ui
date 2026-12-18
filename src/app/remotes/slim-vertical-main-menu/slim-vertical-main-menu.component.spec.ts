@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { of, ReplaySubject, throwError } from 'rxjs'
 
-import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { AppStateService, Capability, UserService } from '@onecx/angular-integration-interface'
 import {
   AppStateServiceMock,
   FakeTopic,
@@ -15,9 +13,9 @@ import {
   ShellCapabilityServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
+import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { provideTranslateTestingService, TestbedHarnessEnvironment } from '@onecx/angular-testing'
 import { CurrentLocationTopicPayload, EventsTopic, Workspace } from '@onecx/integration-interface'
-import { AppStateService, Capability, UserService } from '@onecx/angular-integration-interface'
-import { TestbedHarnessEnvironment } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -57,20 +55,17 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
   beforeEach(() => {
     baseUrlSubject = new ReplaySubject<any>(1)
     TestBed.configureTestingModule({
-      imports: [
-        OneCXSlimVerticalMainMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXSlimVerticalMainMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideShellCapabilityServiceMock(),
         provideAppStateServiceMock(),
         provideUserServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
         { provide: MenuService, useValue: menuServiceSpy }
       ]
@@ -93,6 +88,8 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
     // Reset mocks
     menuServiceSpy.isActive.calls.reset()
     menuServiceSpy.isVisible.calls.reset()
+    menuServiceSpy.isActive.and.returnValue(of(false))
+    menuServiceSpy.isVisible.and.returnValue(of(true))
     menuItemApiSpy.getMenuItems.calls.reset()
     menuItemServiceSpy.mapMenuItemsToSlimMenuItems.calls.reset()
     menuItemServiceSpy.constructMenuItems.calls.reset()
@@ -236,6 +233,7 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
   })
 
   it('should have correct number of items', async () => {
+    menuServiceSpy.isActive.and.callFake((mode) => of(mode === SlimMenuMode.SLIM))
     const fakeResponse = {
       workspaceName: 'workspace',
       menu: [
@@ -269,7 +267,7 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
       OneCXSlimVerticalMainMenuHarness
     )
     const items = await slimVerticalMenu.getListItems()
-    expect(items.length).toEqual(3)
+    expect(items).toHaveSize(3)
     expect(menuItemServiceSpy.constructMenuItems).toHaveBeenCalledOnceWith([{ id: 'fake' } as any], 'en', '/')
     expect(menuItemServiceSpy.mapMenuItemsToSlimMenuItems).toHaveBeenCalledOnceWith(menuItems, '/')
   })

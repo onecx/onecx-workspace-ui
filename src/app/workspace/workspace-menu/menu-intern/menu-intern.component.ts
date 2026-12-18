@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common'
 import { Component, Input } from '@angular/core'
-import { TranslateModule, TranslateService } from '@ngx-translate/core'
+import { TranslateModule } from '@ngx-translate/core'
 
 import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
@@ -17,6 +17,4 @@ import { WorkspaceMenuItem } from 'src/app/shared/generated'
 export class MenuInternComponent {
   @Input() menuItem: WorkspaceMenuItem | undefined
   @Input() dateFormat = 'M/d/yy, hh:mm:ss a'
-
-  constructor(private readonly translate: TranslateService) {}
 }

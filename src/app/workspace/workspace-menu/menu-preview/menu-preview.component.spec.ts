@@ -2,18 +2,19 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
+import { BehaviorSubject, of, throwError } from 'rxjs'
 
 import { TreeDragDropService } from 'primeng/api'
 import { TreeNodeDropEvent, TreeNodeExpandEvent } from 'primeng/tree'
 
 import { PortalMessageService, UserService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+
+import { MenuItemAPIService, WorkspaceMenuItem } from 'src/app/shared/generated'
 import { MenuPreviewComponent } from './menu-preview.component'
 import { MenuTreeService } from '../services/menu-tree.service'
 import { MenuStateService, MenuState } from '../services/menu-state.service'
-import { MenuItemAPIService, WorkspaceMenuItem } from 'src/app/shared/generated'
-import { BehaviorSubject, of, throwError } from 'rxjs'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 
 const state: MenuState = {
   pageSize: 0,
@@ -63,20 +64,19 @@ describe('MenuPreviewComponent', () => {
     // resolves it from its own environment injector, so a plain TestBed providers override is bypassed.
     // The override must be registered before compileComponents() runs.
     TestBed.overrideComponent(MenuPreviewComponent, {
-      add: { providers: [{ provide: MenuItemAPIService, useValue: menuApiService }] }
+      add: {
+        providers: [{ provide: MenuItemAPIService, useValue: menuApiService }]
+      }
     })
     TestBed.configureTestingModule({
-      imports: [
-        MenuPreviewComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [MenuPreviewComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideRouter([{ path: '', component: MenuPreviewComponent }]),
         { provide: UserService, useValue: mockUserService },
         TreeDragDropService
@@ -93,6 +93,9 @@ describe('MenuPreviewComponent', () => {
         }
       })
       .compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {

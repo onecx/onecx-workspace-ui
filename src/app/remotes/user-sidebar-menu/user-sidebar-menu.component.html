@@ -4,7 +4,6 @@
 @if (active) {
   <p-accordion
     [class.hidden]="hidden"
-    [activeIndex]="null"
     expandIcon="pi pi-chevron-right"
     collapseIcon="pi pi-chevron-down"
     [style]="{
@@ -57,7 +56,7 @@
         @if (items && items.length > 0) {
           <p-panelMenu
             [model]="items"
-            styleClass="shadow-none"
+            class="shadow-none"
             [style]="{
               '--panelmenu-header-bg': 'var(--menu-bg-color)',
               '--panelmenu-header-hover-bg': 'var(--menu-item-hover-bg-color)',
