@@ -130,6 +130,8 @@ describe('OneCXSlimUserMenuComponent', () => {
     rcConfig.next(defaultConfig)
     menuServiceSpy.isActive.calls.reset()
     menuServiceSpy.isVisible.calls.reset()
+    menuServiceSpy.isActive.and.returnValue(of(false))
+    menuServiceSpy.isVisible.and.returnValue(of(true))
     menuItemServiceSpy.mapMenuItemsToSlimMenuItems.calls.reset()
     menuItemServiceSpy.constructMenuItems.calls.reset()
     // Defaults used by tests that don't override them (a throw would otherwise surface through

@@ -123,6 +123,7 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
     describe('image load error, with log', () => {
       it('should fall back from workspace external URL to custom input URL', () => {
         const { component } = setUp()
+        const infoSpy = spyOn(console, 'info')
         component.workspaceName = workspace1.workspaceName
         component.logEnabled = true
         component.imageUrl = 'http://custom/logo.png'
@@ -133,6 +134,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
         component.onImageLoadError('http://external/logo.png')
 
         expect(imageUrlSpy).toHaveBeenCalledWith('http://custom/logo.png')
+        expect(infoSpy).toHaveBeenCalledWith(
+          'onecx-current-workspace-logo:  => onImageLoadError using => http://external/logo.png'
+        )
+        expect(infoSpy).toHaveBeenCalledWith('onecx-current-workspace-logo:  => onImageLoadError using => ext-url')
       })
 
       it('should fall back from custom input URL to BFF server endpoint', () => {

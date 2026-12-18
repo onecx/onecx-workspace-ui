@@ -88,6 +88,8 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
     // Reset mocks
     menuServiceSpy.isActive.calls.reset()
     menuServiceSpy.isVisible.calls.reset()
+    menuServiceSpy.isActive.and.returnValue(of(false))
+    menuServiceSpy.isVisible.and.returnValue(of(true))
     menuItemApiSpy.getMenuItems.calls.reset()
     menuItemServiceSpy.mapMenuItemsToSlimMenuItems.calls.reset()
     menuItemServiceSpy.constructMenuItems.calls.reset()
@@ -231,6 +233,7 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
   })
 
   it('should have correct number of items', async () => {
+    menuServiceSpy.isActive.and.callFake((mode) => of(mode === SlimMenuMode.SLIM))
     const fakeResponse = {
       workspaceName: 'workspace',
       menu: [

@@ -198,6 +198,7 @@ describe('ImageComponent', () => {
     describe('ImageComponent without default image URL', () => {
       it('should not cascade to default URL when no default image URL is available', () => {
         spyOn(component.imageLoadResult, 'emit')
+        const infoSpy = spyOn(console, 'info')
 
         fixture.componentRef.setInput('item', { ...baseImage, bffUrl: '/bff/url' })
         fixture.componentRef.setInput('logEnabled', true)
@@ -209,6 +210,7 @@ describe('ImageComponent', () => {
         expect(component.url()).toBe('/bff/url')
         expect(component['urlType']).toBe('bff-url')
         expect(component.imageLoadResult.emit).toHaveBeenCalledWith(false)
+        expect(infoSpy).toHaveBeenCalledWith('image:  => load error occurred. URL type: bff-url, URL: /bff/url')
       })
     })
   })

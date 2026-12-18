@@ -238,6 +238,7 @@ describe('OneCXWorkspaceDataComponent', () => {
   describe('provide logo', () => {
     it('should load - initially', (done) => {
       const { component } = setUp()
+      const infoSpy = spyOn(console, 'info')
       component.logEnabled = true // log with prefix
       component.logPrefix = 'get image url'
       component.workspaceName = workspace1.name
@@ -245,6 +246,9 @@ describe('OneCXWorkspaceDataComponent', () => {
 
       component.ngOnChanges()
       component.onImageLoad()
+
+      expect(infoSpy).toHaveBeenCalledWith('onecx-workspace-data: get image url => ', 'ngOnChanges')
+      expect(infoSpy).toHaveBeenCalledWith('onecx-workspace-data: get image url => ', 'onImageLoad => ok')
 
       component.imageUrl$?.subscribe({
         next: (data) => {
@@ -260,6 +264,7 @@ describe('OneCXWorkspaceDataComponent', () => {
     describe('provide logo - on error', () => {
       it('should load - failed - used: url', () => {
         const { component } = setUp()
+        const infoSpy = spyOn(console, 'info')
         component.logEnabled = true // log without prefix !
         component.workspaceName = workspace1.name
         component.imageUrl = 'http://image/url'
@@ -267,7 +272,7 @@ describe('OneCXWorkspaceDataComponent', () => {
 
         component.onImageLoadError(component.imageUrl)
 
-        expect().nothing()
+        expect(infoSpy).toHaveBeenCalledWith('onecx-workspace-data:  => ', 'onImageLoadError using => http://image/url')
       })
 
       it('should use image - failed - use default', () => {
