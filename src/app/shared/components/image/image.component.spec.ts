@@ -1,17 +1,16 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { of } from 'rxjs'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
+import { Observable, of } from 'rxjs'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { RefType } from 'src/app/shared/generated'
-
 import { ImageComponent, image } from './image.component'
 
 class MockAppStateService {
-  currentMfe$ = of({
+  currentMfe$: Observable<{ remoteBaseUrl: string } | undefined> = of({
     remoteBaseUrl: '/base/'
   })
 }
@@ -22,6 +21,7 @@ const baseImage: image = { imageType: 'workspace', refType: RefType.Logo }
 describe('ImageComponent', () => {
   let component: ImageComponent
   let fixture: ComponentFixture<ImageComponent>
+  let appState: MockAppStateService
 
   function initTestComponent(): void {
     fixture = TestBed.createComponent(ImageComponent)
@@ -30,6 +30,7 @@ describe('ImageComponent', () => {
   }
 
   beforeEach(waitForAsync(() => {
+    appState = new MockAppStateService()
     TestBed.configureTestingModule({
       imports: [ImageComponent],
       providers: [
@@ -39,7 +40,7 @@ describe('ImageComponent', () => {
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
         }),
-        { provide: AppStateService, useValue: new MockAppStateService() }
+        { provide: AppStateService, useValue: appState }
       ]
     }).compileComponents()
   }))
@@ -51,6 +52,16 @@ describe('ImageComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
     expect(component['defaultImageUrl']()).toBe('/base/assets/images/workspace.png')
+  })
+
+  it('should not provide a default image URL when the current MFE is undefined', () => {
+    fixture.destroy()
+    appState.currentMfe$ = of(undefined)
+    initTestComponent()
+    fixture.componentRef.setInput('item', { ...baseImage })
+    fixture.detectChanges()
+
+    expect(component.url()).toBeUndefined()
   })
 
   describe('on inputs', () => {
