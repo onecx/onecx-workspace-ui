@@ -266,16 +266,8 @@
     class="w-full flex flex-row flex-wrap sm:flex-nowrap align-items-center row-gap-2 column-gap-4"
     [attr.aria-label]="('DIALOG.LOGO.LABEL' | translate) + ': ' + ('IMAGE.TOOLTIPS.LOGO' | translate)"
   >
-    <input
-      #fileUploadLogo
-      id="ws_detail_props_form_logo_file"
-      hidden
-      type="file"
-      accept="image/*"
-      (change)="onFileUpload($event, RefType.Logo)"
-    />
+    <input #fileUploadLogo hidden type="file" accept="image/*" (change)="onFileUpload($event, RefType.Logo)" />
     <section
-      for="ws_detail_props_form_logo_file"
       class="w-3rem text-center"
       style="color: var(--emphasis-medium)"
       [pTooltip]="'IMAGE.TOOLTIPS.LOGO' | translate"
@@ -367,14 +359,12 @@
   >
     <input
       #fileUploadLogoSmall
-      id="ws_detail_props_form_logo_small_file"
       hidden
       type="file"
       accept="image/*"
       (change)="onFileUpload($event, RefType.LogoSmall)"
     />
     <section
-      for="ws_detail_props_form_logo_small_file"
       class="w-3rem text-center"
       style="color: var(--emphasis-medium)"
       [pTooltip]="'IMAGE.TOOLTIPS.LOGO_SMALL' | translate"

@@ -20,7 +20,7 @@ export class PanelMenuPanelHarness extends ComponentHarness {
     const spans = await this.locatorForAll(SpanHarness)()
     for (const span of spans) {
       const cls = await (await span.host()).getAttribute('class')
-      if (cls && cls.includes(icon)) return true
+      if (cls?.includes(icon)) return true
     }
     return false
   }
