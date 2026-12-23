@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core'
+import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -40,6 +40,11 @@ export type I18N = { [key: string]: string }
   styleUrls: ['./menu-preview.component.scss']
 })
 export class MenuPreviewComponent implements OnChanges {
+  private readonly stateService = inject(MenuStateService)
+  private readonly userService = inject(UserService)
+  private readonly msgService = inject(PortalMessageService)
+  private readonly menuApi = inject(MenuItemAPIService)
+
   @Input() public menuItems!: WorkspaceMenuItem[]
   @Input() public displayDialog = false
   @Output() public hideDialog = new EventEmitter()
@@ -60,12 +65,7 @@ export class MenuPreviewComponent implements OnChanges {
     sk: 'Slovak'
   }
 
-  constructor(
-    private readonly stateService: MenuStateService,
-    private readonly userService: UserService,
-    private readonly msgService: PortalMessageService,
-    private readonly menuApi: MenuItemAPIService
-  ) {
+  constructor() {
     this.languagesPreviewValue = this.userService.lang$.getValue()
   }
 

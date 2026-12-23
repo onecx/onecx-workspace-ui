@@ -1,17 +1,16 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
-import { EMPTY, of } from 'rxjs'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
+import { Observable, of } from 'rxjs'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { RefType } from 'src/app/shared/generated'
-
 import { ImageComponent, image } from './image.component'
 
 class MockAppStateService {
-  currentMfe$ = of({
+  currentMfe$: Observable<{ remoteBaseUrl: string } | undefined> = of({
     remoteBaseUrl: '/base/'
   })
 }
@@ -22,6 +21,7 @@ const baseImage: image = { imageType: 'workspace', refType: RefType.Logo }
 describe('ImageComponent', () => {
   let component: ImageComponent
   let fixture: ComponentFixture<ImageComponent>
+  let appState: MockAppStateService
 
   function initTestComponent(): void {
     fixture = TestBed.createComponent(ImageComponent)
@@ -30,18 +30,17 @@ describe('ImageComponent', () => {
   }
 
   beforeEach(waitForAsync(() => {
+    appState = new MockAppStateService()
     TestBed.configureTestingModule({
-      imports: [
-        ImageComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ImageComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AppStateService, useValue: new MockAppStateService() }
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
+        { provide: AppStateService, useValue: appState }
       ]
     }).compileComponents()
   }))
@@ -53,6 +52,16 @@ describe('ImageComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
     expect(component['defaultImageUrl']()).toBe('/base/assets/images/workspace.png')
+  })
+
+  it('should not provide a default image URL when the current MFE is undefined', () => {
+    fixture.destroy()
+    appState.currentMfe$ = of(undefined)
+    initTestComponent()
+    fixture.componentRef.setInput('item', { ...baseImage })
+    fixture.detectChanges()
+
+    expect(component.url()).toBeUndefined()
   })
 
   describe('on inputs', () => {
@@ -185,47 +194,24 @@ describe('ImageComponent', () => {
       expect(component['urlType']).toBe('def-url')
       expect(component.imageLoadResult.emit).toHaveBeenCalledWith(false)
     })
-  })
-})
 
-describe('ImageComponent without default image URL', () => {
-  let component: ImageComponent
-  let fixture: ComponentFixture<ImageComponent>
+    describe('ImageComponent without default image URL', () => {
+      it('should not cascade to default URL when no default image URL is available', () => {
+        spyOn(component.imageLoadResult, 'emit')
+        const infoSpy = spyOn(console, 'info')
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        ImageComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: AppStateService, useValue: { currentMfe$: EMPTY } }
-      ]
-    }).compileComponents()
-  }))
+        fixture.componentRef.setInput('item', { ...baseImage, bffUrl: '/bff/url' })
+        fixture.componentRef.setInput('logEnabled', true)
+        fixture.detectChanges()
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ImageComponent)
-    component = fixture.componentInstance
-    fixture.detectChanges()
-  })
+        component.onImageLoadError()
 
-  it('should not cascade to default URL when no default image URL is available', () => {
-    spyOn(component.imageLoadResult, 'emit')
-    fixture.componentRef.setInput('item', { ...baseImage, bffUrl: '/bff/url' })
-    fixture.componentRef.setInput('logEnabled', true)
-    fixture.detectChanges()
-
-    component.onImageLoadError()
-
-    // no default url available => url stays the failing bff url, urlType unchanged
-    expect(component.url()).toBe('/bff/url')
-    expect(component['urlType']).toBe('bff-url')
-    expect(component.imageLoadResult.emit).toHaveBeenCalledWith(false)
+        // no default url available => url stays the failing bff url, urlType unchanged
+        expect(component.url()).toBe('/bff/url')
+        expect(component['urlType']).toBe('bff-url')
+        expect(component.imageLoadResult.emit).toHaveBeenCalledWith(false)
+        expect(infoSpy).toHaveBeenCalledWith('image:  => load error occurred. URL type: bff-url, URL: /bff/url')
+      })
+    })
   })
 })

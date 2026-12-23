@@ -1,9 +1,10 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
+import { TranslateService } from '@ngx-translate/core'
 import { of } from 'rxjs'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { WorkspaceAPIService, WorkspaceAbstract } from 'src/app/shared/generated'
 import { ConfirmComponent } from './confirm.component'
@@ -31,15 +32,19 @@ describe('ConfirmComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        ConfirmComponent,
-        TranslateTestingModule.withTranslations({
+      imports: [ConfirmComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations()]
+        })
+      ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {

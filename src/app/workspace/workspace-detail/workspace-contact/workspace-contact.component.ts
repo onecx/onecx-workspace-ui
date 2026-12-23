@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core'
+import { Component, inject, Input, OnChanges } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -17,12 +17,14 @@ import { Workspace } from 'src/app/shared/generated'
   templateUrl: './workspace-contact.component.html'
 })
 export class WorkspaceContactComponent implements OnChanges {
+  private readonly msgService = inject(PortalMessageService)
+
   @Input() workspace: Workspace | undefined = undefined
   @Input() editMode = false
 
   public contactForm: FormGroup
 
-  constructor(private readonly msgService: PortalMessageService) {
+  constructor() {
     this.contactForm = new FormGroup({
       companyName: new FormControl(null, [Validators.maxLength(255)]),
       phoneNumber: new FormControl(null, [Validators.maxLength(255)]),
@@ -36,7 +38,11 @@ export class WorkspaceContactComponent implements OnChanges {
 
   public ngOnChanges(): void {
     this.fillForm()
-    this.editMode ? this.contactForm.enable() : this.contactForm.disable()
+    if (this.editMode) {
+      this.contactForm.enable()
+    } else {
+      this.contactForm.disable()
+    }
   }
 
   private fillForm(): void {

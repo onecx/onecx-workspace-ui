@@ -2,17 +2,16 @@ import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter, Router } from '@angular/router'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
 import { Menubar } from 'primeng/menubar'
 import { PrimeIcons } from 'primeng/api'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
-import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
 import { provideAppStateServiceMock, provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { REMOTE_COMPONENT_CONFIG, RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -60,22 +59,19 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXHorizontalMainMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXHorizontalMainMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideRouter([{ path: 'admin/welcome', component: OneCXHorizontalMainMenuComponent }]),
         provideUserServiceMock(),
         provideAppStateServiceMock(),
         { provide: MenuService, useValue: menuServiceSpy },
-        { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig }
+        { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 
@@ -153,7 +149,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(2)
+    expect(menuItems).toHaveSize(2)
 
     expect(await menuItems[0].getText()).toEqual('Announcement and Help')
     expect(await menuItems[1].getText()).toEqual('Welcome Page')
@@ -189,7 +185,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
 
     expect(await menuItems[0].getText()).toEqual('English welcome page')
   })
@@ -222,7 +218,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
 
     expect(await menuItems[0].hasIcon(PrimeIcons.HOME)).toBeTrue()
   })
@@ -255,7 +251,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
     await menuItems[0].click()
     expect(router.url).toBe('/admin/welcome')
   })
@@ -287,7 +283,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
     expect(await menuItems[0].getLink()).toBe('https://www.google.com/')
   })
 
@@ -347,7 +343,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(4)
+    expect(menuItems).toHaveSize(4)
 
     expect(await menuItems[0].getChildren()).toHaveSize(0)
     const secondItemChildren = await menuItems[1].getChildren()
@@ -373,7 +369,7 @@ describe('OneCXHorizontalMainMenuComponent', () => {
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
-    expect(menuItems.length).toEqual(0)
+    expect(menuItems).toHaveSize(0)
     expect(console.error).toHaveBeenCalled()
   })
 

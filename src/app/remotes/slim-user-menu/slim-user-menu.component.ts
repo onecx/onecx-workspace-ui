@@ -29,7 +29,7 @@ import {
 } from '@onecx/angular-remote-components'
 import { AppStateService, UserService } from '@onecx/angular-integration-interface'
 import { REMOTE_COMPONENT_CONFIG } from '@onecx/angular-utils'
-import { EventsPublisher, UserProfile, Workspace } from '@onecx/integration-interface'
+import { EventsTopic, UserProfile, Workspace } from '@onecx/integration-interface'
 
 import { Configuration, MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -69,7 +69,7 @@ export class OneCXSlimUserMenuComponent implements ocxRemoteWebcomponent {
   Mode = SlimMenuMode
 
   private readonly menuService = inject(MenuService)
-  private eventsPublisher = new EventsPublisher() //NOSONAR
+  private readonly eventsTopic = new EventsTopic()
 
   private readonly isSlimMenuActive$ = this.menuService.isActive('slim')
   private readonly isSlimPlusMenuActive$ = this.menuService.isActive('slimplus')
@@ -131,7 +131,7 @@ export class OneCXSlimUserMenuComponent implements ocxRemoteWebcomponent {
   }
 
   logout() {
-    this.eventsPublisher.publish({ type: 'authentication#logoutButtonClicked' })
+    this.eventsTopic.publish({ type: 'authentication#logoutButtonClicked' })
   }
 
   private determineDisplayName(userProfile: UserProfile): Observable<string> {

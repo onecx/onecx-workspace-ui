@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core'
+import { Component, inject, OnInit, OnDestroy, Input } from '@angular/core'
 import { toObservable, toSignal } from '@angular/core/rxjs-interop'
 import { AsyncPipe, Location, NgClass, NgStyle } from '@angular/common'
 import { FormsModule } from '@angular/forms'
@@ -91,6 +91,20 @@ type Column = { name: string; headerKey: string; tooltipKey: string; css?: strin
   styleUrls: ['./menu.component.scss']
 })
 export class MenuComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute)
+  private readonly router = inject(Router)
+  private readonly location = inject(Location)
+  private readonly assApi = inject(AssignmentAPIService)
+  private readonly menuApi = inject(MenuItemAPIService)
+  private readonly workspaceApi = inject(WorkspaceAPIService)
+  private readonly wRoleApi = inject(WorkspaceRolesAPIService)
+  private readonly imageApi = inject(ImagesInternalAPIService)
+  private readonly workspaceService = inject(WorkspaceService)
+  private readonly stateService = inject(MenuStateService)
+  private readonly translate = inject(TranslateService)
+  private readonly msgService = inject(PortalMessageService)
+  private readonly user = inject(UserService)
+
   @Input() public name!: string // workspace name inherited from parent component (path parameter)
   public Object = Object
   public Utils = Utils
@@ -148,21 +162,7 @@ export class MenuComponent implements OnInit, OnDestroy {
     )
   )
 
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly location: Location,
-    private readonly assApi: AssignmentAPIService,
-    private readonly menuApi: MenuItemAPIService,
-    private readonly workspaceApi: WorkspaceAPIService,
-    private readonly wRoleApi: WorkspaceRolesAPIService,
-    private readonly imageApi: ImagesInternalAPIService,
-    private readonly workspaceService: WorkspaceService,
-    private readonly stateService: MenuStateService,
-    private readonly translate: TranslateService,
-    private readonly msgService: PortalMessageService,
-    private readonly user: UserService
-  ) {
+  constructor() {
     const state = this.stateService.getState()
     this.menuItems = state.workspaceMenuItems // reestablish menu state
 

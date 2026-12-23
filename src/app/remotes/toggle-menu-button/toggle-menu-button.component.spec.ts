@@ -1,18 +1,16 @@
 import { TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom, of, ReplaySubject } from 'rxjs'
 
-import { TestbedHarnessEnvironment } from '@onecx/angular-testing'
-import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG } from '@onecx/angular-remote-components'
+import { Capability } from '@onecx/angular-integration-interface'
 import {
   provideShellCapabilityServiceMock,
   provideUserServiceMock,
   ShellCapabilityServiceMock
 } from '@onecx/angular-integration-interface/mocks'
-import { Capability } from '@onecx/angular-integration-interface'
+import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG } from '@onecx/angular-remote-components'
+import { provideTranslateTestingService, TestbedHarnessEnvironment } from '@onecx/angular-testing'
 
 import { MenuService } from 'src/app/shared/services/menu.service'
 import { OneCXToggleMenuButtonComponent } from './toggle-menu-button.component'
@@ -38,21 +36,18 @@ describe('OneCXToggleMenuButtonComponent', () => {
 
   beforeEach(waitForAsync(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXToggleMenuButtonComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXToggleMenuButtonComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideUserServiceMock(),
         provideShellCapabilityServiceMock(),
         { provide: MenuService, useValue: menuServiceSpy },
-        { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig }
+        { provide: REMOTE_COMPONENT_CONFIG, useValue: rcConfig },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 

@@ -1,5 +1,6 @@
-import { MenuService } from './menu.service'
 import { TestBed } from '@angular/core/testing'
+
+import { Capability, UserService } from '@onecx/angular-integration-interface'
 import {
   FakeTopic,
   provideShellCapabilityServiceMock,
@@ -7,9 +8,10 @@ import {
   ShellCapabilityServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
-import { Capability, UserService } from '@onecx/angular-integration-interface'
 import { UserProfile } from '@onecx/integration-interface'
-import { Topic } from '@onecx/accelerator'
+
+import { MenuService } from './menu.service'
+import { StaticMenuStateTopic } from '../topics/static-menu-state.topic'
 
 describe('MenuService', () => {
   let service: MenuService
@@ -55,14 +57,16 @@ describe('MenuService', () => {
   })
 
   beforeEach(() => {
+    const fakeTopic = new FakeTopic<{ isVisible: boolean }>()
+    spyOn(StaticMenuStateTopic.prototype, 'pipe').and.callFake((...operations: any[]) => fakeTopic.pipe(...operations))
+    spyOn(StaticMenuStateTopic.prototype, 'publish').and.callFake((value) => fakeTopic.publish(value))
+
     TestBed.configureTestingModule({
       providers: [MenuService, provideUserServiceMock(), provideShellCapabilityServiceMock()]
     })
 
     service = TestBed.inject(MenuService)
     userServiceMock = TestBed.inject(UserService) as unknown as UserServiceMock
-    const fakeTopic = new FakeTopic() as unknown as Topic<{ isVisible: boolean }>
-    service['staticMenuState$'] = fakeTopic
     fakeTopic.publish({ isVisible: true })
   })
 

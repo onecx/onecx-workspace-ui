@@ -4,16 +4,16 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideRouter, Router } from '@angular/router'
 import { firstValueFrom, Observable, of, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 
-import { RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { Workspace } from '@onecx/integration-interface'
 import {
   AppStateServiceMock,
   provideAppConfigServiceMock,
   provideAppStateServiceMock,
   provideUserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
-import { Workspace } from '@onecx/integration-interface'
+import { RemoteComponentConfig } from '@onecx/angular-remote-components'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { OneCXFooterMenuComponent } from './footer-menu.component'
@@ -46,19 +46,17 @@ describe('OneCXFooterMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        OneCXFooterMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [OneCXFooterMenuComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideAppConfigServiceMock(),
         provideAppStateServiceMock(),
         provideUserServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideRouter([
           { path: 'contact', component: OneCXFooterMenuComponent },
           { path: 'contact2', component: OneCXFooterMenuComponent }
@@ -137,7 +135,7 @@ describe('OneCXFooterMenuComponent', () => {
 
     const harness = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXFooterMenuHarness)
     const menuItems = await harness.getMenuItems()
-    expect(menuItems.length).toEqual(2)
+    expect(menuItems).toHaveSize(2)
 
     const translatedItem = await harness.getMenuItem('ws_footer_menu_footer_contact_link')
     expect(translatedItem).toBeTruthy()
@@ -164,7 +162,7 @@ describe('OneCXFooterMenuComponent', () => {
 
     const harness = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXFooterMenuHarness)
     const menuItems = await harness.getMenuItems()
-    expect(menuItems.length).toEqual(1)
+    expect(menuItems).toHaveSize(1)
 
     const item = menuItems[0]
     expect(item).toBeTruthy()
@@ -185,7 +183,7 @@ describe('OneCXFooterMenuComponent', () => {
 
     const harness = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXFooterMenuHarness)
     const menuItems = await harness.getMenuItems()
-    expect(menuItems.length).toEqual(0)
+    expect(menuItems).toHaveSize(0)
     expect(consoleErrorSpy).toHaveBeenCalled()
   })
 })

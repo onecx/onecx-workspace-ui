@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core'
+import { Component, inject, Input, OnInit, Output, EventEmitter } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
@@ -50,6 +50,8 @@ import { Theme, ImportWorkspace } from '../workspace-import.component'
   styleUrls: ['./preview.component.scss']
 })
 export class PreviewComponent implements OnInit {
+  private readonly slotService = inject(SlotService)
+
   @Input() public importWorkspace: ImportWorkspace | undefined
   @Output() public isFormValide = new EventEmitter<boolean>()
 
@@ -67,7 +69,7 @@ export class PreviewComponent implements OnInit {
   public themes$ = new BehaviorSubject<Theme[] | undefined>(undefined) // theme infos
   public themesEmitter = new EventEmitter<Theme[]>()
 
-  constructor(private readonly slotService: SlotService) {
+  constructor() {
     this.formGroup = new FormGroup({
       name: new FormControl(null, [
         Validators.required,

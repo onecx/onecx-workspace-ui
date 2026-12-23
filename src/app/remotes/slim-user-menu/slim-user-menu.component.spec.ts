@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject, Subject, throwError } from 'rxjs'
 
-import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
-import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { AppStateService, Capability } from '@onecx/angular-integration-interface'
 import {
   provideAppStateServiceMock,
   provideShellCapabilityServiceMock,
@@ -14,9 +13,10 @@ import {
   ShellCapabilityServiceMock,
   UserServiceMock
 } from '@onecx/angular-integration-interface/mocks'
-import { AppStateService, Capability } from '@onecx/angular-integration-interface'
 import { Workspace } from '@onecx/integration-interface'
-import { TestbedHarnessEnvironment } from '@onecx/angular-testing'
+import { RemoteComponentConfig, REMOTE_COMPONENT_CONFIG, SlotService } from '@onecx/angular-remote-components'
+import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
+import { provideTranslateTestingService, TestbedHarnessEnvironment } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
@@ -105,19 +105,17 @@ describe('OneCXSlimUserMenuComponent', () => {
   let userServiceMock: UserServiceMock
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        OneCXSlimUserMenuComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en'),
-        NoopAnimationsModule
-      ],
+      imports: [OneCXSlimUserMenuComponent],
       providers: [
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideNoopAnimations(),
         provideShellCapabilityServiceMock(),
-        provideAppStateServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideUserServiceMock(),
         { provide: MenuService, useValue: menuServiceSpy },
         // MenuItemService is providedIn 'root', so a root-level useValue applies to the component.
@@ -132,6 +130,8 @@ describe('OneCXSlimUserMenuComponent', () => {
     rcConfig.next(defaultConfig)
     menuServiceSpy.isActive.calls.reset()
     menuServiceSpy.isVisible.calls.reset()
+    menuServiceSpy.isActive.and.returnValue(of(false))
+    menuServiceSpy.isVisible.and.returnValue(of(true))
     menuItemServiceSpy.mapMenuItemsToSlimMenuItems.calls.reset()
     menuItemServiceSpy.constructMenuItems.calls.reset()
     // Defaults used by tests that don't override them (a throw would otherwise surface through
@@ -139,6 +139,8 @@ describe('OneCXSlimUserMenuComponent', () => {
     menuItemServiceSpy.mapMenuItemsToSlimMenuItems.and.returnValue([])
     menuItemServiceSpy.constructMenuItems.and.returnValue([])
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     userServiceMock = TestBed.inject(UserServiceMock)
     userServiceMock.lang$.next('en')
     ShellCapabilityServiceMock.setCapabilities([Capability.CURRENT_LOCATION_TOPIC])
@@ -278,7 +280,7 @@ describe('OneCXSlimUserMenuComponent', () => {
     spyGetMenuItems(component).and.callFake(() => of(fakeResponse))
     triggerWorkspace()
     await flush(fixture)
-    spyOn(component['eventsPublisher'], 'publish')
+    spyOn(component['eventsTopic'], 'publish')
 
     const slimUserMenu = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXSlimUserMenuHarness)
     await slimUserMenu.open()
@@ -286,7 +288,7 @@ describe('OneCXSlimUserMenuComponent', () => {
     expect(items).toHaveSize(1) // Only the logout item
     await items[items.length - 1].click() // Click the logout item
 
-    expect(component['eventsPublisher'].publish).toHaveBeenCalledWith({ type: 'authentication#logoutButtonClicked' })
+    expect(component['eventsTopic'].publish).toHaveBeenCalledWith({ type: 'authentication#logoutButtonClicked' })
   })
 
   describe('displayName$', () => {
@@ -358,7 +360,7 @@ describe('OneCXSlimUserMenuComponent', () => {
 
       const slimUserMenu = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXSlimUserMenuHarness)
       const header = await slimUserMenu.getHeader()
-      expect(header).not.toBe(null)
+      expect(header).not.toBeNull()
     })
   })
 
@@ -392,7 +394,7 @@ describe('OneCXSlimUserMenuComponent', () => {
 
       const slimUserMenu = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXSlimUserMenuHarness)
       const header = await slimUserMenu.getHeader()
-      expect(header).not.toBe(null)
+      expect(header).not.toBeNull()
       expect(await header!.getAttribute('class')).toContain('slim-user-menu-header-plus')
     })
   })

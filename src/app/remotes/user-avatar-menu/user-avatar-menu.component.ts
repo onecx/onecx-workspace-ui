@@ -44,7 +44,7 @@ import {
   ocxRemoteComponent,
   ocxRemoteWebcomponent
 } from '@onecx/angular-remote-components'
-import { EventsPublisher, UserProfile } from '@onecx/integration-interface'
+import { EventsTopic, UserProfile } from '@onecx/integration-interface'
 
 import { Configuration, MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuItemService } from 'src/app/shared/services/menu-item.service'
@@ -90,7 +90,7 @@ export class OneCXUserAvatarMenuComponent implements ocxRemoteComponent, ocxRemo
 
   public userProfile$: Observable<UserProfile>
   public userMenu$: Observable<MenuItem[]>
-  public eventsPublisher$: EventsPublisher = new EventsPublisher()
+  public eventsTopic$: EventsTopic = new EventsTopic()
   public permissions: string[] = []
   public readonly menuAnchorPosition = signal<MenuAnchorPositionConfig>('right')
   // slot configuration: get avatar image
@@ -202,6 +202,6 @@ export class OneCXUserAvatarMenuComponent implements ocxRemoteComponent, ocxRemo
   }
 
   public onLogout(): void {
-    this.eventsPublisher$.publish({ type: 'authentication#logoutButtonClicked' })
+    this.eventsTopic$.publish({ type: 'authentication#logoutButtonClicked' })
   }
 }

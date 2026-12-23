@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import FileSaver from 'file-saver'
@@ -19,17 +19,15 @@ import { Utils } from 'src/app/shared/utils'
   templateUrl: './workspace-export.component.html'
 })
 export class WorkspaceExportComponent {
+  private readonly translate = inject(TranslateService)
+  private readonly workspaceApi = inject(WorkspaceAPIService)
+  private readonly msgService = inject(PortalMessageService)
+
   @Input() workspace!: Workspace
   @Input() workspaceExportVisible = false
   @Output() workspaceExportVisibleChange = new EventEmitter<boolean>()
 
   public exportMenu = true
-
-  constructor(
-    private readonly translate: TranslateService,
-    private readonly workspaceApi: WorkspaceAPIService,
-    private readonly msgService: PortalMessageService
-  ) {}
 
   public onConfirmExportWorkspace() {
     this.workspaceApi

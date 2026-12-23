@@ -2,9 +2,12 @@ import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter, Router } from '@angular/router'
 import { By } from '@angular/platform-browser'
+import { TranslateService } from '@ngx-translate/core'
 import { MenuItem } from 'primeng/api'
 import { Tooltip } from 'primeng/tooltip'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+
 import { VerticalMenuItemComponent } from './vertical-menu-item.component'
 
 // Host component. The component under test uses *signal* inputs (`input<T>()`),
@@ -47,13 +50,18 @@ describe('VerticalMenuItemComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        VerticalMenuItemComponent,
-        TestHostComponent,
-        TranslateTestingModule.withTranslations({ en: {} }).withDefaultLanguage('en')
-      ],
-      providers: [provideRouter([])]
+      imports: [VerticalMenuItemComponent, TestHostComponent],
+      providers: [
+        provideRouter([]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
+      ]
     })
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     router = TestBed.inject(Router)
     fixture = TestBed.createComponent(TestHostComponent)

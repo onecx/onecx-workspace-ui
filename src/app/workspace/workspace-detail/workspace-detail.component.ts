@@ -204,10 +204,10 @@ export class WorkspaceDetailComponent implements OnInit, AfterViewInit {
     }
   }
   // activate TAB
-  public onTabChange(tabValue: string | number, workspace?: Workspace) {
+  public onTabChange(tabValue: string | number | undefined, workspace?: Workspace) {
     if (workspace) {
       this.showOperatorMessage = false
-      this.selectedTabIndex = typeof tabValue === 'number' ? tabValue.toString() : tabValue
+      this.selectedTabIndex = typeof tabValue === 'number' ? tabValue.toString() : (tabValue as string)
       if (this.selectedTabIndex === '3') this.workspaceForRoles = workspace
       if (this.selectedTabIndex === '4') this.workspaceForSlots = workspace
       if (this.selectedTabIndex === '5') this.workspaceForProducts = workspace

@@ -1,12 +1,12 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 
 import { RowListGridData } from '@onecx/angular-accelerator'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import {
   ProductAPIService,
@@ -21,7 +21,6 @@ import {
   MicrofrontendPS,
   MicrofrontendType
 } from 'src/app/shared/generated'
-
 import { ExtendedSlot, WorkspaceSlotsComponent } from './workspace-slots.component'
 
 // data() is populated with ExtendedSlot objects cast to RowListGridData
@@ -199,14 +198,16 @@ describe('WorkspaceSlotsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WorkspaceSlotsComponent,
-        TranslateTestingModule.withTranslations({
+      imports: [WorkspaceSlotsComponent],
+      providers: [
+        provideTranslateTestingService({}),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations()]
+        })
+      ]
     })
       .overrideComponent(WorkspaceSlotsComponent, {
         add: {
@@ -221,6 +222,9 @@ describe('WorkspaceSlotsComponent', () => {
         }
       })
       .compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(() => {
@@ -924,8 +928,6 @@ describe('WorkspaceSlotsComponent', () => {
 
       let items: any = []
       component.quickFilterOptions$!.subscribe((data) => (items = data))
-
-      items[0].value
 
       expect(items[0].value).toEqual('ALL')
     })

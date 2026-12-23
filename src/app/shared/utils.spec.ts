@@ -146,13 +146,24 @@ describe('util functions', () => {
     let writeTextSpy: jasmine.Spy
 
     beforeEach(() => {
-      writeTextSpy = spyOn(navigator.clipboard, 'writeText')
+      writeTextSpy = spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve())
     })
 
     it('should copy text to clipboard', () => {
       Utils.copyToClipboard('text')
 
       expect(writeTextSpy).toHaveBeenCalledWith('text')
+    })
+
+    it('should log an error when copying text to the clipboard fails', async () => {
+      const error = new Error('clipboard write failed')
+      writeTextSpy.and.returnValue(Promise.reject(error))
+      const consoleErrorSpy = spyOn(console, 'error')
+
+      Utils.copyToClipboard('text')
+      await Promise.resolve()
+
+      expect(consoleErrorSpy).toHaveBeenCalledOnceWith(error)
     })
   })
 

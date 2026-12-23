@@ -30,7 +30,7 @@ import {
   ocxRemoteComponent,
   ocxRemoteWebcomponent
 } from '@onecx/angular-remote-components'
-import { EventsPublisher, UserProfile } from '@onecx/integration-interface'
+import { EventsTopic, UserProfile } from '@onecx/integration-interface'
 
 import { Configuration, MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuItemService } from 'src/app/shared/services/menu-item.service'
@@ -74,7 +74,7 @@ export class OneCXUserSidebarMenuComponent implements ocxRemoteComponent, ocxRem
   public userMenu$: Observable<MenuItem[]>
   public displayName$: Observable<string>
   public organization$: Observable<string | undefined>
-  public eventsPublisher$: EventsPublisher = new EventsPublisher()
+  public eventsTopic$: EventsTopic = new EventsTopic()
   public inlineProfileActive = false
   // slot: avatar image
   public avatarImageLoadedEmitter = new EventEmitter<boolean>()
@@ -194,6 +194,6 @@ export class OneCXUserSidebarMenuComponent implements ocxRemoteComponent, ocxRem
   }
 
   logout() {
-    this.eventsPublisher$.publish({ type: 'authentication#logoutButtonClicked' })
+    this.eventsTopic$.publish({ type: 'authentication#logoutButtonClicked' })
   }
 }

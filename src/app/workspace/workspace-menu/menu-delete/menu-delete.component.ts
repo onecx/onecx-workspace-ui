@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -17,15 +17,13 @@ import { MenuItemAPIService, WorkspaceMenuItem } from 'src/app/shared/generated'
   styleUrls: ['./menu-delete.component.scss']
 })
 export class MenuDeleteComponent {
+  private readonly menuApi = inject(MenuItemAPIService)
+  private readonly msgService = inject(PortalMessageService)
+
   @Input() public menuItemOrg: WorkspaceMenuItem | undefined
   @Input() public displayDialog = false
   @Output() public displayDialogChange = new EventEmitter<boolean>()
   @Output() public dataChanged = new EventEmitter<boolean>()
-
-  constructor(
-    private readonly menuApi: MenuItemAPIService,
-    private readonly msgService: PortalMessageService
-  ) {}
 
   /**
    * CLOSE
