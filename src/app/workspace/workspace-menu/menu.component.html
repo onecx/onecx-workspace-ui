@@ -473,7 +473,7 @@
                   @if (rowData.gotoUrl) {
                     <a
                       [id]="'ws_menu_table_row_' + rowData.key + '_url'"
-                      class="pr-3 text-primary font-italic cursor-pointer block max-w-15rem md:max-w-20rem lg:max-w-30rem xl:max-w-full text-ellipsis-2-lines"
+                      class="pr-3 no-underline text-primary font-italic cursor-pointer block max-w-15rem md:max-w-20rem lg:max-w-30rem xl:max-w-full text-ellipsis-2-lines"
                       [href]="rowData.gotoUrl"
                       [target]="rowData.target"
                       (click)="$event.stopPropagation()"
