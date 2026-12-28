@@ -9,8 +9,7 @@ import {
   OnChanges,
   SimpleChanges,
   ChangeDetectionStrategy,
-  OnInit,
-  computed
+  OnInit
 } from '@angular/core'
 import { AsyncPipe, KeyValuePipe, NgClass } from '@angular/common'
 import {
