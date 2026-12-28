@@ -25,16 +25,23 @@
       [showTargetControls]="false"
       [responsive]="false"
       [metaKeySelection]="false"
+      [stripedRows]="true"
+      [keepSelection]="false"
       [disabled]="!hasRegisterPermission"
       (onMoveToSource)="onMoveToSource($event)"
       (onMoveToTarget)="onMoveToTarget($event)"
     >
+      <!-- Bugs in PrimeNG 19, 20:
+      These props and events do not work correctly: 
+        onSourceSelect, onTargetSelect, onMoveAllToSource, onMoveAllToTarget
+        keepSelection
+     -->
       <ng-template #sourceHeader>
         <div class="p-2 flex flex-row flex-grow-1 column-gap-2 justify-content-between align-items-center">
           <div
             class="flex-grow-1 text-sm sm:text-base font-bold white-space-nowrap"
-            [attr.aria-label]="'DIALOG.PRODUCTS.NUMBER_OF' | translate"
-            [pTooltip]="'DIALOG.PRODUCTS.NUMBER_OF' | translate"
+            [attr.aria-label]="'DIALOG.PRODUCTS.PS_PRODUCTS.TOOLTIP' | translate"
+            [pTooltip]="'DIALOG.PRODUCTS.PS_PRODUCTS.TOOLTIP' | translate"
             tooltipPosition="top"
             tooltipEvent="hover"
             role="note"
@@ -58,13 +65,13 @@
         <div class="p-2 flex flex-row flex-grow-1 column-gap-2 justify-content-between align-items-center">
           <div
             class="flex-grow-1 text-sm sm:text-base font-bold white-space-nowrap"
-            [attr.aria-label]="'DIALOG.PRODUCTS.NUMBER_OF' | translate"
-            [pTooltip]="'DIALOG.PRODUCTS.NUMBER_OF' | translate"
+            [attr.aria-label]="'DIALOG.PRODUCTS.WS_PRODUCTS.TOOLTIP' | translate"
+            [pTooltip]="'DIALOG.PRODUCTS.WS_PRODUCTS.TOOLTIP' | translate"
             tooltipPosition="top"
             tooltipEvent="hover"
             role="note"
           >
-            {{ 'DIALOG.PRODUCTS.W_PRODUCTS' | translate }}: {{ filteredWProducts.length }}
+            {{ 'DIALOG.PRODUCTS.WS_PRODUCTS' | translate }}: {{ filteredWProducts.length }}
           </div>
           <p-button
             id="ws_products_picklist_w_reload"
@@ -89,6 +96,7 @@
                 pInputText
                 id="ws_products_picklist_ps_filter_value"
                 class="text-responsive"
+                [value]="sourceFilterValue"
                 (input)="filterProducts(psFilter.value, 'SOURCE')"
                 [attr.aria-label]="'DIALOG.DATAVIEW.FILTER.LABEL' | translate"
                 [pTooltip]="'DIALOG.DATAVIEW.PRODUCT_FILTER_TOOLTIP' | translate"
@@ -120,10 +128,13 @@
           <p-inputgroup class="p-picklist-filter">
             <p-floatlabel variant="on">
               <input
-                #wFilter
+                #wsFilter
+                type="text"
+                pInputText
                 id="ws_products_picklist_ws_filter_value"
-                class="p-picklist-filter-input p-inputtext p-component"
-                (input)="filterProducts(wFilter.value, 'TARGET')"
+                class="text-responsive"
+                [value]="targetFilterValue"
+                (input)="filterProducts(wsFilter.value, 'TARGET')"
                 [ariaLabel]="'DIALOG.DATAVIEW.FILTER.LABEL' | translate"
                 [pTooltip]="'DIALOG.DATAVIEW.PRODUCT_FILTER_TOOLTIP' | translate"
                 tooltipPosition="top"
@@ -137,8 +148,8 @@
               <p-button
                 id="ws_products_picklist_ws_filter_clear"
                 icon="pi pi-filter-slash"
-                (onClick)="wFilter.value = ''; filterProducts('', 'TARGET')"
-                [disabled]="wFilter.value === ''"
+                (onClick)="wsFilter.value = ''; filterProducts('', 'TARGET')"
+                [disabled]="wsFilter.value === ''"
                 [ariaLabel]="'DIALOG.DATAVIEW.FILTER.CLEAR' | translate"
                 [pTooltip]="'DIALOG.DATAVIEW.FILTER.CLEAR' | translate"
                 tooltipPosition="top"
@@ -153,13 +164,15 @@
         PRODUCT ITEM in picklist
       -->
       <ng-template pTemplate="item" let-product let-i="index">
-        <!-- PrimeNG bug for row selection: manage custom selected row click and styling -->
+        <!-- PrimeNG (19, 20) bug for row selection: manage custom selected row click and styling 
+         
+        -->
         <div
           class="col-12 sm:h-2rem md:h-3rem p-0 flex flex-wrap align-items-center"
-          [class.custom-selected-row]="displayedDetailItem?.productName === product.productName"
           (click)="onItemSelect(product)"
           (keydown.enter)="$any($event.target).click()"
           (keydown.space)="$event.preventDefault(); $any($event.target).click()"
+          [class.custom-selected-row]="displayedDetailItem?.productName === product.productName"
         >
           <div class="col-12 md:col-9 p-0 flex flex-row column-gap-2 align-items-center" (dblclick)="return($event)">
             <div
@@ -444,7 +457,7 @@
                                       [id]="'ws_products_detail_mfe_' + i + '_exposed_module'"
                                       class="mr-2 max-w-20rem text-responsive"
                                     >
-                                      {{ mfe.controls['exposedModule'].value }}
+                                      {{ mfe.get('exposedModule')?.value }}
                                     </span>
                                     <!-- BADGES: mfe state -->
                                     @if (mfe.value.state === 'active') {
@@ -527,7 +540,8 @@
                                             {{ 'PRODUCT.MFE.BASE_PATH' | translate }}
                                           </label>
                                         </p-floatlabel>
-                                        @if (mfe.controls['basePath'].errors?.hasOwnProperty('basePathRequired')) {
+                                        @let errs = mfe.get('basePath')?.errors;
+                                        @if (errs?.hasOwnProperty('basePathRequired')) {
                                           <label
                                             class="control-error"
                                             [for]="'ws_products_detail_mfe_' + mfe.value.index + '_base_path'"
@@ -536,7 +550,7 @@
                                             {{ 'VALIDATION.ERRORS.EMPTY_REQUIRED_FIELD' | translate }}
                                           </label>
                                         }
-                                        @if (mfe.controls['basePath'].errors?.hasOwnProperty('basePathsNotUnique')) {
+                                        @if (errs?.hasOwnProperty('basePathsNotUnique')) {
                                           <label
                                             class="control-error"
                                             [for]="'ws_products_detail_mfe_' + mfe.value.index + '_base_path'"
@@ -546,11 +560,12 @@
                                           </label>
                                         }
                                       </div>
+                                      @let valid = mfe.get('basePath')?.valid;
                                       @if (mfe.value.new && mfe.value.change !== 'create') {
                                         <p-button
                                           [icon]="'pi pi-plus-circle'"
                                           [id]="'ws_products_detail_mfe_' + mfe.value.index + '_new'"
-                                          [disabled]="!mfe.controls['basePath'].valid"
+                                          [disabled]="!valid"
                                           (onClick)="mfe.value.change = 'create'; formChanged = true"
                                           [ariaLabel]="'DIALOG.PRODUCTS.MFES.NEW' | translate"
                                           [pTooltip]="'DIALOG.PRODUCTS.MFES.NEW' | translate"
@@ -562,7 +577,7 @@
                                         <p-button
                                           [icon]="'pi pi-trash'"
                                           [id]="'ws_products_detail_mfe_' + mfe.value.index + '_remove'"
-                                          [disabled]="!mfe.controls['basePath'].valid"
+                                          [disabled]="!valid"
                                           (onClick)="mfe.value.change = 'delete'; formChanged = true"
                                           [ariaLabel]="'DIALOG.PRODUCTS.MFES.REMOVED' | translate"
                                           [pTooltip]="'DIALOG.PRODUCTS.MFES.REMOVED' | translate"

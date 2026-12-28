@@ -191,9 +191,9 @@
         "DETAILS": "Basiseigenschaften des Workspaces",
         "CONTACT": "Kontaktinformationen zum Workspace",
         "MENU": "Verwalten der Menüstruktur für den Workspace",
-        "ROLES": "Workspace Rollen, die für die Benutzung des Workspaces von Bedeutung sind (als Teil aller Rollen des Mandants)",
-        "SLOTS": "Workspace Slots, die für die Benutzung des Workspaces von Bedeutung sind.",
-        "PRODUCTS": "Registrierte Applikationen: Verwalten der für den Workspace registrierten Applikationen"
+        "ROLES": "Rollen, die für die Benutzung des Workspaces von Bedeutung sind (als Teil aller Rollen des Mandants)",
+        "SLOTS": "Slots, die für die Benutzung des Workspaces von Bedeutung sind.",
+        "PRODUCTS": "Applikationen für den Workspace registrieren"
       }
     }
   },
@@ -509,10 +509,9 @@
     },
     "PRODUCTS": {
       "PS_PRODUCTS": "Application Store",
-      "PS_PRODUCTS.TOOLTIP": "Liste der verfügbaren Applikationen aus dem Application Sstore, die noch nicht registriert wurden",
-      "W_PRODUCTS": "Registrierte Applikationen",
-      "W_PRODUCTS.TOOLTIP": "Liste der registrierten Applikationen",
-      "NUMBER_OF": "Anzahl Applikationen",
+      "PS_PRODUCTS.TOOLTIP": "Liste der verfügbaren Applikationen aus dem Application Store, die noch nicht registriert wurden",
+      "WS_PRODUCTS": "Registrierte Applikationen",
+      "WS_PRODUCTS.TOOLTIP": "Liste der registrierten Applikationen",
       "DEREGISTER": "Applikationen abmelden",
       "REGISTER_ONE": "Applikation registriert",
       "REGISTER_ALL": "Alle markierte Applikationen registriert",
@@ -527,8 +526,8 @@
       "MFES": {
         "CHANGED": "Änderungen noch nicht gespeichert",
         "NEW": "Modul registrieren",
-        "CREATE": "Modul wird beim Speichern gelöscht",
-        "DELETE": "Modul wird beim Speichern erstellt",
+        "CREATE": "Modul wird beim Speichern erstellt",
+        "DELETE": "Modul wird beim Speichern gelöscht",
         "REMOVED": "Modul löschen",
         "DEPRECATED": "Veraltet",
         "UNDEPLOYED": "Unverfügbar"

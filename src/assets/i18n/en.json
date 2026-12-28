@@ -190,10 +190,10 @@
       "TOOLTIPS": {
         "DETAILS": "Base properties of the Workspace",
         "CONTACT": "Contact information of the Workspace",
-        "MENU": "Management of the Menu structure",
-        "ROLES": "Management of the Roles usable by the Workspace (as an subset of Tenant roles)",
-        "SLOTS": "Management of the Slots usable by the Workspace.",
-        "PRODUCTS": "Management of Applications usable in the Workspace"
+        "MENU": "Manage the Menu structure",
+        "ROLES": "Manage Roles usable by the Workspace (as an subset of Tenant roles)",
+        "SLOTS": "Manage Slots usable by the Workspace.",
+        "PRODUCTS": "Manage Applications usable in the Workspace"
       }
     }
   },
@@ -510,8 +510,8 @@
     "PRODUCTS": {
       "PS_PRODUCTS": "Application Store",
       "PS_PRODUCTS.TOOLTIP": "List of available Applications in Application Store which are not yet registered",
-      "W_PRODUCTS": "Registered Applications",
-      "W_PRODUCTS.TOOLTIP": "List of registered Applications",
+      "WS_PRODUCTS": "Registered Applications",
+      "WS_PRODUCTS.TOOLTIP": "List of registered Applications",
       "NUMBER_OF": "Number of Applications",
       "DEREGISTER": "Deregister Applications",
       "REGISTER_ONE": "Application registered",

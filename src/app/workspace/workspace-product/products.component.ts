@@ -9,10 +9,12 @@ import {
   OnChanges,
   SimpleChanges,
   ChangeDetectionStrategy,
-  OnInit
+  OnInit,
+  computed
 } from '@angular/core'
 import { AsyncPipe, KeyValuePipe, NgClass } from '@angular/common'
 import {
+  AbstractControl,
   FormArray,
   FormBuilder,
   FormControl,
@@ -45,7 +47,7 @@ import { InputGroupModule } from 'primeng/inputgroup'
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon'
 import { InputTextModule } from 'primeng/inputtext'
 import { MessageModule } from 'primeng/message'
-import { PickListModule } from 'primeng/picklist'
+import { PickList, PickListMoveToSourceEvent, PickListMoveToTargetEvent } from 'primeng/picklist'
 import { TooltipModule } from 'primeng/tooltip'
 
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
@@ -87,7 +89,10 @@ type ChangeStatus = {
   deprecated?: boolean
   undeployed?: boolean
 }
-export type ExtendedMicrofrontend = Microfrontend & ChangeStatus
+export type ExtendedMicrofrontend = Microfrontend &
+  Omit<ChangeStatus, 'change'> & {
+    change?: 'create' | 'delete'
+  }
 export type ExtendedSlot = SlotPS & ChangeStatus & { components?: SlotComponent[] }
 export type ExtendedApp = {
   appId: string
@@ -139,7 +144,12 @@ export function BuildModuleFormGroup(fb: FormBuilder, modules: FormArray) {
     endpoints: new FormControl(null)
   })
 }
-export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx: number, mfeControl: any) {
+export function AddMfeModuleFormControl(
+  fb: FormBuilder,
+  modules: FormArray,
+  idx: number,
+  mfeControl: ExtendedMicrofrontend
+) {
   if (mfeControl) {
     modules.push(BuildModuleFormGroup(fb, modules))
     modules.at(-1).patchValue({
@@ -153,7 +163,7 @@ export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx
       new: mfeControl?.id === undefined,
       change: mfeControl.change,
       endpoints: mfeControl?.endpoints
-    })
+    } as ExtendedMicrofrontend)
   }
 }
 @Component({
@@ -174,7 +184,7 @@ export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx
     InputGroupAddonModule,
     InputTextModule,
     MessageModule,
-    PickListModule,
+    PickList,
     TooltipModule,
     ImageComponent,
     ProductDeregistrationComponent
@@ -217,8 +227,8 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   public displayedDetailItem: ExtendedProduct | undefined = undefined
   public formGroup: FormGroup
   public formChanged = false
-  public sourceFilterValue: string | undefined = undefined
-  public targetFilterValue: string | undefined = undefined
+  public sourceFilterValue = ''
+  public targetFilterValue = ''
   public displayDeregisterConfirmation = false
   private deregisterItems: ExtendedProduct[] = []
   public RefType = RefType
@@ -300,7 +310,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             for (const p of products)
               this.wProducts.push({ ...p, bucket: 'TARGET', exists: true, changedComponents: false } as ExtendedProduct)
             this.wProducts.sort(this.sortProductsByDisplayName)
-            this.targetFilterValue = undefined
+            this.targetFilterValue = ''
             this.filteredWProducts = [...this.wProducts]
             this.wpLoading = false
             return this.wProducts
@@ -351,7 +361,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
           // mark workspace products which are not longer exist in product store
           for (const wP of workspaceData.products) wP.exists = this.psProductsOrg.get(wP.productName!) !== undefined
           this.psProducts.sort(this.sortProductsByDisplayName)
-          this.sourceFilterValue = undefined
+          this.sourceFilterValue = ''
           this.filteredPsProducts = [...this.psProducts]
           return this.psProducts
         }),
@@ -428,17 +438,14 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   /**************************************************
    * UI Events: Picklist
    */
-  public getFilterValue(ev: any): string {
-    return ev.target.value
-  }
   public filterProducts(val: string, bucket: 'SOURCE' | 'TARGET') {
     if (!val || val.trim() === '') {
       if (bucket === 'SOURCE') {
-        this.sourceFilterValue = undefined
+        this.sourceFilterValue = ''
         this.filteredPsProducts = [...this.psProducts]
       }
       if (bucket === 'TARGET') {
-        this.targetFilterValue = undefined
+        this.targetFilterValue = ''
         this.filteredWProducts = [...this.wProducts]
       }
       return
@@ -464,8 +471,8 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   /**************************************************
    * UI Events: Detail
    */
-  return(event: any) {
-    event.stopPropagation()
+  return(ev: Event) {
+    ev.stopPropagation()
   }
   // on picklist item clicks: ev.items is collection
   public onItemSelect(item: ExtendedProduct): void {
@@ -476,7 +483,6 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
       this.getWProduct(item)
     }
   }
-
   /**************************************************
    * DETAIL
    */
@@ -609,7 +615,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     return (a.name ? a.name.toUpperCase() : '').localeCompare(b.name ? b.name.toUpperCase() : '')
   }
 
-  public getModuleControls(appId: string): any {
+  public getModuleControls(appId: string): AbstractControl<any, any, any>[] {
     const fa = this.formGroup.get('modules') as FormArray
     return fa.controls.filter((m) => m.value.appId === appId)
   }
@@ -680,14 +686,14 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   private prepareMfePaths(mfes: Microfrontend[]): Microfrontend[] | undefined {
     return mfes.length === 0
       ? undefined
-      : mfes.map((m: any, i: number) => ({
+      : mfes.map((m: Microfrontend, i: number) => ({
           appId: m.appId,
           basePath: '/' + (mfes.length > 1 ? i + 1 : ''), // create initial unique base paths
           exposedModule: m.exposedModule
         }))
   }
 
-  public onMoveToTarget(ev: any): void {
+  public onMoveToTarget(ev: PickListMoveToTargetEvent): void {
     this.onHideItemDetails()
     const itemCount = ev.items.length
     let successCounter = 0
@@ -728,6 +734,9 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
               // Revert change: remove item in target + add item in source list
               this.wProducts = this.wProducts.filter((wp) => wp.productName !== p.productName)
               this.psProducts.push(p)
+              // update visible lists
+              this.filterProducts(this.sourceFilterValue, 'SOURCE')
+              this.filterProducts(this.targetFilterValue, 'TARGET')
               if (itemCount === successCounter + errorCounter)
                 this.displayRegisterMessages('REGISTRATION', successCounter, errorCounter)
               this.cdr.markForCheck()
@@ -746,20 +755,24 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
    *   accepted: delete product from workspace, on each error roll back the moved item
    *   rejected: roll back the moved items
    */
-  public onMoveToSource(event: any): void {
-    this.deregisterItems = event.items
+  public onMoveToSource(ev: PickListMoveToSourceEvent): void {
+    this.deregisterItems = ev.items
     this.displayDeregisterConfirmation = true
   }
   public onDeregisterCancellation() {
     this.displayDeregisterConfirmation = false
     // restore
     for (const p of this.deregisterItems) {
+      // update base collections
       this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
       this.wProducts.push(p)
     }
     this.deregisterItems = []
     this.psProducts.sort(this.sortProductsByDisplayName)
     this.wProducts.sort(this.sortProductsByDisplayName)
+    // update visible lists
+    this.filterProducts(this.sourceFilterValue, 'SOURCE')
+    this.filterProducts(this.targetFilterValue, 'TARGET')
   }
   public onDeregisterConfirmation(): void {
     this.displayDeregisterConfirmation = false
@@ -782,8 +795,12 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
               this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
             }
             this.wProducts = this.wProducts.filter((psp) => psp.productName !== p.productName)
-            if (itemCount === successCounter + errorCounter)
+            if (itemCount === successCounter + errorCounter) {
               this.displayRegisterMessages('DEREGISTRATION', successCounter, errorCounter)
+              // update visible lists
+              this.filterProducts(this.sourceFilterValue, 'SOURCE')
+              this.filterProducts(this.targetFilterValue, 'TARGET')
+            }
             this.cdr.markForCheck()
           },
           error: (err) => {
@@ -792,8 +809,12 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
             this.wProducts.push(p)
             console.error('deleteProductById', err)
-            if (itemCount === successCounter + errorCounter)
+            if (itemCount === successCounter + errorCounter) {
               this.displayRegisterMessages('DEREGISTRATION', successCounter, errorCounter)
+              // update visible lists
+              this.filterProducts(this.sourceFilterValue, 'SOURCE')
+              this.filterProducts(this.targetFilterValue, 'TARGET')
+            }
             this.cdr.markForCheck()
           }
         })

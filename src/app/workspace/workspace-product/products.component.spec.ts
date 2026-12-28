@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { SimpleChanges } from '@angular/core'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { FormBuilder, FormArray, FormControl, FormGroup } from '@angular/forms'
+import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms'
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs'
 
 import { MfeInfo } from '@onecx/integration-interface'
@@ -255,7 +255,7 @@ describe('WorkspaceProductComponent', () => {
     fb = TestBed.inject(FormBuilder)
     productFormGroup = fb.group({
       displayName: new FormControl(null),
-      baseUrl: new FormControl(null),
+      baseUrl: new FormControl('/base', [Validators.required, Validators.maxLength(200)]),
       modules: fb.array([])
     })
     component = fixture.componentInstance
@@ -425,11 +425,11 @@ describe('WorkspaceProductComponent', () => {
    * UI Events: DETAIL
    */
   it('should call stopPropagation on the event', () => {
-    const mockEvent = {
+    const mockEvent: Partial<Event> = {
       stopPropagation: jasmine.createSpy('stopPropagation')
     }
 
-    component.return(mockEvent)
+    component.return(mockEvent as Event)
 
     expect(mockEvent.stopPropagation).toHaveBeenCalled()
   })
@@ -553,10 +553,8 @@ describe('WorkspaceProductComponent', () => {
       component.formGroup = productFormGroup
       const modules: FormArray = component.formGroup.get('modules') as FormArray
       component.displayedDetailItem = product1Target
-      if (product1Target.microfrontends) {
-        AddMfeModuleFormControl(fb, modules, 0, mfeModule1)
-        AddMfeModuleFormControl(fb, modules, 1, { ...mfeModule2, id: undefined, change: 'create' })
-      }
+      AddMfeModuleFormControl(fb, modules, 0, mfeModule1 as ExtendedMicrofrontend)
+      AddMfeModuleFormControl(fb, modules, 1, { ...mfeModule2, id: undefined, change: 'create' })
 
       component.onProductSave()
 
@@ -958,12 +956,6 @@ describe('WorkspaceProductComponent', () => {
    * UI Events
    */
   describe('Picklist', () => {
-    it('should return value from event object', () => {
-      const event = { target: { value: 'test value' } }
-
-      expect(component.getFilterValue(event)).toEqual('test value')
-    })
-
     it('should set displayDetails to false', () => {
       component.displayDetails = true
 
