@@ -918,7 +918,7 @@ describe('WorkspaceProductComponent', () => {
           })
         })
       )
-      expect(component.wProducts.length).toEqual(1)
+      expect(component.wProducts).toHaveSize(1)
       const moved = component.wProducts[0]
       expect(moved).toBe(movedProduct) // the moved product itself was re-used
       expect(moved.bucket).toEqual('TARGET')
@@ -984,10 +984,10 @@ describe('WorkspaceProductComponent', () => {
 
       expect(console.error).toHaveBeenCalledWith('createProductInWorkspace', errorResponse)
       // rollback: failed product returned to source list
-      expect(component.psProducts.length).toEqual(1)
+      expect(component.psProducts).toHaveSize(1)
       expect(component.psProducts[0].productName).toEqual('prod name 2')
       // successful product stays in workspace list
-      expect(component.wProducts.length).toEqual(1)
+      expect(component.wProducts).toHaveSize(1)
       expect(component.wProducts[0].productName).toEqual('product1')
       expect(msgServiceSpy.success).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_OK' })
       expect(msgServiceSpy.error).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_NOK' })
