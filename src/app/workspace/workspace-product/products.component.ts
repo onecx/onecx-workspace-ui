@@ -9,10 +9,12 @@ import {
   OnChanges,
   SimpleChanges,
   ChangeDetectionStrategy,
-  OnInit
+  OnInit,
+  viewChild
 } from '@angular/core'
 import { AsyncPipe, KeyValuePipe, NgClass } from '@angular/common'
 import {
+  AbstractControl,
   FormArray,
   FormBuilder,
   FormControl,
@@ -45,7 +47,7 @@ import { InputGroupModule } from 'primeng/inputgroup'
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon'
 import { InputTextModule } from 'primeng/inputtext'
 import { MessageModule } from 'primeng/message'
-import { PickListModule } from 'primeng/picklist'
+import { PickList, PickListMoveToSourceEvent, PickListMoveToTargetEvent } from 'primeng/picklist'
 import { TooltipModule } from 'primeng/tooltip'
 
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
@@ -87,7 +89,10 @@ type ChangeStatus = {
   deprecated?: boolean
   undeployed?: boolean
 }
-export type ExtendedMicrofrontend = Microfrontend & ChangeStatus
+export type ExtendedMicrofrontend = Microfrontend &
+  Omit<ChangeStatus, 'change'> & {
+    change?: 'create' | 'delete'
+  }
 export type ExtendedSlot = SlotPS & ChangeStatus & { components?: SlotComponent[] }
 export type ExtendedApp = {
   appId: string
@@ -121,28 +126,36 @@ export function ValidateModuleBasePath(fa: FormArray): ValidatorFn {
 }
 export function BuildModuleFormGroup(fb: FormBuilder, modules: FormArray) {
   return fb.group({
-    index: new FormControl(null),
-    id: new FormControl(null),
-    appId: new FormControl(null),
-    basePath: new FormControl(null, [
+    index: new FormControl<number | null>(null),
+    id: new FormControl<string | null>(null),
+    appId: new FormControl<string | null>(null),
+    basePath: new FormControl<string | null>(null, [
       Validators.required,
       Validators.maxLength(255),
       Validators.minLength(1),
       Validators.pattern('^/.*'),
       ValidateModuleBasePath(modules)
     ]),
-    exposedModule: new FormControl(null),
-    deprecated: new FormControl(null),
-    undeployed: new FormControl(null),
-    new: new FormControl(null),
-    change: new FormControl(null),
-    endpoints: new FormControl(null)
+    exposedModule: new FormControl<string | null>(null),
+    deprecated: new FormControl<boolean | null>(null),
+    undeployed: new FormControl<boolean | null>(null),
+    new: new FormControl<boolean | null>(null),
+    change: new FormControl<ExtendedMicrofrontend['change'] | null>(null),
+    endpoints: new FormControl<UIEndpoint[] | null>(null)
   })
 }
-export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx: number, mfeControl: any) {
+export function AddMfeModuleFormControl(
+  fb: FormBuilder,
+  modules: FormArray,
+  idx: number,
+  mfeControl: ExtendedMicrofrontend
+) {
   if (mfeControl) {
     modules.push(BuildModuleFormGroup(fb, modules))
-    modules.at(-1).patchValue({
+    // typed as a raw value (not ExtendedMicrofrontend) so patchValue checks every field
+    // against the form group's control types; clone endpoints to avoid sharing the
+    // reference with the mfe object (Angular 20 immutable form values)
+    const rawValue = {
       index: idx,
       id: mfeControl?.id,
       appId: mfeControl?.appId,
@@ -152,8 +165,9 @@ export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx
       undeployed: mfeControl.undeployed,
       new: mfeControl?.id === undefined,
       change: mfeControl.change,
-      endpoints: mfeControl?.endpoints
-    })
+      endpoints: mfeControl?.endpoints ? [...mfeControl.endpoints] : undefined
+    }
+    modules.at(-1).patchValue(rawValue)
   }
 }
 @Component({
@@ -174,7 +188,7 @@ export function AddMfeModuleFormControl(fb: FormBuilder, modules: FormArray, idx
     InputGroupAddonModule,
     InputTextModule,
     MessageModule,
-    PickListModule,
+    PickList,
     TooltipModule,
     ImageComponent,
     ProductDeregistrationComponent
@@ -217,8 +231,8 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   public displayedDetailItem: ExtendedProduct | undefined = undefined
   public formGroup: FormGroup
   public formChanged = false
-  public sourceFilterValue: string | undefined = undefined
-  public targetFilterValue: string | undefined = undefined
+  public sourceFilterValue = ''
+  public targetFilterValue = ''
   public displayDeregisterConfirmation = false
   private deregisterItems: ExtendedProduct[] = []
   public RefType = RefType
@@ -300,7 +314,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             for (const p of products)
               this.wProducts.push({ ...p, bucket: 'TARGET', exists: true, changedComponents: false } as ExtendedProduct)
             this.wProducts.sort(this.sortProductsByDisplayName)
-            this.targetFilterValue = undefined
+            this.targetFilterValue = ''
             this.filteredWProducts = [...this.wProducts]
             this.wpLoading = false
             return this.wProducts
@@ -351,7 +365,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
           // mark workspace products which are not longer exist in product store
           for (const wP of workspaceData.products) wP.exists = this.psProductsOrg.get(wP.productName!) !== undefined
           this.psProducts.sort(this.sortProductsByDisplayName)
-          this.sourceFilterValue = undefined
+          this.sourceFilterValue = ''
           this.filteredPsProducts = [...this.psProducts]
           return this.psProducts
         }),
@@ -428,17 +442,14 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   /**************************************************
    * UI Events: Picklist
    */
-  public getFilterValue(ev: any): string {
-    return ev.target.value
-  }
   public filterProducts(val: string, bucket: 'SOURCE' | 'TARGET') {
     if (!val || val.trim() === '') {
       if (bucket === 'SOURCE') {
-        this.sourceFilterValue = undefined
+        this.sourceFilterValue = ''
         this.filteredPsProducts = [...this.psProducts]
       }
       if (bucket === 'TARGET') {
-        this.targetFilterValue = undefined
+        this.targetFilterValue = ''
         this.filteredWProducts = [...this.wProducts]
       }
       return
@@ -446,11 +457,15 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     const lowerSearch = val.toLowerCase()
     if (bucket === 'SOURCE') {
       this.sourceFilterValue = val
-      this.filteredPsProducts = this.psProducts.filter((item) => item.displayName?.toLowerCase().includes(lowerSearch))
+      this.filteredPsProducts = [
+        ...this.psProducts.filter((item) => item.displayName?.toLowerCase().includes(lowerSearch))
+      ]
     }
     if (bucket === 'TARGET') {
       this.targetFilterValue = val
-      this.filteredWProducts = this.wProducts.filter((item) => item.displayName?.toLowerCase().includes(lowerSearch))
+      this.filteredWProducts = [
+        ...this.wProducts.filter((item) => item.displayName?.toLowerCase().includes(lowerSearch))
+      ]
     }
   }
 
@@ -464,17 +479,8 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   /**************************************************
    * UI Events: Detail
    */
-  return(event: any) {
-    event.stopPropagation()
-  }
-  // on picklist item clicks: ev.items is collection
-  public onItemSelect(item: ExtendedProduct): void {
-    const isSource = this.psProducts.includes(item)
-    if (isSource) {
-      this.fillForm(this.psProductsOrg.get(item.productName!))
-    } else {
-      this.getWProduct(item)
-    }
+  return(ev: Event) {
+    ev.stopPropagation()
   }
 
   /**************************************************
@@ -609,7 +615,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     return (a.name ? a.name.toUpperCase() : '').localeCompare(b.name ? b.name.toUpperCase() : '')
   }
 
-  public getModuleControls(appId: string): any {
+  public getModuleControls(appId: string): AbstractControl<any, any, any>[] {
     const fa = this.formGroup.get('modules') as FormArray
     return fa.controls.filter((m) => m.value.appId === appId)
   }
@@ -669,6 +675,44 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  /**************************************************
+   * Picklist Events and Fixes
+   */
+  // Manually managed item selection/deselection
+  public onSelectItem(item: ExtendedProduct): void {
+    const isSource = this.psProducts.includes(item)
+    if (item.productName === this.displayedDetailItem?.productName) {
+      this.onHideItemDetails()
+    } else if (isSource) {
+      this.deregisterItems = []
+      this.fillForm(this.psProductsOrg.get(item.productName!))
+    } else {
+      this.deregisterItems = [item]
+      this.getWProduct(item)
+    }
+  }
+
+  /* Fix the original selection/deselection outcome in Picklist:
+      a) on multi selection: keep only the last selected item in list
+      b) clear pendant list
+   */
+  readonly picklist = viewChild<PickList>('picklist')
+  public onPicklistSelect(ev: { originalEvent: Event; items: ExtendedProduct[] }): void {
+    const pl = this.picklist()
+    if (!pl) return
+    if (ev.items.length > 0) {
+      const item = ev.items[0]
+      const isSource = this.psProducts.includes(item)
+      if (isSource) {
+        if (ev.items.length > 1) pl.selectedItemsSource = [ev.items.at(-1)]
+        pl.selectedItemsTarget = []
+      } else {
+        if (ev.items.length > 1) pl.selectedItemsTarget = [ev.items.at(-1)]
+        pl.selectedItemsSource = []
+      }
+    }
+  }
+
   /****************************************************************************
    * REGISTER
    *
@@ -680,14 +724,14 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   private prepareMfePaths(mfes: Microfrontend[]): Microfrontend[] | undefined {
     return mfes.length === 0
       ? undefined
-      : mfes.map((m: any, i: number) => ({
+      : mfes.map((m: Microfrontend, i: number) => ({
           appId: m.appId,
           basePath: '/' + (mfes.length > 1 ? i + 1 : ''), // create initial unique base paths
           exposedModule: m.exposedModule
         }))
   }
 
-  public onMoveToTarget(ev: any): void {
+  public onMoveToTarget(ev: PickListMoveToTargetEvent): void {
     this.onHideItemDetails()
     const itemCount = ev.items.length
     let successCounter = 0
@@ -710,27 +754,29 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
           .subscribe({
             next: (data) => {
               successCounter++
-              // update id of the workspace item to be used on select
-              const wP = this.wProducts.find((wp) => wp.productName === p.productName)
+              // identify and move product
+              const wP = this.psProducts.find((psp) => psp.productName === p.productName)
+              this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
               if (wP) {
                 wP.id = data.resource.id
                 wP.modificationCount = 0
                 this.prepareWProduct(wP)
+                this.wProducts.push(wP)
               }
               this.changed.emit()
               if (itemCount === successCounter + errorCounter)
-                this.displayRegisterMessages('REGISTRATION', successCounter, errorCounter)
-              this.cdr.markForCheck()
+                // on last item
+                this.cleanupViewedListsAndMessages('REGISTRATION', successCounter, errorCounter)
             },
             error: (err) => {
               console.error('createProductInWorkspace', err)
               errorCounter++
               // Revert change: remove item in target + add item in source list
-              this.wProducts = this.wProducts.filter((wp) => wp.productName !== p.productName)
+              this.wProducts = [...this.wProducts.filter((wp) => wp.productName !== p.productName)]
               this.psProducts.push(p)
               if (itemCount === successCounter + errorCounter)
-                this.displayRegisterMessages('REGISTRATION', successCounter, errorCounter)
-              this.cdr.markForCheck()
+                // on last item
+                this.cleanupViewedListsAndMessages('REGISTRATION', successCounter, errorCounter)
             }
           })
       }
@@ -740,27 +786,21 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   /****************************************************************************
    * DEREGISTER
    *
-   * This event fires after the items were moved (visible) from source to target => PrimeNG
-   * BUT: This movement is not permanent
+   * This event fires after the items were moved (visible) from target to source by PrimeNG
    * Afterwards, ask for confirmation:
-   *   accepted: delete product from workspace, on each error roll back the moved item
-   *   rejected: roll back the moved items
+   *   accepted:  delete product from workspace, on each error roll back the moved item
+   *   cancelled: revert the move by restoring moved items
    */
-  public onMoveToSource(event: any): void {
-    this.deregisterItems = event.items
+  public onMoveToSource(ev: PickListMoveToSourceEvent): void {
     this.displayDeregisterConfirmation = true
   }
   public onDeregisterCancellation() {
     this.displayDeregisterConfirmation = false
-    // restore
-    for (const p of this.deregisterItems) {
-      this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
-      this.wProducts.push(p)
-    }
-    this.deregisterItems = []
-    this.psProducts.sort(this.sortProductsByDisplayName)
-    this.wProducts.sort(this.sortProductsByDisplayName)
+    // restore: remove moved items from source list
+    // but: PrimeNG had adjusted the filtered lists => restore the base lists:
+    this.cleanupViewedListsAndMessages('', 0, 0)
   }
+
   public onDeregisterConfirmation(): void {
     this.displayDeregisterConfirmation = false
     this.onHideItemDetails()
@@ -777,14 +817,16 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
               p.bucket = 'SOURCE'
               p.changedComponents = false
               // sometimes the component has already the product - then do not add
-              if (!this.psProducts.some((psp) => psp.productName === p.productName)) this.psProducts.push(p)
+              if (!this.psProducts.some((psp) => psp.productName === p.productName)) {
+                this.psProducts.push(p)
+              }
             } else {
               this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
             }
             this.wProducts = this.wProducts.filter((psp) => psp.productName !== p.productName)
             if (itemCount === successCounter + errorCounter)
-              this.displayRegisterMessages('DEREGISTRATION', successCounter, errorCounter)
-            this.cdr.markForCheck()
+              // on last item
+              this.cleanupViewedListsAndMessages('DEREGISTRATION', successCounter, errorCounter)
           },
           error: (err) => {
             errorCounter++
@@ -793,17 +835,20 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             this.wProducts.push(p)
             console.error('deleteProductById', err)
             if (itemCount === successCounter + errorCounter)
-              this.displayRegisterMessages('DEREGISTRATION', successCounter, errorCounter)
-            this.cdr.markForCheck()
+              // on last item
+              this.cleanupViewedListsAndMessages('DEREGISTRATION', successCounter, errorCounter)
           }
         })
       }
   }
 
-  private displayRegisterMessages(type: string, success: number, error: number) {
+  private cleanupViewedListsAndMessages(type: string, success: number, error: number) {
     this.deregisterItems = []
     this.psProducts.sort(this.sortProductsByDisplayName)
     this.wProducts.sort(this.sortProductsByDisplayName)
+    // update visible lists
+    this.filterProducts(this.sourceFilterValue, 'SOURCE')
+    this.filterProducts(this.targetFilterValue, 'TARGET')
     this.changed.emit() // inform slot TAB via detail component
     if (success > 0) {
       if (success === 1) this.msgService.success({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.' + type + '_OK' })
@@ -812,6 +857,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     if (error > 0)
       if (error === 1) this.msgService.error({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.' + type + '_NOK' })
       else this.msgService.error({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.' + type + 'S_NOK' })
+    this.cdr.markForCheck()
   }
 
   /****************************************************************************
