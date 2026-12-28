@@ -760,8 +760,8 @@ describe('WorkspaceProductComponent', () => {
       wProductApiSpy.createProductInWorkspace.and.returnValue(of({ resource: wProduct1 }))
       const event: any = { items: [{ ...product1Source }] }
       // situation after picklist action
-      component.wProducts = [{ ...product1Source }]
-      component.psProducts = []
+      component.wProducts = []
+      component.psProducts = [{ ...product1Source }]
 
       component.onMoveToTarget(event)
 
@@ -832,7 +832,168 @@ describe('WorkspaceProductComponent', () => {
       expect(msgServiceSpy.error).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_NOK' })
     })
 
-    it('should display error when trying to createProductInWorkspace onMoveToTarget', () => {
+    it('should createProductInWorkspace onMoveToTarget: undeployed modules are ignored', () => {
+      // the only Module of the product is undeployed => filtered out => no microfrontends in request
+      const undeployedModule: Microfrontend = {
+        id: 'id-undep',
+        appId: 'app2',
+        basePath: '/path-undep',
+        type: MicrofrontendType.Module,
+        exposedModule: './undeployedModule',
+        undeployed: true
+      }
+      const productTest: ExtendedProduct = {
+        ...product1Source,
+        microfrontends: [undeployedModule]
+      }
+      const event: any = { items: [productTest] }
+      component.wProducts = []
+      wProductApiSpy.createProductInWorkspace.and.returnValue(of({ resource: wProduct1 }))
+
+      component.onMoveToTarget(event)
+
+      expect(wProductApiSpy.createProductInWorkspace).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          createProductRequest: jasmine.objectContaining({ microfrontends: undefined })
+        })
+      )
+      expect(msgServiceSpy.success).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_OK' })
+    })
+
+    it('should not call createProductInWorkspace onMoveToTarget without workspace', () => {
+      component.workspace = undefined
+      const event: any = { items: [{ ...product1Source }] }
+
+      component.onMoveToTarget(event)
+
+      expect(wProductApiSpy.createProductInWorkspace).not.toHaveBeenCalled()
+      expect(msgServiceSpy.success).not.toHaveBeenCalled()
+      expect(msgServiceSpy.error).not.toHaveBeenCalled()
+    })
+
+    it('should update moved product without product store item onMoveToTarget', () => {
+      // wProduct1 has no pendant in psProducts => the moved product is only registered
+      wProductApiSpy.createProductInWorkspace.and.returnValue(of({ resource: { ...wProduct1, id: 'new-pid' } }))
+      const createdWProduct: ExtendedProduct = {
+        ...wProduct1,
+        bucket: 'TARGET',
+        changedComponents: true,
+        modificationCount: 5
+      }
+      component.wProducts = []
+      component.psProducts = []
+      component.psProductsOrg = new Map()
+      const event: any = { items: [createdWProduct] }
+
+      component.onMoveToTarget(event)
+
+      expect(component.psProducts).toEqual([]) // nothing re-added to the source list
+      expect(component.wProducts).toEqual([]) // no workspace product to move
+      expect(msgServiceSpy.success).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_OK' })
+    })
+
+    it('should adopt product store data onMoveToTarget', () => {
+      // picklist situation: moved product is still in the source list until onMoveToTarget
+      // moves it => found by productName, enriched from psProductsOrg and pushed to wProducts
+      const movedProduct: ExtendedProduct = {
+        ...product1Source,
+        displayName: undefined,
+        // no deprecated/undeployed modules like the deprecated mfeModule2/mfeModule3
+        // of the product store => the deprecated module is not registered
+        microfrontends: [{ ...mfeModule1, deprecated: false }, mfeComponent1],
+        modificationCount: 3
+      }
+      component.wProducts = []
+      component.psProducts = [movedProduct]
+      component.psProductsOrg = new Map<string, ExtendedProduct>([['product1', product1Source]])
+      wProductApiSpy.createProductInWorkspace.and.returnValue(of({ resource: { ...wProduct1, id: 'new-pid' } }))
+      const event: any = { items: [movedProduct] }
+
+      component.onMoveToTarget(event)
+
+      expect(wProductApiSpy.createProductInWorkspace).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          createProductRequest: jasmine.objectContaining({
+            microfrontends: [{ appId: 'app1', basePath: '/', exposedModule: './mfeModule1' }]
+          })
+        })
+      )
+      expect(component.wProducts.length).toEqual(1)
+      const moved = component.wProducts[0]
+      expect(moved).toBe(movedProduct) // the moved product itself was re-used
+      expect(moved.bucket).toEqual('TARGET')
+      expect(moved.id).toEqual('new-pid')
+      expect(moved.modificationCount).toEqual(0)
+      expect(moved.displayName).toEqual(psProduct1.displayName) // taken from the product store item
+      expect(moved.undeployed).toEqual(psProduct1.undeployed)
+      expect(moved.slots).toEqual(psProduct1.slots)
+      expect(moved.apps).toEqual(product1Source.apps)
+      expect(moved.changedComponents).toBeTrue() // fewer modules than in the product store
+      expect(component.psProducts).toEqual([])
+      expect(msgServiceSpy.success).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_OK' })
+    })
+
+    it('should mark changed components onMoveToTarget when modules differ from product store', () => {
+      // moved product has all product store modules => changedComponents stays false
+      const movedProduct: ExtendedProduct = {
+        ...product1Source,
+        displayName: 'kept display name',
+        microfrontends: [mfeModule1, mfeModule2, mfeModule3],
+        modificationCount: 3
+      }
+      component.wProducts = []
+      component.psProducts = [movedProduct]
+      component.psProductsOrg = new Map<string, ExtendedProduct>([['product1', product1Source]])
+      wProductApiSpy.createProductInWorkspace.and.returnValue(of({ resource: { ...wProduct1, id: 'new-pid' } }))
+      const event: any = { items: [movedProduct] }
+
+      component.onMoveToTarget(event)
+
+      expect(component.wProducts[0].changedComponents).toBeTrue()
+      expect(component.wProducts[0].displayName).toEqual('kept display name') // not overwritten
+    })
+
+    it('should revert moves with errors and keep successes onMoveToTarget', () => {
+      // item 1 succeeds, item 2 fails => rollback of item 2 only
+      const errorResponse = { status: 400, statusText: 'workspace product not created' }
+      wProductApiSpy.createProductInWorkspace.and.callFake((params: any) =>
+        params.createProductRequest.productName === 'product1'
+          ? of({ resource: wProduct1 })
+          : throwError(() => errorResponse)
+      )
+      spyOn(console, 'error')
+      const movedProduct2: ExtendedProduct = {
+        ...product1Source,
+        id: 'moved-id',
+        // only non-deprecated modules like the product store item
+        // (mfeModule2/3 are deprecated there)
+        microfrontends: [
+          { ...mfeModule1, deprecated: false },
+          { ...mfeModule2, deprecated: false }
+        ],
+        productName: 'prod name 2',
+        displayName: 'prod name 2'
+      }
+      // situation: item1 still in the source list (success moves it to the target list),
+      // item2 was already moved out by the picklist (error pushes it back)
+      component.wProducts = []
+      component.psProducts = [{ ...product1Source }]
+      const event: any = { items: [{ ...product1Source }, movedProduct2] }
+
+      component.onMoveToTarget(event)
+
+      expect(console.error).toHaveBeenCalledWith('createProductInWorkspace', errorResponse)
+      // rollback: failed product returned to source list
+      expect(component.psProducts.length).toEqual(1)
+      expect(component.psProducts[0].productName).toEqual('prod name 2')
+      // successful product stays in workspace list
+      expect(component.wProducts.length).toEqual(1)
+      expect(component.wProducts[0].productName).toEqual('product1')
+      expect(msgServiceSpy.success).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_OK' })
+      expect(msgServiceSpy.error).toHaveBeenCalledWith({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.REGISTRATION_NOK' })
+    })
+
+    it('should display error when trying to createProductInWorkspace onMoveToTarget: multiple errors', () => {
       const errorResponse = { status: 400, statusText: 'workspace product not created' }
       wProductApiSpy.createProductInWorkspace.and.returnValue(throwError(() => errorResponse))
       spyOn(console, 'error')
@@ -866,8 +1027,8 @@ describe('WorkspaceProductComponent', () => {
       component['deregisterItems'] = [product1Target]
       component.displayDeregisterConfirmation = true
       // situation after move
-      component.psProducts = [product1Source]
-      component.wProducts = []
+      component.psProducts = []
+      component.wProducts = [product1Target]
 
       component.onDeregisterCancellation()
 
@@ -882,7 +1043,7 @@ describe('WorkspaceProductComponent', () => {
       component['deregisterItems'] = [product1Target]
       component.psProducts = [{ ...product1Source, productName: 'other' }]
       component.wProducts = []
-      spyOn(component as any, 'displayRegisterMessages')
+      spyOn(component as any, 'cleanupViewedListsAndMessages')
 
       component.onDeregisterConfirmation()
 
@@ -897,7 +1058,7 @@ describe('WorkspaceProductComponent', () => {
       component['deregisterItems'] = [product2Target]
       component.psProducts = [product1Source]
       component.wProducts = [product1Target, product2Target]
-      spyOn(component as any, 'displayRegisterMessages')
+      spyOn(component as any, 'cleanupViewedListsAndMessages')
 
       component.onDeregisterConfirmation()
 
@@ -915,7 +1076,7 @@ describe('WorkspaceProductComponent', () => {
       component['deregisterItems'] = [product1Target]
       component.psProducts = [product1Source]
       component.wProducts = []
-      spyOn(component as any, 'displayRegisterMessages')
+      spyOn(component as any, 'cleanupViewedListsAndMessages')
 
       component.onDeregisterConfirmation()
 

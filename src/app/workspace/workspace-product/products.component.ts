@@ -484,45 +484,6 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   /**************************************************
-   * Picklist Events and Fixes
-   */
-  // Manually managed item selection/deselection
-  public onSelectItem(item: ExtendedProduct): void {
-    const isSource = this.psProducts.includes(item)
-    if (item.productName === this.displayedDetailItem?.productName) {
-      this.displayedDetailItem = undefined
-      this.displayDetails = false
-    } else if (isSource) {
-      this.deregisterItems = []
-      this.fillForm(this.psProductsOrg.get(item.productName!))
-    } else {
-      this.deregisterItems = [item]
-      this.getWProduct(item)
-    }
-  }
-
-  /* Fix the original selection/deselection outcome in Picklist:
-      a) on multi selection: keep only the last selected item in list
-      b) clear pendant list
-   */
-  readonly picklist = viewChild<PickList>('picklist')
-  public onPicklistSelect(ev: { originalEvent: Event; items: ExtendedProduct[] }): void {
-    const pl = this.picklist()
-    if (!pl) return
-    if (ev.items.length > 0) {
-      const item = ev.items[0]
-      const isSource = this.psProducts.includes(item)
-      if (isSource) {
-        if (ev.items.length > 1) pl.selectedItemsSource = [ev.items.at(-1)]
-        pl.selectedItemsTarget = []
-      } else {
-        if (ev.items.length > 1) pl.selectedItemsTarget = [ev.items.at(-1)]
-        pl.selectedItemsSource = []
-      }
-    }
-  }
-
-  /**************************************************
    * DETAIL
    */
   private getWProduct(wProduct: ExtendedProduct): void {
@@ -714,6 +675,44 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  /**************************************************
+   * Picklist Events and Fixes
+   */
+  // Manually managed item selection/deselection
+  public onSelectItem(item: ExtendedProduct): void {
+    const isSource = this.psProducts.includes(item)
+    if (item.productName === this.displayedDetailItem?.productName) {
+      this.onHideItemDetails()
+    } else if (isSource) {
+      this.deregisterItems = []
+      this.fillForm(this.psProductsOrg.get(item.productName!))
+    } else {
+      this.deregisterItems = [item]
+      this.getWProduct(item)
+    }
+  }
+
+  /* Fix the original selection/deselection outcome in Picklist:
+      a) on multi selection: keep only the last selected item in list
+      b) clear pendant list
+   */
+  readonly picklist = viewChild<PickList>('picklist')
+  public onPicklistSelect(ev: { originalEvent: Event; items: ExtendedProduct[] }): void {
+    const pl = this.picklist()
+    if (!pl) return
+    if (ev.items.length > 0) {
+      const item = ev.items[0]
+      const isSource = this.psProducts.includes(item)
+      if (isSource) {
+        if (ev.items.length > 1) pl.selectedItemsSource = [ev.items.at(-1)]
+        pl.selectedItemsTarget = []
+      } else {
+        if (ev.items.length > 1) pl.selectedItemsTarget = [ev.items.at(-1)]
+        pl.selectedItemsSource = []
+      }
+    }
+  }
+
   /****************************************************************************
    * REGISTER
    *
@@ -755,31 +754,29 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
           .subscribe({
             next: (data) => {
               successCounter++
-              // update id of the workspace item to be used on select
-              const wP = this.wProducts.find((wp) => wp.productName === p.productName)
-              this.wProducts.sort(this.sortProductsByDisplayName)
+              // identify and move product
+              const wP = this.psProducts.find((psp) => psp.productName === p.productName)
+              this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
               if (wP) {
                 wP.id = data.resource.id
                 wP.modificationCount = 0
                 this.prepareWProduct(wP)
+                this.wProducts.push(wP)
               }
               this.changed.emit()
               if (itemCount === successCounter + errorCounter)
-                this.displayRegisterMessages('REGISTRATION', successCounter, errorCounter)
-              this.cdr.markForCheck()
+                // on last item
+                this.cleanupViewedListsAndMessages('REGISTRATION', successCounter, errorCounter)
             },
             error: (err) => {
               console.error('createProductInWorkspace', err)
               errorCounter++
               // Revert change: remove item in target + add item in source list
-              this.wProducts = this.wProducts.filter((wp) => wp.productName !== p.productName)
+              this.wProducts = [...this.wProducts.filter((wp) => wp.productName !== p.productName)]
               this.psProducts.push(p)
-              // update visible lists
-              this.filterProducts(this.sourceFilterValue, 'SOURCE')
-              this.filterProducts(this.targetFilterValue, 'TARGET')
               if (itemCount === successCounter + errorCounter)
-                this.displayRegisterMessages('REGISTRATION', successCounter, errorCounter)
-              this.cdr.markForCheck()
+                // on last item
+                this.cleanupViewedListsAndMessages('REGISTRATION', successCounter, errorCounter)
             }
           })
       }
@@ -789,29 +786,19 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   /****************************************************************************
    * DEREGISTER
    *
-   * This event fires after the items were moved (visible) from source to target => PrimeNG
-   * BUT: This movement is not permanent
+   * This event fires after the items were moved (visible) from target to source by PrimeNG
    * Afterwards, ask for confirmation:
-   *   accepted: delete product from workspace, on each error roll back the moved item
-   *   rejected: roll back the moved items
+   *   accepted:  delete product from workspace, on each error roll back the moved item
+   *   cancelled: revert the move by restoring moved items
    */
   public onMoveToSource(ev: PickListMoveToSourceEvent): void {
     this.displayDeregisterConfirmation = true
   }
   public onDeregisterCancellation() {
     this.displayDeregisterConfirmation = false
-    // restore
-    for (const p of this.deregisterItems) {
-      // update base collections
-      this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
-      this.wProducts.push(p)
-    }
-    this.deregisterItems = []
-    this.psProducts.sort(this.sortProductsByDisplayName)
-    this.wProducts.sort(this.sortProductsByDisplayName)
-    // update visible lists
-    this.filterProducts(this.sourceFilterValue, 'SOURCE')
-    this.filterProducts(this.targetFilterValue, 'TARGET')
+    // restore: remove moved items from source list
+    // but: PrimeNG had adjusted the filtered lists => restore the base lists:
+    this.cleanupViewedListsAndMessages('', 0, 0)
   }
 
   public onDeregisterConfirmation(): void {
@@ -830,14 +817,16 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
               p.bucket = 'SOURCE'
               p.changedComponents = false
               // sometimes the component has already the product - then do not add
-              if (!this.psProducts.some((psp) => psp.productName === p.productName)) this.psProducts.push(p)
+              if (!this.psProducts.some((psp) => psp.productName === p.productName)) {
+                this.psProducts.push(p)
+              }
             } else {
               this.psProducts = this.psProducts.filter((psp) => psp.productName !== p.productName)
             }
             this.wProducts = this.wProducts.filter((psp) => psp.productName !== p.productName)
             if (itemCount === successCounter + errorCounter)
-              this.displayRegisterMessages('DEREGISTRATION', successCounter, errorCounter)
-            this.cdr.markForCheck()
+              // on last item
+              this.cleanupViewedListsAndMessages('DEREGISTRATION', successCounter, errorCounter)
           },
           error: (err) => {
             errorCounter++
@@ -846,14 +835,14 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
             this.wProducts.push(p)
             console.error('deleteProductById', err)
             if (itemCount === successCounter + errorCounter)
-              this.displayRegisterMessages('DEREGISTRATION', successCounter, errorCounter)
-            this.cdr.markForCheck()
+              // on last item
+              this.cleanupViewedListsAndMessages('DEREGISTRATION', successCounter, errorCounter)
           }
         })
       }
   }
 
-  private displayRegisterMessages(type: string, success: number, error: number) {
+  private cleanupViewedListsAndMessages(type: string, success: number, error: number) {
     this.deregisterItems = []
     this.psProducts.sort(this.sortProductsByDisplayName)
     this.wProducts.sort(this.sortProductsByDisplayName)
@@ -868,6 +857,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     if (error > 0)
       if (error === 1) this.msgService.error({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.' + type + '_NOK' })
       else this.msgService.error({ summaryKey: 'DIALOG.PRODUCTS.MESSAGES.' + type + 'S_NOK' })
+    this.cdr.markForCheck()
   }
 
   /****************************************************************************
