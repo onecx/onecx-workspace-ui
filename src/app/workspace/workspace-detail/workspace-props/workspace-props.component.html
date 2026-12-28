@@ -86,7 +86,7 @@
           <a
             tabindex="0"
             id="ws_detail_props_item_theme_link"
-            class="flex-grow-0 bg-primary p-inputgroupaddon pseudo-button pi pi-link"
+            class="flex-grow-0 bg-primary no-underline p-inputgroupaddon pseudo-button pi pi-link"
             [ngClass]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
             [routerLink]="getThemeEndpointUrl$(wsThemeName.value) | async"
             [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
@@ -121,7 +121,7 @@
         <a
           tabindex="0"
           id="ws_detail_props_item_theme_link2"
-          class="bg-primary p-inputgroupaddon pseudo-button pi pi-link"
+          class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
           [routerLink]="getThemeEndpointUrl$(wsThemeNameReadonly.value) | async"
           [ngClass]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
           [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
@@ -158,7 +158,7 @@
       <a
         tabindex="0"
         id="ws_detail_props_item_base_url_link"
-        class="bg-primary p-inputgroupaddon pseudo-button pi pi-link"
+        class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
         [ngClass]="!editMode && inputBaseUrl.value ? 'cursor-pointer' : 'p-disabled'"
         target="_blank"
         [href]="Utils.prepareUrlPath(getLocation().deploymentPath, inputBaseUrl.value)"
@@ -202,7 +202,7 @@
       <a
         tabindex="0"
         id="ws_detail_props_item_home_page_link"
-        class="bg-primary p-inputgroupaddon pseudo-button pi pi-link"
+        class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
         [ngClass]="!editMode && !workspace?.disabled && wsHomePage.value ? 'cursor-pointer' : 'p-disabled'"
         target="_blank"
         [href]="prepareProductUrl(wsHomePage.value)"
