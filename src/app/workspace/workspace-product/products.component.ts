@@ -36,8 +36,7 @@ import {
   of,
   Subject,
   switchMap,
-  takeUntil,
-  throwError
+  takeUntil
 } from 'rxjs'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -81,7 +80,6 @@ import {
 import { Utils } from 'src/app/shared/utils'
 import { ImageComponent } from 'src/app/shared/components/image/image.component'
 import { ProductDeregistrationComponent } from './workspace-product-deregistration/product-deregistration.component'
-import { HttpErrorResponse } from '@angular/common/http'
 
 type ChangeStatus = {
   index?: number
