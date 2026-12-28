@@ -28,6 +28,8 @@
       [stripedRows]="true"
       [keepSelection]="false"
       [disabled]="!hasRegisterPermission"
+      (onSourceSelect)="onPicklistSelect($event)"
+      (onTargetSelect)="onPicklistSelect($event)"
       (onMoveToSource)="onMoveToSource($event)"
       (onMoveToTarget)="onMoveToTarget($event)"
     >
@@ -169,7 +171,7 @@
         -->
         <div
           class="col-12 sm:h-2rem md:h-3rem p-0 flex flex-wrap align-items-center"
-          (click)="onItemSelect(product)"
+          (click)="onSelectItem(product)"
           (keydown.enter)="$any($event.target).click()"
           (keydown.space)="$event.preventDefault(); $any($event.target).click()"
           [class.custom-selected-row]="displayedDetailItem?.productName === product.productName"
