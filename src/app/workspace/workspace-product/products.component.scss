@@ -16,6 +16,13 @@
       }
     }
   }
+  --onecx-workspace-onecx-workspace-ui-listbox-list-gap: 0px;
+  .p-listbox-list li {
+    border-top: 1px dotted #ddd;
+    &:first-child {
+      border-top: transparent;
+    }
+  }
 
   // PrimeNG 19 rebuilt the picklist on top of the listbox.
   // The old .p-picklist-list / .p-picklist-source / .p-picklist-target /
@@ -31,7 +38,7 @@
   .p-picklist {
     // equal, bounded height for both columns so they line up and scroll
     .p-picklist-list-container {
-      height: 47.8rem;
+      height: 46.2rem;
       width: 25rem;
     }
     // the listbox fills its column; the inner list becomes the scroll area
@@ -55,6 +62,10 @@
       }
     }
 
+    .picklist-item-badge {
+      top: 4px;
+      right: -2px;
+    }
     /* source/target */
     .p-listbox-list-container {
       flex: 1 1 auto;

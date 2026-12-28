@@ -166,17 +166,15 @@
         PRODUCT ITEM in picklist
       -->
       <ng-template pTemplate="item" let-product let-i="index">
-        <!-- PrimeNG (19, 20) bug for row selection: manage custom selected row click and styling 
-         
-        -->
+        <!-- PrimeNG (19, 20) bug for row selection: manage custom selected row click and styling -->
         <div
-          class="col-12 sm:h-2rem md:h-3rem p-0 flex flex-wrap align-items-center"
+          class="w-full sm:h-2rem md:h-3rem p-0 flex flex-wrap align-items-center"
           (click)="onSelectItem(product)"
           (keydown.enter)="$any($event.target).click()"
           (keydown.space)="$event.preventDefault(); $any($event.target).click()"
           [class.custom-selected-row]="displayedDetailItem?.productName === product.productName"
         >
-          <div class="col-12 md:col-9 p-0 flex flex-row column-gap-2 align-items-center" (dblclick)="return($event)">
+          <div class="relative w-full p-0 flex flex-row column-gap-2 align-items-center" (dblclick)="return($event)">
             <div
               class="h-1rem sm:h-2rem md:h-3rem w-1rem sm:w-2rem md:w-3rem flex align-items-center"
               aria-hidden="true"
@@ -184,7 +182,7 @@
               @let pname = product.productName;
               <app-image
                 [id]="'ws_products_picklist_' + product.productName + '_logo'"
-                styleClass="max-h-1rem sm:max-h-2rem md:max-h-3rem max-w-1rem sm:max-w-2rem md:max-w-3rem  border-round-sm"
+                styleClass="max-h-1rem sm:max-h-2rem md:max-h-3rem max-w-1rem sm:max-w-2rem md:max-w-3rem border-round-sm"
                 [useDefault]="true"
                 [item]="{
                   name: pname,
@@ -195,74 +193,69 @@
                 }"
               ></app-image>
             </div>
-            <div class="flex flex-column row-gap-1">
+            <div class="w-19rem flex flex-column row-gap-1">
               <div
                 [id]="'ws_products_picklist_' + product.productName + '_display_name'"
-                class="sm:font-semibold text-sm lg:text-md max-w-10rem xl:max-w-15rem text-responsive"
+                class="w-17rem sm:font-semibold text-responsive"
                 [class.danger-action-text]="product?.undeployed"
                 role="note"
               >
                 {{ product.displayName ?? product.productName }}
               </div>
               <div
-                [id]="'ws_products_picklist_' + product.productName + '_product_name'"
-                class="text-xs hidden md:block max-w-10rem xl:max-w-15rem text-responsive"
+                [id]="'ws_products_picklist_' + product.productName + '_product_base_url'"
+                class="text-right text-responsive"
                 role="note"
               >
-                {{ product.productName }}
+                {{ product.baseUrl }}
               </div>
             </div>
-          </div>
-          <div class="col-3 h-3rem p-0 text-sm hidden md:flex flex-column justify-content-center row-gap-1">
+            <!-- STATUS BADGES -->
             <div
-              [id]="'ws_products_picklist_' + product.productName + '_product_base_url'"
-              class="max-w-15rem word-break-all text-ellipsis-2-lines"
-              role="note"
+              class="absolute p-0 text-sm hidden md:flex flex-column justify-content-center row-gap-1 picklist-item-badge"
             >
-              {{ product.baseUrl }}
-            </div>
-            <!-- STATUS -->
-            @if (product?.undeployed === true) {
-              <div
-                [id]="'ws_products_picklist_' + product.productName + '_undeployed'"
-                class="danger-action-text text-xs font-bold"
-                [attr.aria-label]="'DIALOG.PRODUCTS.UNDEPLOYED' | translate"
-                [pTooltip]="'DIALOG.PRODUCTS.UNDEPLOYED' | translate"
-                tooltipPosition="top"
-                tooltipEvent="hover"
-                role="note"
-              >
-                {{ 'DIALOG.PRODUCTS.STATUS.UNDEPLOYED' | translate }}
-              </div>
-            } @else {
-              @if (!product?.exists) {
+              @if (product?.undeployed === true) {
                 <div
-                  [id]="'ws_products_picklist_' + product.productName + '_not_exist'"
+                  [id]="'ws_products_picklist_' + product.productName + '_undeployed'"
                   class="danger-action-text text-xs font-bold"
-                  [attr.aria-label]="'DIALOG.PRODUCTS.REMOVED' | translate"
-                  [pTooltip]="'DIALOG.PRODUCTS.REMOVED' | translate"
+                  [attr.aria-label]="'DIALOG.PRODUCTS.UNDEPLOYED' | translate"
+                  [pTooltip]="'DIALOG.PRODUCTS.UNDEPLOYED' | translate"
                   tooltipPosition="top"
                   tooltipEvent="hover"
                   role="note"
                 >
-                  {{ 'DIALOG.PRODUCTS.STATUS.REMOVED' | translate }}
+                  {{ 'DIALOG.PRODUCTS.STATUS.UNDEPLOYED' | translate }}
                 </div>
               } @else {
-                @if (product?.changedComponents) {
+                @if (!product?.exists) {
                   <div
-                    [id]="'ws_products_picklist_' + product.productName + '_changed'"
+                    [id]="'ws_products_picklist_' + product.productName + '_not_exist'"
                     class="danger-action-text text-xs font-bold"
-                    [attr.aria-label]="'DIALOG.PRODUCTS.CHANGED_MFE' | translate"
-                    [pTooltip]="'DIALOG.PRODUCTS.CHANGED_MFE' | translate"
+                    [attr.aria-label]="'DIALOG.PRODUCTS.REMOVED' | translate"
+                    [pTooltip]="'DIALOG.PRODUCTS.REMOVED' | translate"
                     tooltipPosition="top"
                     tooltipEvent="hover"
                     role="note"
                   >
-                    {{ 'DIALOG.PRODUCTS.STATUS.CHANGED' | translate }}
+                    {{ 'DIALOG.PRODUCTS.STATUS.REMOVED' | translate }}
                   </div>
+                } @else {
+                  @if (product?.changedComponents) {
+                    <div
+                      [id]="'ws_products_picklist_' + product.productName + '_changed'"
+                      class="danger-action-text text-xs font-bold"
+                      [attr.aria-label]="'DIALOG.PRODUCTS.CHANGED_MFE' | translate"
+                      [pTooltip]="'DIALOG.PRODUCTS.CHANGED_MFE' | translate"
+                      tooltipPosition="top"
+                      tooltipEvent="hover"
+                      role="note"
+                    >
+                      {{ 'DIALOG.PRODUCTS.STATUS.CHANGED' | translate }}
+                    </div>
+                  }
                 }
               }
-            }
+            </div>
           </div>
         </div>
       </ng-template>
