@@ -9,7 +9,7 @@
     [closable]="true"
     [modal]="true"
   >
-    <p-fileUpload
+    <p-fileupload
       id="ws_menu_import_file_upload"
       mode="advanced"
       name="file"
@@ -29,7 +29,7 @@
       [pTooltip]="'ACTIONS.UPLOAD' | translate"
       tooltipPosition="top"
       tooltipEvent="hover"
-    ></p-fileUpload>
+    ></p-fileupload>
 
     @if (menuImportError) {
       <p-message severity="error" class="my-4 w-fit" id="ws_menu_import_parse_error">{{

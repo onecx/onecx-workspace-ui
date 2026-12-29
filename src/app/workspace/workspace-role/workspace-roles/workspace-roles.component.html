@@ -44,7 +44,7 @@
             tooltipPosition="top"
             tooltipEvent="hover"
           >
-            <p-selectButton
+            <p-selectbutton
               inputid="ws_roles_quick_filter"
               [options]="(quickFilterOptions$ | async) ?? []"
               [(ngModel)]="quickFilterValue"
@@ -58,7 +58,7 @@
               <ng-template #item let-item>
                 <span [id]="'ws_detail_roles_quick_filter_' + item.value"> {{ item.label }}</span>
               </ng-template>
-            </p-selectButton>
+            </p-selectbutton>
             <div
               class="pl-2 flex flex-row flex-nowrap column-gap-3 text-sm opacity-90"
               [attr.aria-label]="'DIALOG.ROLE.QUICK_FILTER.SELECTED' | translate"

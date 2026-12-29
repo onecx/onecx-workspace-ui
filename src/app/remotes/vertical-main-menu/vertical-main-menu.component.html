@@ -3,7 +3,7 @@
 @let menu = menuItems$ | async;
 
 @if (active) {
-  <p-panelMenu
+  <p-panelmenu
     [style]="{
       '--panelmenu-header-bg': 'var(--menu-bg-color)',
       '--panelmenu-header-hover-bg': 'var(--menu-item-hover-bg-color)',
@@ -14,5 +14,5 @@
     [hidden]="hidden"
     multiple="true"
     [model]="menu?.items ?? []"
-  ></p-panelMenu>
+  ></p-panelmenu>
 }

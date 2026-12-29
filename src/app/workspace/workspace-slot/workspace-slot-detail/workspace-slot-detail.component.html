@@ -65,7 +65,7 @@
       <p-tabpanels>
         <p-tabpanel value="0">
           <div class="flex flex-row column-gap-4">
-            <p-pickList
+            <p-picklist
               #picklist
               id="ws_slot_detail_component_picklist"
               [filterBy]="'name'"
@@ -234,7 +234,7 @@
                   }
                 </div>
               </ng-template>
-            </p-pickList>
+            </p-picklist>
             <!-- manage picklist bug: use the following displayed but invisible dummy if the target controls are hidden (no selected items) -->
             @if (targetFilterValue && filteredWComponents.length > 1) {
               <div class="invisible m-2">

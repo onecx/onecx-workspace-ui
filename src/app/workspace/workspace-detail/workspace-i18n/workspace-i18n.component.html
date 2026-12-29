@@ -55,9 +55,9 @@
         @for (row of translationsForm.controls; track $index; let i = $index) {
           <form [formGroup]="$any(row)" class="w-full">
             <p-inputgroup>
-              <p-inputGroupAddon>
+              <p-inputgroup-addon>
                 <i class="pi pi-language"></i>
-              </p-inputGroupAddon>
+              </p-inputgroup-addon>
               <p-floatlabel variant="on" class="w-full">
                 <input
                   pInputText

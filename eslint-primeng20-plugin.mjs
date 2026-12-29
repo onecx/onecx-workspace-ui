@@ -28,42 +28,107 @@ export const primeng20TemplatePlugin = {
           {
             tag: (name) => name === 'button',
             attr: 'pButton',
-            msg: 'Bitte <p-button> (und ggf. [pt]="{ root: { id: \'...\' } }") statt <button pButton> verwenden.'
+            msg: 'Use <p-button> (and optionally [pt]="{ root: { id: \'...\' } }") instead of <button pButton>.'
           },
           {
             tag: (name) => name.startsWith('p-'),
             attr: 'styleClass',
-            msg: 'styleClass ist in PrimeNG 20 veraltet – bitte natives class verwenden.'
+            msg: 'styleClass is deprecated in PrimeNG 20 – use native class instead.'
           },
           {
             tag: () => true,
             attr: 'pBadge',
-            msg: 'Die Direktive pBadge ist in PrimeNG 20 veraltet – bitte <p-overlay-badge> verwenden.'
+            msg: 'The pBadge directive is deprecated in PrimeNG 20 – use <p-overlay-badge> instead.'
           },
           {
             tag: (name) => name === 'p-autocomplete',
             attr: 'minLength',
-            msg: 'minLength ist in PrimeNG 20 veraltet – bitte minQueryLength verwenden.'
+            msg: 'minLength is deprecated in PrimeNG 20 – use minQueryLength instead.'
           },
           {
             tag: (name) => name === 'p-button',
             attr: 'badgeClass',
-            msg: 'badgeClass ist in PrimeNG 20 veraltet – bitte badgeSeverity verwenden.'
+            msg: 'badgeClass is deprecated in PrimeNG 20 – use badgeSeverity instead.'
           },
           {
             tag: (name) => name === 'p-autocomplete',
             attr: 'field',
-            msg: 'field wurde in PrimeNG 20 entfernt – bitte optionLabel verwenden.'
+            msg: 'field was removed in PrimeNG 20 – use optionLabel instead.'
           },
           {
             tag: (name) => name === 'p-autocomplete',
             attr: 'itemSize',
-            msg: 'itemSize wurde in PrimeNG 20 entfernt – bitte virtualScrollItemSize verwenden.'
+            msg: 'itemSize was removed in PrimeNG 20 – use virtualScrollItemSize instead.'
           },
           {
             tag: (name) => name === 'p-accordion',
             attr: 'activeIndex',
-            msg: 'activeIndex wurde in PrimeNG 20 entfernt – bitte value verwenden.'
+            msg: 'activeIndex was removed in PrimeNG 20 – use value instead.'
+          },
+          {
+            tag: (name) => name === 'p-paginator',
+            attr: 'dropdownAppendTo',
+            msg: 'dropdownAppendTo is deprecated in PrimeNG 20 – use appendTo instead.'
+          },
+          {
+            tag: (name) => name === 'p-message',
+            attr: 'text',
+            msg: 'text on <p-message> is deprecated in PrimeNG 20 – place content directly between the tags instead.'
+          },
+          {
+            tag: (name) => name === 'p-message',
+            attr: 'escape',
+            msg: 'escape on <p-message> is deprecated in PrimeNG 20 – use content projection instead.'
+          },
+          {
+            tag: (name) => name === 'p-password',
+            attr: 'maxLength',
+            msg: 'maxLength on <p-password> is deprecated in PrimeNG 20 – use maxlength instead.'
+          },
+          {
+            tag: (name) => name === 'p-treeselect',
+            attr: 'containerStyleClass',
+            msg: 'containerStyleClass is deprecated in PrimeNG 20 – use native class instead.'
+          },
+          {
+            tag: (name) => name === 'p-treeselect',
+            attr: 'containerStyle',
+            msg: 'containerStyle is deprecated in PrimeNG 20 – use native style instead.'
+          },
+          {
+            tag: (name) => name === 'p-table',
+            attr: 'responsiveLayout',
+            msg: 'responsiveLayout is deprecated in PrimeNG 20 – p-table uses horizontal scrolling by default.'
+          },
+          {
+            tag: (name) => name === 'p-multiselect',
+            attr: 'defaultLabel',
+            msg: 'defaultLabel was removed in PrimeNG 20 – use placeholder instead.'
+          },
+          {
+            tag: (name) => name === 'p-select' || name === 'p-multiselect',
+            attr: 'itemSize',
+            msg: 'itemSize was removed in PrimeNG 20 – use virtualScrollItemSize instead.'
+          },
+          {
+            tag: (name) => name === 'p-select',
+            attr: 'autoDisplayFirst',
+            msg: 'autoDisplayFirst was removed in PrimeNG 20 – set the initial value directly via the model.'
+          },
+          {
+            tag: (name) => name === 'p-panel',
+            attr: 'expandIcon',
+            msg: 'expandIcon was removed in PrimeNG 20 – use the headericons template instead.'
+          },
+          {
+            tag: (name) => name === 'p-panel',
+            attr: 'collapseIcon',
+            msg: 'collapseIcon was removed in PrimeNG 20 – use the headericons template instead.'
+          },
+          {
+            tag: (name) => name === 'p-accordion',
+            attr: 'headerAriaLevel',
+            msg: 'headerAriaLevel was removed in PrimeNG 20 – set aria-level on AccordionHeader instead.'
           }
         ]
 
@@ -87,7 +152,14 @@ export const primeng20TemplatePlugin = {
             reportAt(
               node,
               null,
-              `Veralteter PrimeNG-Selektor <${node.name}> (in v20 entfernt) – bitte Nachfolger nutzen.`
+              `Outdated PrimeNG selector <${node.name}> (in v20 removed) – please use the successor.`
+            )
+          }
+          if (node.name.startsWith('p-') && /[A-Z]/.test(node.name)) {
+            reportAt(
+              node,
+              null,
+              `CamelCase-Selector <${node.name}> is in PrimeNG 20 outdated – please use <${node.name.toLowerCase()}>.`
             )
           }
 
@@ -105,11 +177,7 @@ export const primeng20TemplatePlugin = {
           const allAttrs = [...(node.attributes ?? []), ...(node.inputs ?? []), ...(node.templateAttrs ?? [])]
           const pTemplateAttr = allAttrs.find((entry) => entry.name === 'pTemplate')
           if (pTemplateAttr) {
-            reportAt(
-              pTemplateAttr,
-              node,
-              'pTemplate ist in PrimeNG 20 veraltet – bitte #name auf <ng-template> nutzen.'
-            )
+            reportAt(pTemplateAttr, node, 'pTemplate is outdated in PrimeNG 20 – please use #name in <ng-template>.')
           }
         }
 
