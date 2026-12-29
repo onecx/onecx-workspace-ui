@@ -14,7 +14,6 @@
     display: block;
     .p-accordionheader {
       padding: 0.7rem;
-      justify-content: center;
       &:not(.p-highlight):hover {
         .p-accordion-header-link {
           color: var(--menu-item-text-color) !important;

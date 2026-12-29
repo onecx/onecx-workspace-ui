@@ -61,7 +61,7 @@ describe('SlimMenuItemComponent', () => {
 
     const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
     const host = await slimItem.host()
-    expect(await host.getAttribute('class')).toContain('ocx-slim-menu-item-active')
+    expect(await host.getAttribute('class')).toContain('ocx-menu-item-slim-active')
   }))
 
   it('should have slim plus style when activeMode is SLIM_PLUS', waitForAsync(async () => {
@@ -73,7 +73,7 @@ describe('SlimMenuItemComponent', () => {
 
     const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
     const host = await slimItem.host()
-    expect(await host.getAttribute('class')).toContain('ocx-slim-menu-item-plus')
+    expect(await host.getAttribute('class')).toContain('ocx-menu-item-slim-plus')
   }))
 
   describe('click()', () => {

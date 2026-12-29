@@ -17,9 +17,9 @@ import { ItemType, SlimMenuItem } from 'src/app/shared/model/slim-menu-item'
   imports: [NgClass, NgTemplateOutlet, RouterModule, TooltipModule, RippleModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'ocx-slim-menu-item flex flex-column align-items-center justify-content-center',
-    '[class.ocx-slim-menu-item-active]': 'item?.active',
-    '[class.ocx-slim-menu-item-plus]': 'activeMode === SlimMenuMode.SLIM_PLUS',
+    class: 'ocx-menu-item-slim flex flex-column align-items-center justify-content-center',
+    '[class.ocx-menu-item-slim-active]': 'item?.active',
+    '[class.ocx-menu-item-slim-plus]': 'activeMode === SlimMenuMode.SLIM_PLUS',
     '[id]': 'id'
   }
 })

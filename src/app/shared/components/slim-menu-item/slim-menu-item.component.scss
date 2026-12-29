@@ -1,17 +1,17 @@
 // slim menu item styles
-.ocx-slim-menu-item-link {
+.ocx-menu-item-slim-link {
   row-gap: 0.3rem;
   text-decoration: none;
 }
 
 // icon styles
-.ocx-slim-menu-item-icon {
+.ocx-menu-item-slim-icon {
   font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 1.5);
 }
-.ocx-slim-menu-item-text {
+.ocx-menu-item-slim-text {
   font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 0.875);
 }
-.ocx-slim-menu-item-text-ellipsis {
+.ocx-menu-item-slim-text-ellipsis {
   max-width: 6rem; /* force ellipsis */
   white-space: nowrap;
   overflow: hidden;
@@ -40,7 +40,7 @@
 }
 
 // active item styles
-:host(.ocx-slim-menu-item-active) {
+:host(.ocx-menu-item-slim-active) {
   color: var(
     --menu-active-item-text-color,
     var(--menu-item-text-color, var(--menu-text-color, var(--text-secondary-color, #000000)))
@@ -56,7 +56,7 @@
   }
 }
 
-:host(.ocx-slim-menu-item-plus) {
+:host(.ocx-menu-item-slim-plus) {
   width: 7rem;
   > * {
     width: inherit;
