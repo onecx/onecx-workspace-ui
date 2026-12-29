@@ -237,6 +237,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   private deregisterItems: ExtendedProduct[] = []
   public RefType = RefType
   public imageBasePath = this.imageApi.configuration.basePath
+  public readonly picklist = viewChild<PickList>('picklist')
 
   // data
   public wSlots$!: Observable<Slot[]>
@@ -702,7 +703,6 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
       a) on multi selection: keep only the last selected item in list
       b) clear pendant list
    */
-  readonly picklist = viewChild<PickList>('picklist')
   public onPicklistSelect(ev: { originalEvent: Event; items: ExtendedProduct[] }): void {
     const pl = this.picklist()
     if (!pl) return
