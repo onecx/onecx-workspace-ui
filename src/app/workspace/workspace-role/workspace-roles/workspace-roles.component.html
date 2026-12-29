@@ -55,7 +55,7 @@
               tooltipPosition="top"
               tooltipEvent="hover"
             >
-              <ng-template let-item pTemplate>
+              <ng-template #item let-item>
                 <span [id]="'ws_detail_roles_quick_filter_' + item.value"> {{ item.label }}</span>
               </ng-template>
             </p-selectButton>

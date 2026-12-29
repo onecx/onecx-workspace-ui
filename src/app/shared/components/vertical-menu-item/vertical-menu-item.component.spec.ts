@@ -24,7 +24,7 @@ import { VerticalMenuItemComponent } from './vertical-menu-item.component'
       [id]="id()"
       [styleClass]="styleClass()"
       [styleClassIcon]="styleClassIcon()"
-      [styleClassLabel]="styleClassLabel()"
+      [classLabel]="classLabel()"
       [title]="title()"
     />
   `
@@ -34,7 +34,7 @@ class TestHostComponent {
   id = signal<string | undefined>(undefined)
   styleClass = signal<string | undefined>(undefined)
   styleClassIcon = signal<string | undefined>(undefined)
-  styleClassLabel = signal<string | undefined>(undefined)
+  classLabel = signal<string | undefined>(undefined)
   title = signal<string | undefined>(undefined)
 }
 
@@ -142,8 +142,8 @@ describe('VerticalMenuItemComponent', () => {
       expect(icon.classList).toContain('pi-user')
     })
 
-    it('should add the styleClassLabel to the label span', () => {
-      host.styleClassLabel.set('font-bold')
+    it('should add the classLabel to the label span', () => {
+      host.classLabel.set('font-bold')
       setItem(fixture, { label: 'Detail' })
       const spans = Array.from(rootElement().querySelectorAll('span'))
       expect(spans.some((s) => s.classList.contains('font-bold') && s.textContent?.trim() === 'Detail')).toBeTrue()

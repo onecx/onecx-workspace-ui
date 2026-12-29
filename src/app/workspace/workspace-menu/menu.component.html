@@ -34,7 +34,7 @@
         (onNodeExpand)="onHierarchyViewChange($event)"
       >
         <!-- TREE MANAGEMENT -->
-        <ng-template pTemplate="caption" class="p-0">
+        <ng-template #caption class="p-0">
           @let filterEmptyStyle = { 'background-color': 'var(--emphasis-lower)', opacity: 'var(--disabled-opacity)' };
 
           <!-- ACTIONS: REORDER, FILTER, LINKS -->
@@ -145,6 +145,7 @@
           >
             <div class="sm:my-2">
               <p-selectButton
+                #expandSwitchTemplate
                 inputid="ws_menu_table_header_row_switch_content"
                 class="white-space-nowrap hidden-xs"
                 [options]="(treeTableExpandSwitchItems$ | async) ?? []"
@@ -153,7 +154,7 @@
                 [allowEmpty]="false"
                 (onChange)="onToggleTreeViewMode($event)"
               >
-                <ng-template let-item pTemplate>
+                <ng-template #item let-item>
                   <span
                     [id]="'ws_menu_table_header_row_switch_expand_' + item.value"
                     [pTooltip]="item.tooltip"
@@ -179,7 +180,7 @@
                 tooltipPosition="top"
                 tooltipEvent="hover"
               >
-                <ng-template let-item pTemplate="item">{{ item.label }} </ng-template>
+                <ng-template #item let-item>{{ item.label }} </ng-template>
               </p-selectButton>
             </div>
             <div class="sm:my-2">
@@ -192,7 +193,7 @@
                 [allowEmpty]="false"
                 (onChange)="onToggleTreeTableContent($event)"
               >
-                <ng-template let-item pTemplate>
+                <ng-template #item let-item>
                   <span
                     [id]="'ws_menu_table_header_row_1_switch_content_' + item.value"
                     [pTooltip]="item.tooltip"
@@ -242,7 +243,7 @@
         </ng-template>
 
         <!-- TABLE HEADER -->
-        <ng-template pTemplate="header" let-columns>
+        <ng-template #header let-columns>
           <tr id="ws_menu_table_header_row">
             <!-- HEADER ROW: DETAIL Columns -->
             @if (!displayRoles && !loadingMenu) {
@@ -352,7 +353,7 @@
         </ng-template>
 
         <!-- TABLE BODY -->
-        <ng-template pTemplate="body" let-rowNode let-rowData="rowData" let-columns="columns">
+        <ng-template #body let-rowNode let-rowData="rowData" let-columns="columns">
           @if (!loadingMenu) {
             <tr [ttRow]="rowNode" [id]="'ws_menu_table_row_' + rowData.key" [attr.level]="rowData.level">
               <!-- MENU ITEM -->
@@ -578,7 +579,7 @@
           }
         </ng-template>
 
-        <ng-template pTemplate="footer">
+        <ng-template #footer>
           <!-- MESSAGES -->
           <section class="py-3 pb-1" [attr.aria-label]="'DIALOG.MENU.SECTIONS.MESSAGES' | translate">
             @if (loadingWorkspace) {

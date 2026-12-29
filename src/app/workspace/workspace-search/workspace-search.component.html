@@ -88,7 +88,7 @@
           </ng-template>
 
           <!-- LIST -->
-          <ng-template pTemplate="listItem" let-item>
+          <ng-template #listItem let-item>
             <article
               [id]="'ws_search_data_list_row_' + item.name"
               class="w-12 sm:mx-3 py-1 px-3 flex flex-row flex-nowrap justify-content-start align-items-center column-gap-3 hover:bg-gray-200 cursor-pointer"
@@ -166,7 +166,7 @@
           </ng-template>
 
           <!-- GRID -->
-          <ng-template pTemplate="gridItem" let-item>
+          <ng-template #gridItem let-item>
             <div class="col-6 md:col-4 xl:col-3 p-2">
               <p-card
                 [id]="'ws_search_data_grid_row_' + item.name"

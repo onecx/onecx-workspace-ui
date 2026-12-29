@@ -15,7 +15,7 @@
       @if (itm.icon) {
         <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
       }
-      <span [class]="styleClassLabel() ?? ''">{{ itm.label }}</span>
+      <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
     </a>
   } @else if (itm.url) {
     <a
@@ -30,7 +30,7 @@
       @if (itm.icon) {
         <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
       }
-      <span [class]="styleClassLabel() ?? ''">{{ itm.label }}</span>
+      <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
     </a>
   } @else if (itm.command) {
     <a
@@ -46,7 +46,7 @@
       @if (itm.icon) {
         <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
       }
-      <span [class]="styleClassLabel() ?? ''">{{ itm.label }}</span>
+      <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
     </a>
   } @else {
     <div
@@ -59,7 +59,7 @@
         @if (itm.icon) {
           <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
         }
-        <span [class]="styleClassLabel() ?? ''">{{ itm.label }}</span>
+        <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
       </span>
       @if (itm.items) {
         @let icon = itm.expanded ? 'pi-chevron-down' : 'pi-chevron-right';
