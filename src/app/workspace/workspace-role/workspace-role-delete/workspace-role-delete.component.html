@@ -1,5 +1,6 @@
 @if (showDialog() && role()) {
   <p-dialog
+    class="disable-max-height-preset"
     [visible]="true"
     (visibleChange)="onClose()"
     [header]="'DIALOG.ROLE.HEADER.DELETE' | translate"
@@ -9,7 +10,6 @@
     [resizable]="false"
     [dismissableMask]="true"
     [style]="{ width: '450px' }"
-    styleClass="disable-max-height-preset"
   >
     <div class="flex column-gap-4 row-gap-1 justify-content-start align-items-center">
       <div class="pi pi-question-circle text-3xl danger-action-text"></div>
@@ -20,7 +20,7 @@
         <div>{{ 'ACTIONS.DELETE.INFO' | translate }}</div>
       </div>
     </div>
-    <ng-template pTemplate="footer">
+    <ng-template #footer>
       <div class="flex flex-wrap column-gap-2 row-gap-1 justify-content-end">
         <p-button
           id="ws_role_delete_action_no"

@@ -1,5 +1,6 @@
 @if (displayDialog) {
   <p-dialog
+    class="disable-max-height-preset"
     [visible]="true"
     (visibleChange)="onClose()"
     [header]="'WORKSPACE_IMPORT.HEADER' | translate"
@@ -8,7 +9,6 @@
     [draggable]="true"
     [resizable]="true"
     [style]="{ width: '783px' }"
-    styleClass="disable-max-height-preset"
   >
     <div class="py-1 px-3 border-solid border-1 border-black-alpha-20 border-round-sm bg-gray-50">
       <p-stepper [(value)]="activeIndex" [linear]="true" class="mt-2">
@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    <ng-template pTemplate="footer">
+    <ng-template #footer>
       <div class="flex flex-wrap column-gap-2 row-gap-1 justify-content-end">
         <p-button
           id="ws_import_action_close"

@@ -11,7 +11,7 @@
     [dismissableMask]="true"
     [contentStyle]="{ overflow: 'auto' }"
     [style]="{ width: '750px' }"
-    styleClass="disable-max-height-preset"
+    class="disable-max-height-preset"
   >
     <p-tabs [lazy]="false" [(value)]="selectedTabIndex" (valueChange)="onTabChange($event); dialog.focus()">
       <p-tablist>
@@ -85,13 +85,13 @@
                     tooltipPosition="top"
                     tooltipEvent="hover"
                   >
-                    <ng-template let-icon pTemplate="selectedItem">
+                    <ng-template #selectedItem let-icon>
                       <div class="flex align-items-center">
                         <span class="pi pi-{{ icon.value }} mr-3" aria-hidden="true"> </span>
                         <span>{{ icon.label }}</span>
                       </div>
                     </ng-template>
-                    <ng-template let-icon pTemplate="item">
+                    <ng-template #item let-icon>
                       <div class="flex align-items-center">
                         <span class="pi pi-{{ icon.value }} mr-3" aria-hidden="true"> </span>
                         <span>{{ icon.label }}</span>
@@ -179,7 +179,7 @@
                   tooltipPosition="top"
                   tooltipEvent="hover"
                 >
-                  <ng-template let-mfe pTemplate="item">
+                  <ng-template #item let-mfe>
                     <div class="flex flex-row column-gap-4 align-items-center">
                       <div class="hidden md:block w-26rem text-responsive">{{ mfe.mfePath }}</div>
                       <div class="block md:hidden w-15rem text-responsive">{{ mfe.mfePath }}</div>
@@ -355,7 +355,7 @@
               <div class="text-sm w-4rem">{{ 'DIALOG.MENU.TABS.I18N.ADD_LANGUAGE' | translate }}</div>
               <p-selectButton
                 inputid="ws_menu_detail_i18n_language_selector"
-                styleClass="flex flex-nowrap"
+                class="flex flex-nowrap"
                 [options]="languagesAvailable"
                 (onOptionClick)="onAddLanguage($event.option.value)"
                 [allowEmpty]="false"
@@ -377,7 +377,7 @@
       </p-tabpanels>
     </p-tabs>
 
-    <ng-template pTemplate="footer">
+    <ng-template #footer>
       <footer class="flex flex-wrap column-gap-2 row-gap-1 justify-content-end">
         @if (changeMode === 'VIEW') {
           <p-button

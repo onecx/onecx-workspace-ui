@@ -12,7 +12,7 @@
   @let exceptionMessage = exceptionKey();
 
   @if (exceptionMessage) {
-    <p-message id="ws_roles_message_error" severity="error" styleClass="m-3 w-fit">{{
+    <p-message id="ws_roles_message_error" severity="error" class="m-3 w-fit">{{
       exceptionMessage | translate
     }}</p-message>
   } @else {
@@ -25,12 +25,12 @@
         @if (!isComponentDefined || loadingIamRoles() || wsLoading()) {
           <div id="ws_roles_messages">
             @if (isComponentDefined && (loadingIamRoles() || wsLoading())) {
-              <p-message id="ws_roles_message_loading" styleClass="w-fit" severity="info">{{
+              <p-message id="ws_roles_message_loading" class="w-fit" severity="info">{{
                 'ACTIONS.LOADING' | translate
               }}</p-message>
             }
             @if (!isComponentDefined) {
-              <p-message id="ws_roles_exception_component_not_exist" styleClass="w-fit" severity="error">{{
+              <p-message id="ws_roles_exception_component_not_exist" class="w-fit" severity="error">{{
                 'EXCEPTIONS.NOT_FOUND.IAM_COMPONENT' | translate
               }}</p-message>
             }
@@ -55,7 +55,7 @@
               tooltipPosition="top"
               tooltipEvent="hover"
             >
-              <ng-template let-item pTemplate>
+              <ng-template #item let-item>
                 <span [id]="'ws_detail_roles_quick_filter_' + item.value"> {{ item.label }}</span>
               </ng-template>
             </p-selectButton>
@@ -116,7 +116,7 @@
           <p-button
             *ocxIfPermission="'WORKSPACE#GOTO_PERMISSION'"
             id="ws_roles_header_action_slot_link"
-            styleClass="h-full"
+            class="h-full"
             icon="pi pi-lock"
             [disabled]="!permissionEndpointExist()"
             [routerLink]="getPermisionEndpointUrl$(workspace?.name!) | async"
@@ -129,7 +129,7 @@
           <p-button
             *ocxIfPermission="'WORKSPACE_ROLE#CREATE'"
             id="ws_roles_header_create"
-            styleClass="h-full"
+            class="h-full"
             icon="pi pi-plus"
             (onClick)="onCreateRole($event)"
             [ariaLabel]="'ACTIONS.CREATE.ROLE' | translate"
@@ -141,7 +141,7 @@
           <p-button
             *ocxIfPermission="'WORKSPACE_ROLE#VIEW'"
             id="ws_roles_header_reload"
-            styleClass="h-full"
+            class="h-full"
             [icon]="'pi ' + (wsLoading() || loadingIamRoles() ? 'pi-spin pi-spinner' : 'pi-refresh')"
             [disabled]="wsLoading() || loadingIamRoles()"
             (onClick)="onReload()"

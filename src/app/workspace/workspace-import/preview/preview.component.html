@@ -163,7 +163,7 @@
               }
             </ul>
           } @else {
-            <p-message id="ws_import_preview_roles_message" styleClass="w-fit" severity="info">{{
+            <p-message id="ws_import_preview_roles_message" class="w-fit" severity="info">{{
               wrsMessageKey | translate
             }}</p-message>
           }
@@ -176,7 +176,7 @@
         @let wpsMessageKey =
           wps.length === 0 ? 'WORKSPACE_IMPORT.VALIDATION.WORKSPACE.PRODUCTS_MISSING' : 'WORKSPACE_IMPORT.PRODUCT_HINT';
         <div class="px-3 max-h-13rem">
-          <p-message id="ws_import_preview_product_message" styleClass="w-fit" severity="info">{{
+          <p-message id="ws_import_preview_product_message" class="w-fit" severity="info">{{
             wpsMessageKey | translate
           }}</p-message>
           @if (wps.length > 0) {

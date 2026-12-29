@@ -11,13 +11,13 @@
   <ocx-content class="ocx-content">
     @if (exceptionMessage) {
       <div class="p-1">
-        <p-message id="ws_search_message_error" severity="error" styleClass="m-3 w-fit">{{
+        <p-message id="ws_search_message_error" severity="error" class="m-3 w-fit">{{
           exceptionMessage | translate
         }}</p-message>
       </div>
     } @else if (loading()) {
       <div class="p-1">
-        <p-message id="ws_search_message_loading" severity="info" styleClass="m-3 w-fit">{{
+        <p-message id="ws_search_message_loading" severity="info" class="m-3 w-fit">{{
           'ACTIONS.LOADING' | translate
         }}</p-message>
       </div>
@@ -25,7 +25,7 @@
       <section [attr.aria-label]="'DIALOG.SEARCH.RESULTS' | translate">
         <ocx-interactive-data-view
           id="ws_search_dataview"
-          styleClass="p-0"
+          class="p-0"
           [data]="filteredData() ?? rows"
           [emptyResultsMessage]="'ACTIONS.SEARCH.NO_DATA' | translate"
           [listGridPaginator]="true"
@@ -88,7 +88,7 @@
           </ng-template>
 
           <!-- LIST -->
-          <ng-template pTemplate="listItem" let-item>
+          <ng-template #listItem let-item>
             <article
               [id]="'ws_search_data_list_row_' + item.name"
               class="w-12 sm:mx-3 py-1 px-3 flex flex-row flex-nowrap justify-content-start align-items-center column-gap-3 hover:bg-gray-200 cursor-pointer"
@@ -102,7 +102,7 @@
                 @let pname = item.name;
                 <app-image
                   [id]="'ws_search_data_list_row_' + item.name + '_logo'"
-                  styleClass="max-h-3rem max-w-4rem sm:max-w-6rem"
+                  class="max-h-3rem max-w-4rem sm:max-w-6rem"
                   [useDefault]="true"
                   [item]="{
                     name: pname,
@@ -166,7 +166,7 @@
           </ng-template>
 
           <!-- GRID -->
-          <ng-template pTemplate="gridItem" let-item>
+          <ng-template #gridItem let-item>
             <div class="col-6 md:col-4 xl:col-3 p-2">
               <p-card
                 [id]="'ws_search_data_grid_row_' + item.name"
@@ -195,7 +195,7 @@
                   @let pname = item.name;
                   <app-image
                     [id]="'ws_search_data_card_row_' + item.name + '_logo'"
-                    styleClass="p-2 max-h-5rem sm:max-h-10rem"
+                    class="p-2 max-h-5rem sm:max-h-10rem"
                     [useDefault]="true"
                     [item]="{
                       name: pname,

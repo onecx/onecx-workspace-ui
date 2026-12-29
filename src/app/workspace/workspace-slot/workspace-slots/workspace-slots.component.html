@@ -2,7 +2,7 @@
 @let rows = data();
 <div class="flex flex-column justify-content-between row-gap-3">
   @if (exceptionMessage) {
-    <p-message id="ws_slots_message_error" severity="error" styleClass="m-3 w-fit">{{
+    <p-message id="ws_slots_message_error" severity="error" class="m-3 w-fit">{{
       exceptionMessage | translate
     }}</p-message>
   } @else {
@@ -12,7 +12,7 @@
         class="mb-3 py-3 flex flex-row flex-wrap justify-content-between align-items-center column-gap-4 row-gap-1 border-bottom-1 border-100"
       >
         @if (loading()) {
-          <p-message id="ws_slots_message_loading" styleClass="w-fit" severity="info">{{
+          <p-message id="ws_slots_message_loading" class="w-fit" severity="info">{{
             'ACTIONS.LOADING' | translate
           }}</p-message>
         } @else {
@@ -35,7 +35,7 @@
               tooltipPosition="top"
               tooltipEvent="hover"
             >
-              <ng-template let-item pTemplate>
+              <ng-template #item let-item>
                 <span [id]="'ws_detail_slots_quick_filter_' + item.value"> {{ item.label }}</span>
               </ng-template>
             </p-selectButton>
@@ -96,7 +96,7 @@
           <p-button
             *ocxIfPermission="'WORKSPACE#GOTO_APP_STORE'"
             id="ws_slots_header_action_slot_link"
-            styleClass="h-full"
+            class="h-full"
             icon="pi pi-cog"
             [disabled]="!productEndpointExist()"
             [routerLink]="getProductEndpointUrl$() | async"
@@ -109,7 +109,7 @@
           <p-button
             *ocxIfPermission="'WORKSPACE_SLOT#VIEW'"
             id="ws_slots_header_action_reload"
-            styleClass="h-full"
+            class="h-full"
             [icon]="'pi ' + (loading() ? 'pi-spin pi-spinner' : 'pi-refresh')"
             [disabled]="loading()"
             (onClick)="onReload()"
