@@ -108,7 +108,7 @@
             type="text"
             id="ws_detail_props_item_theme_readonly"
             formControlName="theme"
-            styleClass="w-full inputgroup-dropdown-with-link input-field-correction text-responsive"
+            class="w-full inputgroup-dropdown-with-link input-field-correction text-responsive"
             [ariaLabel]="'WORKSPACE.THEME' | translate"
             [pTooltip]="'WORKSPACE.TOOLTIPS.THEME.READONLY' | translate"
             tooltipPosition="top"
@@ -281,7 +281,7 @@
       @let url = propsForm.controls['logoUrl'].value;
       <app-image
         id="ws_detail_props_form_logo_image"
-        styleClass="max-h-3rem max-w-5rem vertical-align-middle"
+        class="max-h-3rem max-w-5rem vertical-align-middle"
         [useDefault]="!editMode"
         [item]="{
           name: workspace?.name,
@@ -378,7 +378,7 @@
       @let surl = propsForm.controls['smallLogoUrl'].value;
       <app-image
         id="ws_detail_props_form_logo_small_image"
-        styleClass="max-h-3rem max-w-5rem vertical-align-middle"
+        class="max-h-3rem max-w-5rem vertical-align-middle"
         [useDefault]="!editMode"
         [item]="{
           name: workspace?.name,

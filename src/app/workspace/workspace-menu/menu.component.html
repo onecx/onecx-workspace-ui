@@ -19,7 +19,7 @@
   <ocx-content class="ocx-content">
     @if (exceptionKey) {
       <div class="p-1">
-        <p-message severity="error" styleClass="m-3 w-fit">{{ exceptionKey | translate }}</p-message>
+        <p-message severity="error" class="m-3 w-fit">{{ exceptionKey | translate }}</p-message>
       </div>
     } @else {
       <p-treeTable
@@ -146,7 +146,7 @@
             <div class="sm:my-2">
               <p-selectButton
                 inputid="ws_menu_table_header_row_switch_content"
-                styleClass="white-space-nowrap hidden-xs"
+                class="white-space-nowrap hidden-xs"
                 [options]="(treeTableExpandSwitchItems$ | async) ?? []"
                 [(ngModel)]="treeTableExpandSwitchValue"
                 [disabled]="treeFilteredRows === 0"
@@ -168,7 +168,7 @@
             <div class="sm:my-2">
               <p-selectButton
                 inputid="ws_menu_table_header_row_1_switch_tree_label"
-                styleClass="flex flex-wrap row-gap-1"
+                class="flex flex-wrap row-gap-1"
                 [options]="treeNodeLabelSwitchItems"
                 [(ngModel)]="treeNodeLabelSwitchValue"
                 [disabled]="treeFilteredRows === 0"
@@ -185,7 +185,7 @@
             <div class="sm:my-2">
               <p-selectButton
                 inputid="ws_menu_table_header_row_1_switch_content"
-                styleClass="white-space-nowrap hidden-xs"
+                class="white-space-nowrap hidden-xs"
                 [options]="(treeTableContentSwitchItems$ | async) ?? []"
                 [(ngModel)]="treeTableContentSwitchValue"
                 [disabled]="treeFilteredRows === 0"
@@ -309,16 +309,16 @@
               @if (columns.length === 0) {
                 <th id="ws_menu_table_header_row_role_messages" class="p-1 pt-0 border-bottom-2 border-transparent">
                   @if (loadingRoles) {
-                    <p-message severity="info" styleClass="w-fit">{{
+                    <p-message severity="info" class="w-fit">{{
                       'DIALOG.MENU.HEADER.ROLES.LOADING' | translate
                     }}</p-message>
                   } @else {
                     @if (wRoles.length === 0) {
-                      <p-message severity="info" styleClass="w-fit">{{
+                      <p-message severity="info" class="w-fit">{{
                         'DIALOG.MENU.HEADER.ROLES.NOT_EXIST' | translate
                       }}</p-message>
                     } @else {
-                      <p-message severity="info" styleClass="w-fit">{{
+                      <p-message severity="info" class="w-fit">{{
                         'DIALOG.MENU.HEADER.ROLES.NOT_MATCHING' | translate
                       }}</p-message>
                     }
@@ -536,7 +536,7 @@
                             [rounded]="true"
                             [icon]="'pi pi-circle-fill'"
                             [id]="'ws_menu_table_role_' + role.name + '_' + rowData.key + '_action_revoke'"
-                            styleClass="text-primary"
+                            class="text-primary"
                             (onClick)="onRevokePermission(rowData, role.id, rowData.roles[role.id])"
                             [ariaLabel]="
                               ('DIALOG.MENU.ASSIGNMENT.REVOKE_ROLE' | translate) + role.name + ' + ' + rowData.key
@@ -557,7 +557,7 @@
                             [rounded]="true"
                             [icon]="'pi pi-circle'"
                             [id]="'ws_menu_table_role_' + role.name + '_' + rowData.key + '_action_grant'"
-                            styleClass="text-primary"
+                            class="text-primary"
                             (onClick)="onGrantPermission(rowNode, rowData, role.id)"
                             [ariaLabel]="
                               ('DIALOG.MENU.ASSIGNMENT.GRANT_ROLE' | translate) + role.name + ' + ' + rowData.key
@@ -582,16 +582,16 @@
           <!-- MESSAGES -->
           <section class="py-3 pb-1" [attr.aria-label]="'DIALOG.MENU.SECTIONS.MESSAGES' | translate">
             @if (loadingWorkspace) {
-              <p-message severity="info" styleClass="w-fit">{{ 'ACTIONS.LOADING' | translate }}</p-message>
+              <p-message severity="info" class="w-fit">{{ 'ACTIONS.LOADING' | translate }}</p-message>
             } @else {
               @if (loadingMenu) {
-                <p-message severity="info" styleClass="w-fit">{{ 'DIALOG.MENU.ACTION.LOAD' | translate }}</p-message>
+                <p-message severity="info" class="w-fit">{{ 'DIALOG.MENU.ACTION.LOAD' | translate }}</p-message>
               } @else {
                 <!-- role column filter is NOT active: no data == no menu in general -->
                 @if (menuNodes.length === 0 && roleColumnFilterValue.length === 0) {
-                  <p-message severity="info" styleClass="w-fit">{{ 'ACTIONS.SEARCH.NO_DATA' | translate }}</p-message>
+                  <p-message severity="info" class="w-fit">{{ 'ACTIONS.SEARCH.NO_DATA' | translate }}</p-message>
                 } @else if (treeFilteredRows === 0) {
-                  <p-message severity="info" styleClass="w-fit">{{
+                  <p-message severity="info" class="w-fit">{{
                     'ACTIONS.SEARCH.FILTER.NOT_MATCHING' | translate
                   }}</p-message>
                 }

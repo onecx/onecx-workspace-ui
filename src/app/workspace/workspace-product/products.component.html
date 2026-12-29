@@ -1,11 +1,11 @@
 <!-- MESSSAGES on small screens -->
 <section class="block md:hidden mb-2">
   @if (exceptionKey) {
-    <p-message id="ws_products_message_error_sm" styleClass="w-fit" severity="error">{{
+    <p-message id="ws_products_message_error_sm" class="w-fit" severity="error">{{
       exceptionKey | translate
     }}</p-message>
   } @else if (wpLoading || psLoading) {
-    <p-message id="ws_products_message_loading_sm" styleClass="w-fit" severity="info">{{
+    <p-message id="ws_products_message_loading_sm" class="w-fit" severity="info">{{
       'ACTIONS.LOADING' | translate
     }}</p-message>
   }
@@ -190,7 +190,7 @@
               @let pname = product.productName;
               <app-image
                 [id]="'ws_products_picklist_' + product.productName + '_logo'"
-                styleClass="max-h-1rem sm:max-h-2rem md:max-h-3rem max-w-1rem sm:max-w-2rem md:max-w-3rem border-round-sm"
+                class="max-h-1rem sm:max-h-2rem md:max-h-3rem max-w-1rem sm:max-w-2rem md:max-w-3rem border-round-sm"
                 [useDefault]="true"
                 [item]="{
                   name: pname,
@@ -273,11 +273,11 @@
     <!-- MESSSAGES on bigger screens -->
     <section class="hidden md:block">
       @if (exceptionKey) {
-        <p-message id="ws_products_message_error" styleClass="w-fit" severity="error">{{
+        <p-message id="ws_products_message_error" class="w-fit" severity="error">{{
           exceptionKey | translate
         }}</p-message>
       } @else if (wpLoading || psLoading) {
-        <p-message id="ws_products_message_loading" styleClass="w-fit" severity="info">{{
+        <p-message id="ws_products_message_loading" class="w-fit" severity="info">{{
           'ACTIONS.LOADING' | translate
         }}</p-message>
       }
@@ -338,7 +338,7 @@
                 @let pname = displayedDetailItem.productName;
                 <app-image
                   id="ws_detail_props_form_logo_image"
-                  styleClass="max-h-2rem md:max-h-3rem md:max-h-4rem max-w-3rem md:max-w-4rem md:max-w-5rem"
+                  class="max-h-2rem md:max-h-3rem md:max-h-4rem max-w-3rem md:max-w-4rem md:max-w-5rem"
                   [useDefault]="true"
                   [item]="{
                     name: pname,

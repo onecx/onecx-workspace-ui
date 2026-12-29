@@ -1,5 +1,6 @@
 @if (displayDialog) {
   <p-dialog
+    class="disable-max-height-preset"
     [header]="'DIALOG.MENU.HEADER.IMPORT' | translate"
     [visible]="true"
     (visibleChange)="onClose()"
@@ -7,7 +8,6 @@
     [draggable]="true"
     [closable]="true"
     [modal]="true"
-    styleClass="disable-max-height-preset"
   >
     <p-fileUpload
       id="ws_menu_import_file_upload"
@@ -32,7 +32,7 @@
     ></p-fileUpload>
 
     @if (menuImportError) {
-      <p-message severity="error" styleClass="my-4 w-fit" id="ws_menu_import_parse_error">{{
+      <p-message severity="error" class="my-4 w-fit" id="ws_menu_import_parse_error">{{
         'VALIDATION.ERRORS.PARSE_ERROR' | translate
       }}</p-message>
     }

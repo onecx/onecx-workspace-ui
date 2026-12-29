@@ -10,7 +10,7 @@
     [dismissableMask]="true"
     [contentStyle]="{ overflow: 'auto' }"
     [style]="{ width: '700px' }"
-    styleClass="disable-max-height-preset"
+    class="disable-max-height-preset"
     [breakpoints]="{ '991px': '700px' }"
   >
     <ocx-slot [name]="slotName" [inputs]="{ dataType: 'themes' }" [outputs]="{ themes: themesEmitter }"> </ocx-slot>
@@ -129,7 +129,7 @@
         <div class="flex flex-wrap sm:flex-nowrap align-items-center row-gap-2 column-gap-4">
           <app-image
             [id]="'ws_create_form_logo_image'"
-            styleClass="max-h-3rem max-w-4rem"
+            class="max-h-3rem max-w-4rem"
             [item]="{
               refType: RefType.Logo,
               imageType: 'workspace',

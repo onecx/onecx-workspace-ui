@@ -249,7 +249,7 @@
           @if (productNames) {
             <div [style]="{ 'min-width': '35rem', 'min-height': '7rem' }">
               @if (productNames.length === 0) {
-                <p-message id="ws_slot_detail_no_products_message" severity="warn" styleClass="mx-2 w-fit">{{
+                <p-message id="ws_slot_detail_no_products_message" severity="warn" class="mx-2 w-fit">{{
                   'DIALOG.SLOT.PRODUCTS.NOT_FOUND' | translate
                 }}</p-message>
               } @else {

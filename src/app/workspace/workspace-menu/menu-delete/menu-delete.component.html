@@ -1,5 +1,6 @@
 @if (displayDialog) {
   <p-dialog
+    class="disable-max-height-preset"
     [header]="'DIALOG.MENU.HEADER.DELETE' | translate"
     [visible]="true"
     (visibleChange)="displayDialogChange.emit($event)"
@@ -9,7 +10,6 @@
     [resizable]="false"
     [dismissableMask]="true"
     [style]="{ width: '425px' }"
-    styleClass="disable-max-height-preset"
   >
     <div class="my-2 flex column-gap-4 row-gap-1 justify-content-start align-items-center">
       <div class="pi pi-question-circle text-3xl danger-action-text"></div>

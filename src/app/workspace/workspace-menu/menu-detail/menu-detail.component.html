@@ -11,7 +11,7 @@
     [dismissableMask]="true"
     [contentStyle]="{ overflow: 'auto' }"
     [style]="{ width: '750px' }"
-    styleClass="disable-max-height-preset"
+    class="disable-max-height-preset"
   >
     <p-tabs [lazy]="false" [(value)]="selectedTabIndex" (valueChange)="onTabChange($event); dialog.focus()">
       <p-tablist>
@@ -355,7 +355,7 @@
               <div class="text-sm w-4rem">{{ 'DIALOG.MENU.TABS.I18N.ADD_LANGUAGE' | translate }}</div>
               <p-selectButton
                 inputid="ws_menu_detail_i18n_language_selector"
-                styleClass="flex flex-nowrap"
+                class="flex flex-nowrap"
                 [options]="languagesAvailable"
                 (onOptionClick)="onAddLanguage($event.option.value)"
                 [allowEmpty]="false"

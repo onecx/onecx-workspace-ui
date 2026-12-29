@@ -9,7 +9,7 @@
     [draggable]="true"
     [dismissableMask]="true"
     [style]="{ width: '550px' }"
-    styleClass="disable-max-height-preset"
+    class="disable-max-height-preset"
   >
     <div class="mt-2 mb-3 w-full flex flex-column flex-wrap row-gap-3 sm:row-gap-4 align-items-center">
       <p-floatlabel variant="on" class="w-full">
@@ -91,7 +91,7 @@
       }
 
       @if (translationsForm.length === 0 && !showAddRow) {
-        <p-message id="ws_detail_i18n_message_no_translations" styleClass="w-fit" severity="info">{{
+        <p-message id="ws_detail_i18n_message_no_translations" class="w-fit" severity="info">{{
           'DIALOG.I18N.NO_TRANSLATIONS' | translate
         }}</p-message>
       }
