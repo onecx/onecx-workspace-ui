@@ -1,15 +1,15 @@
 @let vm = { activeMode: activeMode$ | async, isHidden: isHidden$ | async, items: (menuItems$ | async) ?? [] };
 @if (vm) {
   <!-- force scrolling by limit height -->
-  <div class="ocx-vertical-menu-slim">
+  <div class="ocx-vertical-menu-wrapper-slim">
     @if (vm.activeMode && vm.activeMode !== Mode.INACTIVE) {
       <ul
         [hidden]="vm.isHidden"
         id="ws_slim_vertical_main_menu_list"
         class="m-0 p-0 overflow-auto flex flex-column align-items-center justify-content-center list-none"
         [ngClass]="{
-          'ocx-vertical-menu-list-slim': vm.activeMode === Mode.SLIM,
-          'ocx-vertical-menu-list-slim-plus': vm.activeMode === Mode.SLIM_PLUS
+          'ocx-vertical-menu-slim': vm.activeMode === Mode.SLIM,
+          'ocx-vertical-menu-slim-plus': vm.activeMode === Mode.SLIM_PLUS
         }"
       >
         @for (item of vm.items; track item; let i = $index) {

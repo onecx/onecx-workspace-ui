@@ -11,36 +11,21 @@
 }
 
 /* head of slim menu (general styles) */
-.ocx-user-sidebar-menu-slim {
+.ocx-user-menu-wrapper-slim {
   overflow: hidden;
   border-bottom: 2px solid var(--divider-color, #0003);
   .p-accordion {
     .p-accordionpanel:not(.p-disabled) {
       .p-accordionheader {
         padding: 0.5rem;
+        width: stretch;
         display: flex;
-        justify-content: space-around;
+        justify-content: center;
       }
     }
   }
 }
-
-.ocx-user-menu-header-slim-plus {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-.ocx-user-menu-header-slim {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  color: var(--menu-item-text-color, var(--menu-text-color, var(--text-secondary-color, #000000)));
-  background-color: inherit;
-
-  .ocx-user-menu-header-slim-icon {
-    font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 1.5);
-  }
-  .ocx-user-menu-header-slim-text {
-    font-size: var(--font-size, var(--font-size-default, 1rem));
-    display: block;
-    text-align: center;
-  }
+/* default user icon - same size as slim icons */
+.ocx-user-menu-header-slim-icon {
+  font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 1.5);
 }

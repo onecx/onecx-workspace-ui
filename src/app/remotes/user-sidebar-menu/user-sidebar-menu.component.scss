@@ -5,13 +5,12 @@
 */
 
 /* menu dimension set on the enclosing tag of accordion */
-.ocx-user-menu {
+.ocx-user-menu-wrapper {
   width: 17rem;
 }
 
 ::ng-deep {
   .p-accordion {
-    display: block;
     .p-accordionheader {
       padding: 0.7rem;
       &:not(.p-highlight):hover {

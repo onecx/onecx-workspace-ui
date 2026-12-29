@@ -1,13 +1,13 @@
 /* base dimension */
-.ocx-vertical-menu-list-slim {
+.ocx-vertical-menu-slim {
   width: 4rem;
 }
-.ocx-vertical-menu-list-slim-plus {
+.ocx-vertical-menu-slim-plus {
   width: 7rem;
 }
 
 /* for scrolling the menu without visible scrollbar */
-.ocx-vertical-menu-slim {
+.ocx-vertical-menu-wrapper-slim {
   max-height: calc(100% - 4rem);
   overflow-y: scroll; /* Add the ability to scroll the y axis */
 
