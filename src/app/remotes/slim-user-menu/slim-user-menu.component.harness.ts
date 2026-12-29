@@ -4,7 +4,7 @@ import { SlimMenuItemHarness } from 'src/app/shared/components/slim-menu-item/sl
 export class OneCXSlimUserMenuHarness extends ComponentHarness {
   static readonly hostSelector = 'app-slim-user-menu'
 
-  getWrapper = this.locatorForOptional('.ocx-user-menu-slim')
+  getWrapper = this.locatorForOptional('.ocx-user-sidebar-menu-slim')
   getHeader = this.locatorForOptional('.ocx-user-menu-header-slim')
   getHeaderIcon = this.locatorForOptional('.ocx-user-menu-header-slim-icon')
   getItems = this.locatorForAll(SlimMenuItemHarness)
