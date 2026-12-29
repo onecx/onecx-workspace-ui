@@ -50,7 +50,7 @@
       border-radius: 0;
       color: var(--menu-item-text-color);
       &:hover {
-        background: var(--p-panelmenu-item-focus-background);
+        background: var(--menu-item-hover-bg-color);
         color: var(--menu-item-text-color);
       }
       * {

@@ -5,7 +5,7 @@
     color: var(--menu-item-text-color);
   }
 
-  /* Angular 19 migration for PrimeNG */
+  /* PrimeNG 19 */
   .p-panelmenu {
     width: 17rem;
     gap: 0;
@@ -16,6 +16,26 @@
       padding: 0;
     }
   }
+
+  /* PrimeNG 20 start */
+  /* move the open/close icon to the end of the item */
+  .p-panelmenu-submenu-icon {
+    margin-left: auto;
+    order: 1;
+  }
+
+  .p-panelmenu-content-container {
+    display: flex;
+  }
+  .p-panelmenu-content {
+    width: 100%;
+    ul[ppanelmenulist] {
+      margin: 0;
+      padding: 0;
+    }
+  }
+  /* PrimeNG 20 end */
+
   .p-panelmenu-header-link {
     padding: 1rem;
   }
@@ -26,25 +46,12 @@
     border-radius: 0;
     color: var(--menu-item-text-color);
     &:hover {
-      background: var(--p-panelmenu-item-focus-background);
+      background: var(--menu-item-hover-bg-color);
       color: var(--menu-item-text-color);
     }
     * {
       background: inherit;
       color: inherit;
-    }
-  }
-
-  /* markup the active menu item with specific background and text color */
-  .ocx-vertical-menu-active-item {
-    &:not(.p-focus) {
-      > .p-panelmenu-header-content,
-      .p-panelmenu-item-content {
-        &:not(:hover) {
-          background-color: var(--menu-active-item-bg-color);
-          color: var(--menu-active-item-text-color);
-        }
-      }
     }
   }
 }

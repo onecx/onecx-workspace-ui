@@ -7,7 +7,7 @@
   color: var(--menu-item-text-color);
   text-decoration: inherit;
   &:hover {
-    background: var(--p-panelmenu-item-focus-background);
-    color: var(--p-panelmenu-item-focus-color);
+    background: var(--menu-item-hover-bg-color);
+    color: var(--menu-item-text-color);
   }
 }
