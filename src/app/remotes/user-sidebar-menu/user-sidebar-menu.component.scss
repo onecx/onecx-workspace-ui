@@ -1,11 +1,16 @@
 @use 'src/app/shared/sidebar-panelmenu.scss' as *;
+
 /* User Sidebar (vertical) Menu Component Styles
    The outside of the menu is covered via Accordion.
 */
+
+/* menu dimension set on the enclosing tag of accordion */
+.ocx-user-menu-wrapper {
+  width: 17rem;
+}
+
 ::ng-deep {
   .p-accordion {
-    width: 17rem;
-    display: block;
     .p-accordionheader {
       padding: 0.7rem;
       &:not(.p-highlight):hover {
@@ -14,6 +19,9 @@
           background-color: var(--menu-item-hover-bg-color) !important;
           transition: background-color var(--transition-duration);
         }
+      }
+      .p-accordionheader-toggle-icon {
+        margin-left: auto;
       }
     }
     .p-accordioncontent-content {

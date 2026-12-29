@@ -322,7 +322,7 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
         OneCXSlimVerticalMainMenuHarness
       )
       const listElement = await slimVerticalMenu.getList()
-      expect(await listElement?.getAttribute('class')).toContain('slim-vertical-menu-list-slim')
+      expect(await listElement?.getAttribute('class')).toContain('ocx-vertical-menu-slim')
       const listItems = await slimVerticalMenu.getListItems()
       expect(listItems).toHaveSize(3)
       //const item = listItems[0]
@@ -380,7 +380,7 @@ describe('OneCXSlimVerticalMainMenuComponent', () => {
         OneCXSlimVerticalMainMenuHarness
       )
       const listElement = await slimVerticalMenu.getList()
-      expect(await listElement?.getAttribute('class')).toContain('slim-vertical-menu-list-slim-plus')
+      expect(await listElement?.getAttribute('class')).toContain('ocx-vertical-menu-slim')
       const listItems = await slimVerticalMenu.getListItems()
       expect(listItems).toHaveSize(3)
       //const item = listItems[0]

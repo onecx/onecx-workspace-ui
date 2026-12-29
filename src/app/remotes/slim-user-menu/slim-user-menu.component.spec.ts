@@ -395,7 +395,7 @@ describe('OneCXSlimUserMenuComponent', () => {
       const slimUserMenu = await TestbedHarnessEnvironment.harnessForFixture(fixture, OneCXSlimUserMenuHarness)
       const header = await slimUserMenu.getHeader()
       expect(header).not.toBeNull()
-      expect(await header!.getAttribute('class')).toContain('slim-user-menu-header-plus')
+      expect(await header!.getAttribute('class')).toContain('ocx-user-menu-header-slim-plus')
     })
   })
 

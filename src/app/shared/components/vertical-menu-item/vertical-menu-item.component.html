@@ -1,7 +1,7 @@
 @let itm = item();
 @if (itm) {
   <!-- general look&feel of the menu items -->
-  @let menuItemStyle = ' p-2x w-full flex ocx-menu-item cursor-pointer ';
+  @let menuItemStyle = ' p-2x w-full flex ocx-vertical-menu-item cursor-pointer ';
   @if (itm.routerLink) {
     <a
       [id]="id() ?? itm.id"

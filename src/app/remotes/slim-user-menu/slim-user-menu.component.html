@@ -9,10 +9,10 @@
 @if (vm && vm.activeMode && vm.activeMode !== Mode.INACTIVE) {
   <div
     id="ws_slim_user_sidebar_menu"
-    class="slim-user-menu"
+    class="ocx-user-menu-wrapper-slim"
     [ngClass]="{
-      'slim-user-menu-slim': vm.activeMode === Mode.SLIM,
-      'slim-user-menu-slim-plus': vm.activeMode === Mode.SLIM_PLUS
+      'ocx-user-menu-slim': vm.activeMode === Mode.SLIM,
+      'ocx-user-menu-slim-plus': vm.activeMode === Mode.SLIM_PLUS
     }"
     [hidden]="vm.isHidden"
   >
@@ -24,9 +24,9 @@
           <!-- content -->
           <div
             id="ws_slim_user_sidebar_header"
-            class="slim-user-menu-header flex flex-column row-gap-1 align-items-center justify-content-center"
+            class="ocx-user-menu-header-slim flex flex-column row-gap-1 align-items-center justify-content-center"
             [ngClass]="{
-              'slim-user-menu-header-plus': vm.activeMode === Mode.SLIM_PLUS
+              'ocx-user-menu-header-slim-plus': vm.activeMode === Mode.SLIM_PLUS
             }"
             [style]="'height: 3rem;'"
             [pTooltip]="('REMOTES.SLIM_USER_MENU.TOOLTIP' | translate) + '<br/>' + vm.displayName"
@@ -45,7 +45,7 @@
             >
             </ocx-slot>
             @if (vm.avatarImageLoaded === undefined) {
-              <div class="p-2 slim-user-menu-header-icon pi pi-user"></div>
+              <div class="ocx-user-menu-header-slim-icon pi pi-user"></div>
             }
           </div>
         </p-accordion-header>

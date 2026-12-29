@@ -154,7 +154,7 @@ describe('VerticalMenuItemComponent', () => {
       setItem(fixture, { label: 'Detail' })
       expect(rootElement().classList).toContain('bg-gray-100')
       // general look&feel of the menu item is always applied
-      expect(rootElement().classList).toContain('ocx-menu-item')
+      expect(rootElement().classList).toContain('ocx-vertical-menu-item')
     })
   })
 

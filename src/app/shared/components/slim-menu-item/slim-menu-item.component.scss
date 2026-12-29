@@ -1,4 +1,24 @@
-// menu item styles
+// slim menu item styles
+.ocx-menu-item-slim-link {
+  row-gap: 0.3rem;
+  text-decoration: none;
+}
+
+// icon styles
+.ocx-menu-item-slim-icon {
+  font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 1.5);
+}
+.ocx-menu-item-slim-text {
+  font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 0.875);
+}
+.ocx-menu-item-slim-text-ellipsis {
+  max-width: 6rem; /* force ellipsis */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Inside PrimeNG components */
 :host {
   width: 4rem;
   > * {
@@ -17,23 +37,10 @@
       background-color: var(--menu-item-hover-bg-color, #e0e0e0);
     }
   }
-  // icon styles
-  .slim-menu-list-item-icon {
-    font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 1.5);
-  }
-  .slim-menu-list-item-text {
-    font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 0.875);
-  }
-  .slim-menu-list-item-text-ellipsis {
-    max-width: 6rem; /* force ellipsis */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
 // active item styles
-:host(.slim-menu-list-item-active) {
+:host(.ocx-menu-item-slim-active) {
   color: var(
     --menu-active-item-text-color,
     var(--menu-item-text-color, var(--menu-text-color, var(--text-secondary-color, #000000)))
@@ -49,14 +56,11 @@
   }
 }
 
-:host(.slim-menu-list-item-plus) {
+:host(.ocx-menu-item-slim-plus) {
   width: 7rem;
   > * {
     width: inherit;
     /* y x */
     padding: 0.8rem 0.5rem;
-  }
-  .slim-menu-list-item-link {
-    row-gap: 0.3rem;
   }
 }

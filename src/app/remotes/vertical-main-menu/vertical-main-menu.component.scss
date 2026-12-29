@@ -1,46 +1,41 @@
 @use '/src/app/shared/sidebar-panelmenu.scss' as *;
 
 :host ::ng-deep {
-  /* move the open/close icon to the end */
-  .p-iconwrapper {
-    justify-content: end;
-    flex-grow: 1;
-    order: 1;
-  }
+  /* base dimension */
   .p-panelmenu {
     width: 17rem;
     display: block;
-    .p-panelmenu-header {
-      &.ocx-vertical-menu-active-item {
-        &:not(:focus-visible):not(:hover) {
-          > .p-panelmenu-header-content {
-            .p-panelmenu-header-action {
-              &:not(:hover):not(:focus) {
-                background-color: var(--menu-active-item-bg-color);
-                color: var(--menu-active-item-text-color);
-              }
+  }
+  /* PrimeNG 20 */
+  .ocx-vertical-menu-active-item {
+    &:not(.p-focus) {
+      /* header == top level */
+      > .p-panelmenu-header-content {
+        &:not(:hover) {
+          .p-panelmenu-header-link {
+            background-color: var(--menu-active-item-bg-color);
+            color: var(--menu-active-item-text-color);
+            .p-panelmenu-header-icon {
+              color: var(--menu-active-item-text-color);
+            }
+            .p-panelmenu-header-label {
+              color: var(--menu-active-item-text-color);
             }
           }
         }
       }
-    }
-    .p-panelmenu-content {
-      .p-menuitem {
-        &.ocx-vertical-menu-active-item {
-          &:not(.p-focus) {
-            > .p-menuitem-content {
-              &:not(:hover) {
-                .p-menuitem-link {
-                  background-color: var(--menu-active-item-bg-color);
-                  color: var(--menu-active-item-text-color);
-                  .p-menuitem-icon {
-                    color: var(--menu-active-item-text-color);
-                  }
-                  .p-menuitem-text {
-                    color: var(--menu-active-item-text-color);
-                  }
-                }
-              }
+
+      /* content == sub level */
+      > .p-panelmenu-item-content {
+        &:not(:hover) {
+          .p-panelmenu-item-link {
+            background-color: var(--menu-active-item-bg-color);
+            color: var(--menu-active-item-text-color);
+            .p-panelmenu-item-icon {
+              color: var(--menu-active-item-text-color);
+            }
+            .p-panelmenu-item-label {
+              color: var(--menu-active-item-text-color);
             }
           }
         }
