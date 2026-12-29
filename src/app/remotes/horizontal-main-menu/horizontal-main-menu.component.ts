@@ -64,9 +64,9 @@ export class OneCXHorizontalMainMenuComponent implements OnInit, OnDestroy, ocxR
   @ViewChild('menubar')
   set menubarSetter(menubar: Menubar | undefined) {
     if (!menubar) return
-    //    this.removeMouseLeaveListener = this.renderer.listen(menubar.el.nativeElement, 'mouseleave', () => {
-    //      menubar.hide()
-    //    })
+    this.removeMouseLeaveListener = this.renderer.listen(menubar.el.nativeElement, 'mouseleave', () => {
+      menubar.hide()
+    })
   }
 
   ngOnInit(): void {
