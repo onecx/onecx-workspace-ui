@@ -2,8 +2,16 @@
 // user sidebar menu component overrides with ::ng-deep
 // but we need to ensure our styles take precedence
 
+/* menu dimension set on the enclosing tag of accordion */
+.ocx-user-menu-slim {
+  width: 4rem;
+}
+.ocx-user-menu-slim-plus {
+  width: 7rem;
+}
+
 /* head of slim menu (general styles) */
-.slim-user-menu {
+.ocx-user-menu-slim {
   overflow: hidden;
   border-bottom: 2px solid var(--divider-color, #0003);
   .p-accordion {
@@ -17,27 +25,21 @@
     }
   }
 }
-/* slim menu dimensions */
-.slim-user-menu-slim {
-  width: 4rem;
-}
-.slim-user-menu-slim-plus {
-  width: 7rem;
-}
-.slim-user-menu-header-plus {
+
+.ocx-user-menu-header-slim-plus {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
 }
-.slim-user-menu-header {
+.ocx-user-menu-header-slim {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
   color: var(--menu-item-text-color, var(--menu-text-color, var(--text-secondary-color, #000000)));
-  background-color: var(--menu-item-bg-color, var(--menu-bg-color), #f7f7f7);
+  background-color: inherit;
 
-  .slim-user-menu-header-icon {
+  .ocx-user-menu-header-slim-icon {
     font-size: calc(var(--font-size, var(--font-size-default, 1rem)) * 1.5);
   }
-  .slim-user-menu-header-text {
+  .ocx-user-menu-header-slim-text {
     font-size: var(--font-size, var(--font-size-default, 1rem));
     display: block;
     text-align: center;

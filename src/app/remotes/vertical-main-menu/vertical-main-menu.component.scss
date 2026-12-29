@@ -1,6 +1,7 @@
 @use '/src/app/shared/sidebar-panelmenu.scss' as *;
 
 :host ::ng-deep {
+  /* base dimension */
   .p-panelmenu {
     width: 17rem;
     display: block;

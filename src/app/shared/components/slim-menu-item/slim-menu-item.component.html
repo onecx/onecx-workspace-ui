@@ -25,7 +25,7 @@
       pRipple
       tabIndex="0"
       [id]="'ws_slim_vertical_main_menu_item_' + (index + 1) + '_link'"
-      class="slim-menu-list-item-link outline-none cursor-pointer"
+      class="ocx-slim-menu-item-link outline-none cursor-pointer"
       [routerLink]="item.routerLink"
       [pTooltip]="item.label"
       tooltipPosition="right"
@@ -42,7 +42,7 @@
       pRipple
       tabIndex="0"
       [id]="'ws_slim_vertical_main_menu_item_' + (index + 1) + '_link'"
-      class="slim-menu-list-item-link outline-none cursor-pointer"
+      class="ocx-slim-menu-item-link outline-none cursor-pointer"
       [attr.href]="item.url"
       [pTooltip]="item.label"
       tooltipPosition="right"
@@ -59,7 +59,7 @@
       pRipple
       tabIndex="0"
       [id]="'ws_slim_vertical_main_menu_item_' + (index + 1) + '_button'"
-      class="slim-menu-list-item-button outline-none cursor-pointer border-none"
+      class="ocx-slim-menu-item-button outline-none cursor-pointer border-none"
       (click)="item.command({})"
       (keydown.enter)="item.command({})"
       [pTooltip]="item.label"
@@ -76,8 +76,8 @@
     @if (activeMode === SlimMenuMode.SLIM_PLUS) {
       @let whitespace_included = item.label?.match(wsRegExp);
       <div
-        class="slim-menu-list-item-text text-center"
-        [ngClass]="{ 'slim-menu-list-item-text-ellipsis': !whitespace_included }"
+        class="ocx-slim-menu-item-text text-center"
+        [ngClass]="{ 'ocx-slim-menu-item-text-ellipsis': !whitespace_included }"
       >
         {{ item.label }}
       </div>
@@ -87,7 +87,7 @@
   <!-- ICON TEMPLATE -->
   <ng-template #iconTemplate let-item>
     <i
-      class="slim-menu-list-item-icon block text-center"
+      class="ocx-slim-menu-item-icon block text-center"
       [ngClass]="item.icon ?? 'pi pi-question'"
       aria-hidden="true"
     ></i>
