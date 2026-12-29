@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
@@ -11,6 +10,8 @@ import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { providePermissionService } from '@onecx/angular-utils'
 import { Workspace } from '@onecx/integration-interface'
+
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import {
   SearchWorkspacesResponse,
@@ -38,7 +39,7 @@ describe('WorkspaceSearchComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideAppStateServiceMock(),
         ...providePermissionService(),
         provideTranslateTestingService({

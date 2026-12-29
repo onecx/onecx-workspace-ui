@@ -5,7 +5,6 @@ import { Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms'
 import { By } from '@angular/platform-browser'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute, ActivatedRouteSnapshot, provideRouter } from '@angular/router'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 
@@ -22,6 +21,8 @@ import {
   Scope,
   Target
 } from 'src/app/shared/generated'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import { MenuDetailComponent, MenuURL } from './menu-detail.component'
 
 const form = new FormGroup({
@@ -162,7 +163,7 @@ describe('MenuDetailComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideRouter([{ path: '', component: MenuDetailComponent }]),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),

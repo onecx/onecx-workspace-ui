@@ -2,7 +2,6 @@ import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute, provideRouter, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { of, BehaviorSubject, throwError } from 'rxjs'
@@ -14,6 +13,8 @@ import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { providePermissionService } from '@onecx/angular-utils'
 
 import { Workspace, WorkspaceAPIService } from 'src/app/shared/generated'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import { WorkspaceDetailComponent } from './workspace-detail.component'
 import { WorkspaceContactComponent } from './workspace-contact/workspace-contact.component'
 import { WorkspacePropsComponent } from './workspace-props/workspace-props.component'
@@ -96,7 +97,7 @@ describe('WorkspaceDetailComponent', () => {
         provideHttpClientTesting(),
         provideAppStateServiceMock(),
         providePermissionService(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')

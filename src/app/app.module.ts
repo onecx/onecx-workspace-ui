@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { RouterModule, Routes } from '@angular/router'
 import { provideMissingTranslationHandler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core'
 
@@ -15,6 +14,7 @@ import {
 } from '@onecx/angular-utils'
 import { provideThemeConfig } from '@onecx/angular-utils/theme/primeng'
 
+import { provideLegacyAnimations } from 'src/app/shared/legacy-animations'
 import { environment } from 'src/environments/environment'
 import { AppComponent } from './app.component'
 
@@ -29,7 +29,6 @@ const routes: Routes = [
     AppComponent,
     AngularAcceleratorModule,
     AngularAuthModule,
-    BrowserAnimationsModule,
     RouterModule.forRoot(routes, {
       initialNavigation: 'enabledBlocking',
       enableTracing: false
@@ -46,7 +45,8 @@ const routes: Routes = [
     provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/'),
     provideHttpClient(withInterceptorsFromDi()),
     provideStandaloneProviders(),
-    provideThemeConfig()
+    provideThemeConfig(),
+    provideLegacyAnimations()
   ]
 })
 export class AppModule {}

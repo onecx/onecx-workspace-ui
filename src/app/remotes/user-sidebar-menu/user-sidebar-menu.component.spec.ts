@@ -2,7 +2,6 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { provideRouter, Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
@@ -23,6 +22,8 @@ import { UserProfile, Workspace } from '@onecx/integration-interface'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import { OneCXUserSidebarMenuHarness } from './user-sidebar-menu.harness'
 import { OneCXUserSidebarMenuComponent, slotInitializer } from './user-sidebar-menu.component'
 
@@ -67,7 +68,7 @@ describe('OneCXUserSidebarMenuComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideUserServiceMock(),
         provideAppStateServiceMock(),
         provideAppConfigServiceMock(),

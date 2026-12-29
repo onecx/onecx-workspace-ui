@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router'
 import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs'
 
@@ -10,6 +9,8 @@ import { provideUserServiceMock } from '@onecx/angular-integration-interface/moc
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { ImportResponseStatus } from 'src/app/shared/generated'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import { WorkspaceImportComponent } from './workspace-import.component'
 
 describe('WorkspaceImportComponent', () => {
@@ -47,7 +48,7 @@ describe('WorkspaceImportComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideUserServiceMock(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),

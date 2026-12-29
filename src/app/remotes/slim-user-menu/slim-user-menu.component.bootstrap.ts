@@ -1,6 +1,5 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { importProvidersFrom } from '@angular/core'
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { provideRouter } from '@angular/router'
 import { provideMissingTranslationHandler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core'
 import { ReplaySubject } from 'rxjs'
@@ -17,6 +16,7 @@ import {
 import { bootstrapRemoteComponent } from '@onecx/angular-webcomponents'
 
 import { environment } from 'src/environments/environment'
+import { provideLegacyAnimations } from 'src/app/shared/legacy-animations'
 import { OneCXSlimUserMenuComponent } from './slim-user-menu.component'
 
 bootstrapRemoteComponent(OneCXSlimUserMenuComponent, 'ocx-slim-user-menu-component', environment.production, [
@@ -25,7 +25,8 @@ bootstrapRemoteComponent(OneCXSlimUserMenuComponent, 'ocx-slim-user-menu-compone
     useValue: new ReplaySubject<RemoteComponentConfig>(1)
   },
   provideHttpClient(withInterceptorsFromDi()),
-  importProvidersFrom(AngularAcceleratorModule, AngularAuthModule, BrowserAnimationsModule),
+  importProvidersFrom(AngularAcceleratorModule, AngularAuthModule),
+  provideLegacyAnimations(),
   provideRouter([]),
   provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/'),
   provideTranslateService({

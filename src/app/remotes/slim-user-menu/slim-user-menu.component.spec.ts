@@ -22,7 +22,7 @@ import { MenuService } from 'src/app/shared/services/menu.service'
 import { MenuItemService } from 'src/app/shared/services/menu-item.service'
 import { SlimMenuMode } from 'src/app/shared/model/slim-menu-mode'
 import { ItemType } from 'src/app/shared/model/slim-menu-item'
-import { provideTestNoopAnimations } from 'src/testing/noop-animations'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import { OneCXSlimUserMenuHarness } from './slim-user-menu.component.harness'
 import { OneCXSlimUserMenuComponent } from './slim-user-menu.component'
