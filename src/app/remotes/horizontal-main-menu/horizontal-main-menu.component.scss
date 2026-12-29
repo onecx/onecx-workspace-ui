@@ -60,6 +60,16 @@
               color: var(--menu-item-text-color);
             }
           }
+          &:hover {
+            .p-menubar-item-link {
+              background: var(--menu-item-hover-bg-color);
+              .p-menubar-item-label,
+              .p-menubar-item-icon,
+              .p-menubar-item-submenu-icon {
+                color: var(--menu-item-text-color);
+              }
+            }
+          }
         }
       }
     }
