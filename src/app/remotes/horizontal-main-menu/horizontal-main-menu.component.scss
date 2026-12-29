@@ -25,13 +25,19 @@
       }
     }
 
-    /* the horizontal main menu root list => the direct visible menu items => topbar items */
+    /* colorize */
     .p-menubar-root-list {
-      /* normal case */
-      > .p-menubar-item:not(.p-disabled),
-      > .p-menubar-item.p-menubar-item-active {
+      /* top level visible menu items => topbar items */
+      > .p-menubar-item:not(.p-disabled) {
         > .p-menubar-item-content {
           background: var(--topbar-bg-color);
+          &:hover {
+            background: var(--topbar-item-text-hover-bg-color);
+            .p-menubar-item-icon,
+            .p-menubar-submenu-icon {
+              color: var(--topbar-item-text-color);
+            }
+          }
           > .p-menubar-item-link {
             /* direct child items - no sub menu */
             .p-menubar-item-label,
@@ -39,27 +45,20 @@
             .p-menubar-submenu-icon {
               color: var(--topbar-item-text-color);
             }
-            /* sub menu => use the normal menu colors */
-            .p-menubar-submenu {
-              .p-menubar-item-content {
-                background: var(--menu-bg-color);
-                .p-menuitem-link {
-                  background: var(--menu-item-bg-color);
-                  .p-menuitem-text,
-                  .p-menuitem-icon,
-                  .p-submenu-icon {
-                    color: var(--menu-item-text-color);
-                  }
-                }
-              }
-            }
           }
         }
-        > .p-menubar-item-content:hover {
-          background: var(--topbar-item-text-hover-bg-color);
-          .p-menubar-item-icon,
-          .p-menubar-submenu-icon {
-            color: var(--topbar-item-text-color);
+      }
+      /* sub menu => use the normal menu colors */
+      .p-menubar-submenu {
+        .p-menubar-item-content {
+          background: var(--menu-bg-color);
+          .p-menubar-item-link {
+            background: var(--menu-item-bg-color);
+            .p-menubar-item-label,
+            .p-menubar-item-icon,
+            .p-menubar-item-submenu-icon {
+              color: var(--menu-item-text-color);
+            }
           }
         }
       }
