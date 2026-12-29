@@ -2,7 +2,6 @@ import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute, ActivatedRouteSnapshot, provideRouter } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, firstValueFrom, of, throwError } from 'rxjs'
@@ -25,6 +24,8 @@ import {
   Assignment,
   WorkspaceRole
 } from 'src/app/shared/generated'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import { MenuStateService, MenuState } from './services/menu-state.service'
 import { MenuComponent, MenuItemNodeData } from './menu.component'
 
@@ -145,7 +146,7 @@ describe('MenuComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         providePermissionService(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')

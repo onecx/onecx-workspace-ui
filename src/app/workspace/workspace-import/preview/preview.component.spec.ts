@@ -1,12 +1,13 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 
 import { SlotService } from '@onecx/angular-remote-components'
 import { SlotServiceMock } from '@onecx/angular-remote-components/mocks'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
+
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import { PreviewComponent } from './preview.component'
 import { Theme, ImportWorkspace } from '../workspace-import.component'
@@ -41,7 +42,7 @@ describe('PreviewComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         { provide: SlotService, useClass: SlotServiceMock },
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),

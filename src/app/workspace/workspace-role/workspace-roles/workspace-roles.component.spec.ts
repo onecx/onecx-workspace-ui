@@ -2,13 +2,14 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { SimpleChanges } from '@angular/core'
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 
 import { RowListGridData } from '@onecx/angular-accelerator'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
 import { SlotService } from '@onecx/angular-remote-components'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
+
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import { Workspace, WorkspaceRole, WorkspaceRolesAPIService, WorkspaceRolePageResult } from 'src/app/shared/generated'
 import { IAMRole, Role, slotInitializer, WorkspaceRolesComponent } from './workspace-roles.component'
@@ -68,7 +69,7 @@ describe('WorkspaceRolesComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')

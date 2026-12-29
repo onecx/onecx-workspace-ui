@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 
 import { provideTranslateTestingService } from '@onecx/angular-testing'
+
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import { WorkspaceSlotDeregistrationComponent } from './workspace-slot-deregistration.component'
 
@@ -14,7 +15,7 @@ describe('WorkspaceSlotDeregistrationComponent', () => {
     TestBed.configureTestingModule({
       imports: [WorkspaceSlotDeregistrationComponent],
       providers: [
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')

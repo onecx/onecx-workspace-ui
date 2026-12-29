@@ -1,6 +1,6 @@
 import { DoBootstrap, inject, Injector, NgModule, provideAppInitializer } from '@angular/core'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
+import { BrowserModule } from '@angular/platform-browser'
 import { RouterModule, Routes, Router } from '@angular/router'
 import { provideMissingTranslationHandler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core'
 
@@ -16,6 +16,7 @@ import {
 import { provideThemeConfig } from '@onecx/angular-utils/theme/primeng'
 import { createAppEntrypoint, initializeRouter, startsWith } from '@onecx/angular-webcomponents'
 
+import { provideLegacyAnimations } from 'src/app/shared/legacy-animations'
 import { environment } from 'src/environments/environment'
 import { Configuration } from './shared/generated'
 import { LabelResolver } from './shared/label.resolver'
@@ -37,7 +38,7 @@ const routes: Routes = [
     AppEntrypointComponent,
     AngularAcceleratorModule,
     AngularAuthModule,
-    BrowserAnimationsModule,
+    BrowserModule,
     RouterModule.forRoot(routes, {
       bindToComponentInputs: true, // Aktiviert das @Input()-Binding
       paramsInheritanceStrategy: 'always' // <--- Zwingt Angular, ':name' nach unten durchzureichen!
@@ -58,7 +59,8 @@ const routes: Routes = [
     }),
     provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/'),
     provideHttpClient(withInterceptorsFromDi()),
-    provideThemeConfig()
+    provideThemeConfig(),
+    provideLegacyAnimations()
   ]
 })
 export class OneCXWorkspaceModule implements DoBootstrap {

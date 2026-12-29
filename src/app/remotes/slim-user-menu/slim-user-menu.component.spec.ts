@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, ReplaySubject, Subject, throwError } from 'rxjs'
 
@@ -23,6 +22,7 @@ import { MenuService } from 'src/app/shared/services/menu.service'
 import { MenuItemService } from 'src/app/shared/services/menu-item.service'
 import { SlimMenuMode } from 'src/app/shared/model/slim-menu-mode'
 import { ItemType } from 'src/app/shared/model/slim-menu-item'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import { OneCXSlimUserMenuHarness } from './slim-user-menu.component.harness'
 import { OneCXSlimUserMenuComponent } from './slim-user-menu.component'
@@ -110,7 +110,7 @@ describe('OneCXSlimUserMenuComponent', () => {
         provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideShellCapabilityServiceMock(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),

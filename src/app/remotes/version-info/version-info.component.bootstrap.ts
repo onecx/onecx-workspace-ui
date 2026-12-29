@@ -1,6 +1,5 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { importProvidersFrom } from '@angular/core'
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { provideTranslateService, provideTranslateLoader, provideMissingTranslationHandler } from '@ngx-translate/core'
 import { ReplaySubject } from 'rxjs'
 
@@ -16,6 +15,7 @@ import {
 import { bootstrapRemoteComponent } from '@onecx/angular-webcomponents'
 
 import { environment } from 'src/environments/environment'
+import { provideLegacyAnimations } from 'src/app/shared/legacy-animations'
 import { OneCXVersionInfoComponent } from './version-info.component'
 
 bootstrapRemoteComponent(OneCXVersionInfoComponent, 'ocx-version-info-component', environment.production, [
@@ -23,7 +23,8 @@ bootstrapRemoteComponent(OneCXVersionInfoComponent, 'ocx-version-info-component'
     provide: REMOTE_COMPONENT_CONFIG,
     useValue: new ReplaySubject<RemoteComponentConfig>(1)
   },
-  importProvidersFrom(AngularAcceleratorModule, AngularAuthModule, BrowserAnimationsModule),
+  importProvidersFrom(AngularAcceleratorModule, AngularAuthModule),
+  provideLegacyAnimations(),
   provideHttpClient(withInterceptorsFromDi()),
   provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/'),
   provideTranslateService({

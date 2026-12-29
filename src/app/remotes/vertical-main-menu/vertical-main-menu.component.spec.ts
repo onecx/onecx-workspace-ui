@@ -3,7 +3,6 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideRouter, Router } from '@angular/router'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, of, throwError } from 'rxjs'
 
@@ -23,6 +22,8 @@ import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuService } from 'src/app/shared/services/menu.service'
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import { OneCXVerticalMainMenuComponent } from './vertical-main-menu.component'
 import { PanelMenuHarness } from './vertical-main-menu.component.harness'
 
@@ -69,7 +70,7 @@ describe('OneCXVerticalMainMenuComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
+        provideTestNoopAnimations(),
         provideRouter([{ path: 'admin/welcome', component: OneCXVerticalMainMenuComponent }]),
         provideAppConfigServiceMock(),
         provideUserServiceMock(),

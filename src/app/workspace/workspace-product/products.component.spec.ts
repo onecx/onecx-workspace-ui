@@ -1,11 +1,12 @@
-import { provideHttpClient } from '@angular/common/http'
-import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { SimpleChanges } from '@angular/core'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { By } from '@angular/platform-browser'
-import { PickList } from 'primeng/picklist'
+import { provideHttpClient } from '@angular/common/http'
+import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms'
+import { By } from '@angular/platform-browser'
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs'
+
+import { PickList } from 'primeng/picklist'
 
 import { MfeInfo } from '@onecx/integration-interface'
 import {
@@ -1228,6 +1229,15 @@ describe('WorkspaceProductComponent', () => {
       component.displayDetails = true
 
       component.onHideItemDetails()
+
+      expect(component.displayDetails).toBeFalse()
+    })
+
+    it('should hide details but without picklist do not clean the lists', () => {
+      const picklistless = Object.create(component) as WorkspaceProductComponent
+      Object.defineProperty(picklistless, 'picklist', { value: () => undefined })
+
+      expect(() => picklistless.onHideItemDetails()).not.toThrow()
 
       expect(component.displayDetails).toBeFalse()
     })
