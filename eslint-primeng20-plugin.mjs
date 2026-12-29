@@ -152,14 +152,15 @@ export const primeng20TemplatePlugin = {
             reportAt(
               node,
               null,
-              `Outdated PrimeNG selector <${node.name}> (in v20 removed) – please use the successor.`
+              `Deprecated PrimeNG selector <${node.name}> (removed in v20) – use its replacement instead.`
             )
           }
+
           if (node.name.startsWith('p-') && /[A-Z]/.test(node.name)) {
             reportAt(
               node,
               null,
-              `CamelCase-Selector <${node.name}> is in PrimeNG 20 outdated – please use <${node.name.toLowerCase()}>.`
+              `CamelCase selector <${node.name}> is deprecated in PrimeNG 20 – use <${node.name.toLowerCase()}> instead.`
             )
           }
 
@@ -174,10 +175,15 @@ export const primeng20TemplatePlugin = {
         }
 
         function checkTemplate(node) {
+          const parentTag = node.parent?.name
+          if (parentTag === 'p-tree' || parentTag === 'p-treeselect') {
+            return
+          }
+
           const allAttrs = [...(node.attributes ?? []), ...(node.inputs ?? []), ...(node.templateAttrs ?? [])]
           const pTemplateAttr = allAttrs.find((entry) => entry.name === 'pTemplate')
           if (pTemplateAttr) {
-            reportAt(pTemplateAttr, node, 'pTemplate is outdated in PrimeNG 20 – please use #name in <ng-template>.')
+            reportAt(pTemplateAttr, node, 'pTemplate is deprecated in PrimeNG 20 – use #name on <ng-template> instead.')
           }
         }
 
