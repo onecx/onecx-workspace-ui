@@ -510,7 +510,7 @@
     "PRODUCTS": {
       "PS_PRODUCTS": "Application Store",
       "PS_PRODUCTS.TOOLTIP": "Liste der verfügbaren Applikationen aus dem Application Store, die noch nicht registriert wurden",
-      "WS_PRODUCTS": "Registrierte Applikationen",
+      "WS_PRODUCTS": "Registrierungen",
       "WS_PRODUCTS.TOOLTIP": "Liste der registrierten Applikationen",
       "DEREGISTER": "Applikationen abmelden",
       "REGISTER_ONE": "Applikation registriert",

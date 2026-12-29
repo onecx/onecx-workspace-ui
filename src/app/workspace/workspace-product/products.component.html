@@ -35,11 +35,11 @@
     >
       <!-- Bugs in PrimeNG 19, 20:
       These props and events do not work correctly: 
-        onSourceSelect, onTargetSelect, onMoveAllToSource, onMoveAllToTarget
-        keepSelection
+        - onSourceSelect, onTargetSelect, onMoveAllToSource, onMoveAllToTarget
+        - keepSelection
      -->
       <ng-template #sourceHeader>
-        <div class="p-2 flex flex-row flex-grow-1 column-gap-2 justify-content-between align-items-center">
+        <div class="p-2 flex flex-row flex-grow-1 column-gap-4 justify-content-between align-items-center">
           <div
             class="flex-grow-1 text-sm sm:text-base font-bold white-space-nowrap"
             [attr.aria-label]="'DIALOG.PRODUCTS.PS_PRODUCTS.TOOLTIP' | translate"
@@ -48,7 +48,8 @@
             tooltipEvent="hover"
             role="note"
           >
-            {{ 'DIALOG.PRODUCTS.PS_PRODUCTS' | translate }}: {{ filteredPsProducts.length }}
+            {{ 'DIALOG.PRODUCTS.PS_PRODUCTS' | translate }}:
+            <span class="ml-2">{{ filteredPsProducts.length }}</span>
           </div>
           <p-button
             id="ws_products_picklist_ps_reload"
@@ -64,7 +65,7 @@
       </ng-template>
 
       <ng-template #targetHeader>
-        <div class="p-2 flex flex-row flex-grow-1 column-gap-2 justify-content-between align-items-center">
+        <div class="p-2 flex flex-row flex-grow-1 column-gap-4 justify-content-between align-items-center">
           <div
             class="flex-grow-1 text-sm sm:text-base font-bold white-space-nowrap"
             [attr.aria-label]="'DIALOG.PRODUCTS.WS_PRODUCTS.TOOLTIP' | translate"
@@ -73,7 +74,8 @@
             tooltipEvent="hover"
             role="note"
           >
-            {{ 'DIALOG.PRODUCTS.WS_PRODUCTS' | translate }}: {{ filteredWProducts.length }}
+            {{ 'DIALOG.PRODUCTS.WS_PRODUCTS' | translate }}:
+            <span class="ml-2">{{ filteredWProducts.length }}</span>
           </div>
           <p-button
             id="ws_products_picklist_w_reload"

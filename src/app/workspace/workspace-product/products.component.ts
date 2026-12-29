@@ -474,6 +474,12 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     this.displayedDetailItem = undefined
     this.formChanged = false
     this.formGroup.reset()
+    // clear the picklist internal selection lists
+    const pl = this.picklist()
+    if (!pl) return
+    pl.selectedItemsTarget = []
+    pl.selectedItemsSource = []
+    this.cdr.markForCheck()
   }
 
   /**************************************************
