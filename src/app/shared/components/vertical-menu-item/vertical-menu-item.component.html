@@ -1,70 +1,75 @@
 @let itm = item();
 @if (itm) {
-  <!-- general look&feel of the menu items -->
-  @let menuItemStyle = ' p-2x w-full flex ocx-vertical-menu-item cursor-pointer ';
-  @if (itm.routerLink) {
-    <a
-      [id]="id() ?? itm.id"
-      [class]="(styleClass() ?? '') + menuItemStyle"
-      [safeRouterLink]="itm.routerLink"
-      [target]="itm.target ?? '_self'"
-      [pTooltip]="title() ?? itm.tooltip ?? ''"
-      tooltipPosition="bottom"
-      tooltipEvent="hover"
-    >
-      @if (itm.icon) {
-        <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
-      }
-      <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
-    </a>
-  } @else if (itm.url) {
-    <a
-      [id]="id() ?? itm.id"
-      [class]="(styleClass() ?? '') + menuItemStyle"
-      [href]="itm.url"
-      [target]="itm.target ?? '_self'"
-      [pTooltip]="title() ?? itm.tooltip ?? ''"
-      tooltipPosition="bottom"
-      tooltipEvent="hover"
-    >
-      @if (itm.icon) {
-        <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
-      }
-      <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
-    </a>
-  } @else if (itm.command) {
-    <a
-      [id]="id() ?? itm.id"
-      [class]="(styleClass() ?? '') + menuItemStyle"
-      (click)="itm.command({})"
-      (keydown.enter)="itm.command({})"
-      [target]="itm.target ?? '_self'"
-      [pTooltip]="title() ?? itm.tooltip ?? ''"
-      tooltipPosition="bottom"
-      tooltipEvent="hover"
-    >
-      @if (itm.icon) {
-        <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
-      }
-      <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
-    </a>
-  } @else {
-    <div
-      [class]="(styleClass() ?? '') + menuItemStyle + 'flex-row justify-content-between align-items-center'"
-      [pTooltip]="title() ?? itm.tooltip ?? ''"
-      tooltipPosition="bottom"
-      tooltipEvent="hover"
-    >
-      <span [id]="id() ?? itm.id" class="flex flex-row align-items-center">
+  <div class="p-panelmenu-item-content">
+    <!-- general look&feel of the menu items -->
+    @let linkClass = 'p-panelmenu-header-link ' + (styleClass() ?? '');
+    @let iconClass = 'p-panelmenu-header-icon ' + (styleClassIcon() ?? '') + ' ' + itm.icon;
+    @let labelClass = 'p-panelmenu-header-label ' + (styleClassLabel() ?? '');
+    @let tooltip = title() ?? itm.tooltip ?? '';
+    @if (itm.routerLink) {
+      <a
+        [id]="id() ?? itm.id"
+        [class]="linkClass"
+        [safeRouterLink]="itm.routerLink"
+        [target]="itm.target ?? '_self'"
+        [pTooltip]="tooltip"
+        tooltipPosition="bottom"
+        tooltipEvent="hover"
+      >
         @if (itm.icon) {
-          <span [class]="(styleClassIcon() ?? '') + ' mr-2 ' + itm.icon"></span>
+          <span [class]="iconClass"></span>
         }
-        <span [class]="classLabel() ?? ''">{{ itm.label }}</span>
-      </span>
-      @if (itm.items) {
-        @let icon = itm.expanded ? 'pi-chevron-down' : 'pi-chevron-right';
-        <span [class]="'ml-2 pi ' + icon"></span>
-      }
-    </div>
-  }
+        <span [class]="labelClass">{{ itm.label }}</span>
+      </a>
+    } @else if (itm.url) {
+      <a
+        [id]="id() ?? itm.id"
+        [class]="linkClass"
+        [href]="itm.url"
+        [target]="itm.target ?? '_self'"
+        [pTooltip]="tooltip"
+        tooltipPosition="bottom"
+        tooltipEvent="hover"
+      >
+        @if (itm.icon) {
+          <span [class]="iconClass"></span>
+        }
+        <span [class]="labelClass">{{ itm.label }}</span>
+      </a>
+    } @else if (itm.command) {
+      <a
+        [id]="id() ?? itm.id"
+        [class]="linkClass"
+        (click)="itm.command({})"
+        (keydown.enter)="itm.command({})"
+        [target]="itm.target ?? '_self'"
+        [pTooltip]="tooltip"
+        tooltipPosition="bottom"
+        tooltipEvent="hover"
+      >
+        @if (itm.icon) {
+          <span [class]="iconClass"></span>
+        }
+        <span [class]="labelClass">{{ itm.label }}</span>
+      </a>
+    } @else {
+      <div
+        [class]="linkClass + ' flex-row justify-content-between align-items-center'"
+        [pTooltip]="tooltip"
+        tooltipPosition="bottom"
+        tooltipEvent="hover"
+      >
+        <span [id]="id() ?? itm.id" class="flex flex-row align-items-center">
+          @if (itm.icon) {
+            <span [class]="iconClass"></span>
+          }
+          <span [class]="labelClass">{{ itm.label }}</span>
+        </span>
+        @if (itm.items) {
+          @let icon = itm.expanded ? 'pi-chevron-down' : 'pi-chevron-right';
+          <span [class]="'ml-2 pi ' + icon"></span>
+        }
+      </div>
+    }
+  </div>
 }

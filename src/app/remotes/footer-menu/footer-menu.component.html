@@ -1,14 +1,16 @@
 @let items = menuItems();
 @if (items.length > 0) {
-  <ul class="m-0 p-0 sm:ml-2 p-panelmenu list-none flex flex-row column-gap-3 row-gap-2 align-items-center">
-    @for (item of items; track $index) {
-      <li class="p-menuitem flex">
-        <app-vertical-menu-item
-          [item]="item"
-          [id]="'ws_footer_menu_' + item.id + '_link'"
-          class="p-2 p-menuitem-link"
-        ></app-vertical-menu-item>
-      </li>
-    }
-  </ul>
+  <div id="ws_footer_menu" class="ocx-footer-menu-wrapper">
+    <ul class="m-0 p-0 sm:ml-2 p-panelmenu list-none flex flex-row column-gap-3 row-gap-2 align-items-center">
+      @for (item of items; track $index) {
+        <li class="p-panelmenu-item flex">
+          <app-vertical-menu-item
+            [item]="item"
+            [id]="'ws_footer_menu_' + item.id + '_link'"
+            styleClass="p-2 p-panelmenu-item-link"
+          ></app-vertical-menu-item>
+        </li>
+      }
+    </ul>
+  </div>
 }

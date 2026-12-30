@@ -24,7 +24,7 @@ import { VerticalMenuItemComponent } from './vertical-menu-item.component'
       [id]="id()"
       [styleClass]="styleClass()"
       [styleClassIcon]="styleClassIcon()"
-      [classLabel]="classLabel()"
+      [styleClassLabel]="styleClassLabel()"
       [title]="title()"
     />
   `
@@ -34,7 +34,7 @@ class TestHostComponent {
   id = signal<string | undefined>(undefined)
   styleClass = signal<string | undefined>(undefined)
   styleClassIcon = signal<string | undefined>(undefined)
-  classLabel = signal<string | undefined>(undefined)
+  styleClassLabel = signal<string | undefined>(undefined)
   title = signal<string | undefined>(undefined)
 }
 
@@ -123,38 +123,42 @@ describe('VerticalMenuItemComponent', () => {
 
     it('should not render an icon span when the item has no icon', () => {
       setItem(fixture, { label: 'No icon' })
-      expect(rootElement().querySelector('span.mr-2')).toBeNull()
+      expect(rootElement().querySelector('span.p-panelmenu-header-icon')).toBeNull()
     })
   })
 
   describe('icon & label styling', () => {
-    it('should render the icon with the icon class and the mr-2 spacer', () => {
+    it('should render the icon with the icon class', () => {
       setItem(fixture, { label: 'Detail', icon: 'pi-user' })
-      const icon = rootElement().querySelector('span.mr-2') as HTMLElement
+      const icon = rootElement().querySelector('span.p-panelmenu-header-icon') as HTMLElement
       expect(icon.classList).toContain('pi-user')
     })
 
     it('should add the styleClassIcon to the icon span', () => {
       host.styleClassIcon.set('text-warning')
       setItem(fixture, { label: 'Detail', icon: 'pi-user' })
-      const icon = rootElement().querySelector('span.mr-2') as HTMLElement
+      const icon = rootElement().querySelector('span.p-panelmenu-header-icon') as HTMLElement
+
       expect(icon.classList).toContain('text-warning')
       expect(icon.classList).toContain('pi-user')
     })
 
-    it('should add the classLabel to the label span', () => {
-      host.classLabel.set('font-bold')
+    it('should add the styleClassLabel to the label span', () => {
+      host.styleClassLabel.set('font-bold')
       setItem(fixture, { label: 'Detail' })
       const spans = Array.from(rootElement().querySelectorAll('span'))
+
       expect(spans.some((s) => s.classList.contains('font-bold') && s.textContent?.trim() === 'Detail')).toBeTrue()
     })
 
     it('should add the styleClass to the root element', () => {
       host.styleClass.set('bg-gray-100')
       setItem(fixture, { label: 'Detail' })
-      expect(rootElement().classList).toContain('bg-gray-100')
+      const link = rootElement().querySelector('.p-panelmenu-header-link') as HTMLElement
+
+      expect(link.classList).toContain('bg-gray-100')
       // general look&feel of the menu item is always applied
-      expect(rootElement().classList).toContain('ocx-vertical-menu-item')
+      expect(rootElement().classList).toContain('p-panelmenu-item-content')
     })
   })
 

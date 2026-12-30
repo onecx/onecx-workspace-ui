@@ -44,25 +44,5 @@
     background-color: var(--overlay-content-bg-color);
     color: var(--text-color);
     list-style: none;
-
-    .ocx-topbar-action-panel-item {
-      cursor: pointer;
-      border-radius: 0;
-      color: var(--menu-item-text-color);
-      &:hover {
-        background: var(--menu-item-hover-bg-color);
-        color: var(--menu-item-text-color);
-      }
-      * {
-        background: inherit;
-        color: inherit;
-      }
-    }
-  }
-
-  .ocx-topbar-action-item-padded {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-    padding-right: 1rem;
   }
 }
