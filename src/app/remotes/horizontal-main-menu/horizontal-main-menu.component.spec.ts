@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideRouter, Router } from '@angular/router'
-import { firstValueFrom, of, ReplaySubject, throwError } from 'rxjs'
+import { firstValueFrom, of, Observable, ReplaySubject, throwError } from 'rxjs'
 
 import { Menubar } from 'primeng/menubar'
 import { PrimeIcons } from 'primeng/api'
@@ -49,6 +49,21 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       (component as unknown as { menuItemApiService: MenuItemAPIService }).menuItemApiService,
       'getMenuItems'
     )
+  }
+
+  /**
+   * Create the fixture with the menu pipeline already in place and the first change detection
+   * run afterwards. The component is OnPush and binds `menuItems$ | async`, so the async pipe
+   * must first see the observable: if it binds while `menuItems$` is still undefined it caches
+   * `null`, and the later assignment never reaches the template under OnPush.
+   */
+  async function setUpWithMenu(menuItems$: Observable<unknown>) {
+    const fixture = TestBed.createComponent(OneCXHorizontalMainMenuComponent)
+    const component = fixture.componentInstance
+    spyGetMenuItems(component).and.returnValue(menuItems$)
+    await component.ngOnInit()
+    fixture.detectChanges()
+    return { fixture, component }
   }
 
   // the menu pipeline is driven by the current workspace emission
@@ -113,9 +128,8 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should render menu in correct positions', async () => {
-    const { fixture, component } = setUp()
     publishWorkspace({ workspaceName: 'test-workspace', baseUrl: '/' })
-    spyGetMenuItems(component).and.returnValue(
+    const { fixture } = await setUpWithMenu(
       of(
         menuResponse([
           {
@@ -140,13 +154,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       )
     )
 
-    await component.ngOnInit()
-    // menuItems$ is (re)assigned in ngOnInit; run CD so the async pipe subscribes to the new
-    // observable and picks up its value, then again so the value propagates to <p-menubar [model]>
-    fixture.detectChanges()
-    await fixture.whenStable()
-    fixture.detectChanges()
-
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
     expect(menuItems).toHaveSize(2)
@@ -156,9 +163,8 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should use translations whenever i18n translation is provided', async () => {
-    const { fixture, component } = setUp()
     publishWorkspace({ workspaceName: 'test-workspace', baseUrl: '/' })
-    spyGetMenuItems(component).and.returnValue(
+    const { fixture } = await setUpWithMenu(
       of(
         menuResponse([
           {
@@ -176,13 +182,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       )
     )
 
-    await component.ngOnInit()
-    // menuItems$ is (re)assigned in ngOnInit; run CD so the async pipe subscribes to the new
-    // observable and picks up its value, then again so the value propagates to <p-menubar [model]>
-    fixture.detectChanges()
-    await fixture.whenStable()
-    fixture.detectChanges()
-
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
     expect(menuItems).toHaveSize(1)
@@ -191,9 +190,8 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should display icon if provided', async () => {
-    const { fixture, component } = setUp()
     publishWorkspace({ workspaceName: 'test-workspace', baseUrl: '/' })
-    spyGetMenuItems(component).and.returnValue(
+    const { fixture } = await setUpWithMenu(
       of(
         menuResponse([
           {
@@ -209,13 +207,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       )
     )
 
-    await component.ngOnInit()
-    // menuItems$ is (re)assigned in ngOnInit; run CD so the async pipe subscribes to the new
-    // observable and picks up its value, then again so the value propagates to <p-menubar [model]>
-    fixture.detectChanges()
-    await fixture.whenStable()
-    fixture.detectChanges()
-
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
     expect(menuItems).toHaveSize(1)
@@ -224,9 +215,8 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should use routerLink for local urls', async () => {
-    const { fixture, component } = setUp()
     publishWorkspace({ workspaceName: 'test-workspace', baseUrl: '/' })
-    spyGetMenuItems(component).and.returnValue(
+    const { fixture } = await setUpWithMenu(
       of(
         menuResponse([
           {
@@ -242,13 +232,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
     )
     const router = TestBed.inject(Router)
 
-    await component.ngOnInit()
-    // menuItems$ is (re)assigned in ngOnInit; run CD so the async pipe subscribes to the new
-    // observable and picks up its value, then again so the value propagates to <p-menubar [model]>
-    fixture.detectChanges()
-    await fixture.whenStable()
-    fixture.detectChanges()
-
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
     expect(menuItems).toHaveSize(1)
@@ -257,9 +240,8 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should use href for external urls', async () => {
-    const { fixture, component } = setUp()
     publishWorkspace({ workspaceName: 'test-workspace', baseUrl: '/' })
-    spyGetMenuItems(component).and.returnValue(
+    const { fixture } = await setUpWithMenu(
       of(
         menuResponse([
           {
@@ -274,13 +256,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       )
     )
 
-    await component.ngOnInit()
-    // menuItems$ is (re)assigned in ngOnInit; run CD so the async pipe subscribes to the new
-    // observable and picks up its value, then again so the value propagates to <p-menubar [model]>
-    fixture.detectChanges()
-    await fixture.whenStable()
-    fixture.detectChanges()
-
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
     expect(menuItems).toHaveSize(1)
@@ -288,9 +263,8 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should render submenus', async () => {
-    const { fixture, component } = setUp()
     publishWorkspace({ workspaceName: 'test-workspace', baseUrl: '/' })
-    spyGetMenuItems(component).and.returnValue(
+    const { fixture } = await setUpWithMenu(
       of(
         menuResponse([
           {
@@ -334,13 +308,6 @@ describe('OneCXHorizontalMainMenuComponent', () => {
       )
     )
 
-    await component.ngOnInit()
-    // menuItems$ is (re)assigned in ngOnInit; run CD so the async pipe subscribes to the new
-    // observable and picks up its value, then again so the value propagates to <p-menubar [model]>
-    fixture.detectChanges()
-    await fixture.whenStable()
-    fixture.detectChanges()
-
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()
     expect(menuItems).toHaveSize(4)
@@ -355,17 +322,15 @@ describe('OneCXHorizontalMainMenuComponent', () => {
   })
 
   it('should return 0 menu items when unable to load them', async () => {
-    const { fixture, component } = setUp()
     const appStateService = TestBed.inject(AppStateService)
     spyOn(console, 'error')
     spyOn(appStateService.currentWorkspace$, 'asObservable').and.returnValue(
       of({ workspaceName: 'test-workspace' } as any)
     )
-    spyGetMenuItems(component).and.returnValue(throwError(() => new Error('API error')))
-
-    await component.ngOnInit()
+    const { fixture } = await setUpWithMenu(throwError(() => new Error('API error')))
     // getMenuItems retries (delay 500ms x 3) before the catchError emits - wait for it to settle
     await new Promise((resolve) => setTimeout(resolve, 1600))
+    fixture.detectChanges()
 
     const menu = await TestbedHarnessEnvironment.harnessForFixture(fixture, MenuBarHarness)
     const menuItems = await menu.getAllMenuItems()

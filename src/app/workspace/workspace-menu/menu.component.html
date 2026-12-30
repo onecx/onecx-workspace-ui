@@ -310,16 +310,16 @@
               @if (columns.length === 0) {
                 <th id="ws_menu_table_header_row_role_messages" class="p-1 pt-0 border-bottom-2 border-transparent">
                   @if (loadingRoles) {
-                    <p-message severity="info" class="w-fit">{{
+                    <p-message severity="info" class="m-1 w-fit">{{
                       'DIALOG.MENU.HEADER.ROLES.LOADING' | translate
                     }}</p-message>
                   } @else {
                     @if (wRoles.length === 0) {
-                      <p-message severity="info" class="w-fit">{{
+                      <p-message severity="info" class="m-1 w-fit">{{
                         'DIALOG.MENU.HEADER.ROLES.NOT_EXIST' | translate
                       }}</p-message>
                     } @else {
-                      <p-message severity="info" class="w-fit">{{
+                      <p-message severity="info" class="m-1 w-fit">{{
                         'DIALOG.MENU.HEADER.ROLES.NOT_MATCHING' | translate
                       }}</p-message>
                     }
@@ -470,7 +470,7 @@
                   }
                 </td>
                 <td class="py-1 px-2 hidden-sm">
-                  @let gotoTabKey = 'ACTIONS.NAVIGATION.' + (rowData.target === '_blank' ? 'OPEN' : 'OPEN_IN_NEW_TAB');
+                  @let gotoTabKey = 'ACTIONS.NAVIGATION.' + (rowData.target === '_blank' ? 'OPEN_IN_NEW_TAB' : 'OPEN');
                   @if (rowData.gotoUrl) {
                     <a
                       [id]="'ws_menu_table_row_' + rowData.key + '_url'"

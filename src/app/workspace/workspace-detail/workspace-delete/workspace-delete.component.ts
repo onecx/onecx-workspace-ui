@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -12,6 +12,7 @@ import { Workspace } from 'src/app/shared/generated'
   selector: 'app-workspace-delete',
   standalone: true,
   imports: [TranslateModule, DialogModule, MessageModule, ButtonModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-delete.component.html'
 })
 export class WorkspaceDeleteComponent {

@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnChanges } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, Input, OnChanges } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -14,6 +14,7 @@ import { Workspace } from 'src/app/shared/generated'
   selector: 'app-workspace-contact',
   standalone: true,
   imports: [ReactiveFormsModule, TranslateModule, FloatLabelModule, InputTextModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-contact.component.html'
 })
 export class WorkspaceContactComponent implements OnChanges {

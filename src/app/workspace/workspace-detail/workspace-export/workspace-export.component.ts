@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import FileSaver from 'file-saver'
@@ -16,6 +16,7 @@ import { Utils } from 'src/app/shared/utils'
   selector: 'app-workspace-export',
   standalone: true,
   imports: [TranslateModule, FormsModule, DialogModule, CheckboxModule, ButtonModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-export.component.html'
 })
 export class WorkspaceExportComponent {

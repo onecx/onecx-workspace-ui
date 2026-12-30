@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common'
-import { Component, Input, OnChanges } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Input, OnChanges } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -20,13 +20,14 @@ export type WorkspaceInternFormControls = {
   standalone: true,
   imports: [
     DatePipe,
-    ReactiveFormsModule,
-    TranslateModule,
     CheckboxModule,
     FloatLabelModule,
     InputTextModule,
-    TooltipModule
+    ReactiveFormsModule,
+    TooltipModule,
+    TranslateModule
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-intern.component.html'
 })
 export class WorkspaceInternComponent implements OnChanges {

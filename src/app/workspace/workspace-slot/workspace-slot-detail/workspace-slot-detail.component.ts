@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, Output, OnChanges, inject, OnInit } from '@angular/core'
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnChanges,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy
+} from '@angular/core'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -36,6 +45,7 @@ import { WorkspaceSlotDeregistrationComponent } from '../workspace-slot-deregist
     // components
     WorkspaceSlotDeregistrationComponent
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-slot-detail.component.html',
   styleUrls: ['./workspace-slot-detail.component.scss']
 })

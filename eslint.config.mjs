@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import js from '@eslint/js'
 import { FlatCompat } from '@eslint/eslintrc'
 import { primeng20TemplatePlugin } from './eslint-primeng20-plugin.mjs'
+import { angular21TemplatePlugin } from './eslint-angular21-plugin.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -110,10 +111,21 @@ export default defineConfig([
   {
     files: ['**/*.html'],
     plugins: {
-      'primeng20-local': primeng20TemplatePlugin
+      'primeng20-local': primeng20TemplatePlugin,
+      'angular21-local': angular21TemplatePlugin
     },
     rules: {
-      'primeng20-local/no-deprecated-primeng': 'warn'
+      'primeng20-local/no-deprecated-primeng': 'warn',
+      'angular21-local/no-deprecated-angular21': 'warn'
+    }
+  },
+  {
+    files: ['**/*.ts'],
+    plugins: {
+      'angular21-local': angular21TemplatePlugin
+    },
+    rules: {
+      'angular21-local/no-deprecated-angular21-ts': 'warn'
     }
   },
   {

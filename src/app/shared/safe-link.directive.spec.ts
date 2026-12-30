@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { Router, UrlTree } from '@angular/router'
@@ -7,6 +7,7 @@ import { SafeLinkDirective } from './safe-link.directive'
 @Component({
   standalone: true,
   imports: [SafeLinkDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a id="same-window-link" [safeRouterLink]="'/home'" [target]="'_self'">Home</a>
     <a id="new-tab-link" [safeRouterLink]="['/profile', 123]" [target]="'_blank'">Profile</a>

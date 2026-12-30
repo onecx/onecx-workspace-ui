@@ -1,4 +1,14 @@
-import { Component, DestroyRef, inject, Input, OnChanges, OnInit, signal, SimpleChanges } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  signal,
+  SimpleChanges
+} from '@angular/core'
 import { AsyncPipe, NgClass } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { RouterModule } from '@angular/router'
@@ -63,22 +73,24 @@ export type ExtendedSlot = Slot &
   imports: [
     AsyncPipe,
     NgClass,
-    FormsModule,
-    RouterModule,
-    TranslateModule,
     AngularAcceleratorModule,
     ButtonModule,
+    CardModule,
     FloatLabelModule,
-    InputGroupModule,
+    FormsModule,
     InputGroupAddonModule,
+    InputGroupModule,
     InputTextModule,
     MessageModule,
+    RouterModule,
     SelectButtonModule,
     TooltipModule,
-    CardModule,
+    TranslateModule,
+    // components
     OcxChipComponent,
     WorkspaceSlotDetailComponent
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-slots.component.html',
   styleUrls: ['./workspace-slots.component.scss']
 })

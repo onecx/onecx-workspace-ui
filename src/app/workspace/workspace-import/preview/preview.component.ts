@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit, Output, EventEmitter } from '@angular/core'
+import { Component, inject, Input, OnInit, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
@@ -34,9 +34,9 @@ import { Theme, ImportWorkspace } from '../workspace-import.component'
     ButtonModule,
     CheckboxModule,
     DialogModule,
-    FormsModule,
-    FloatLabelModule,
     FileUploadModule,
+    FloatLabelModule,
+    FormsModule,
     InputTextModule,
     MessageModule,
     ReactiveFormsModule,
@@ -46,6 +46,7 @@ import { Theme, ImportWorkspace } from '../workspace-import.component'
     TranslateModule,
     TreeModule
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './preview.component.html',
   styleUrls: ['./preview.component.scss']
 })
