@@ -115,8 +115,8 @@ export default defineConfig([
       'angular21-local': angular21TemplatePlugin
     },
     rules: {
-      'primeng20-local/no-deprecated-primeng': 'warn',
-      'angular21-local/no-deprecated-angular21': 'warn'
+      'primeng20-local/no-deprecated-primeng': 'error',
+      'angular21-local/no-deprecated-angular21': 'error'
     }
   },
   {
