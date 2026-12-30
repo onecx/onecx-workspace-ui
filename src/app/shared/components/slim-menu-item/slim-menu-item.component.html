@@ -77,7 +77,7 @@
       @let whitespace_included = item.label?.match(wsRegExp);
       <div
         class="ocx-menu-item-slim-text text-center"
-        [ngClass]="{ 'ocx-menu-item-slim-text-ellipsis': !whitespace_included }"
+        [class]="{ 'ocx-menu-item-slim-text-ellipsis': !whitespace_included }"
       >
         {{ item.label }}
       </div>
@@ -86,10 +86,6 @@
 
   <!-- ICON TEMPLATE -->
   <ng-template #iconTemplate let-item>
-    <i
-      class="ocx-menu-item-slim-icon block text-center"
-      [ngClass]="item.icon ?? 'pi pi-question'"
-      aria-hidden="true"
-    ></i>
+    <i class="ocx-menu-item-slim-icon block text-center" [class]="item.icon ?? 'pi pi-question'" aria-hidden="true"></i>
   </ng-template>
 }

@@ -4,13 +4,13 @@
   <div class="ocx-vertical-menu-wrapper-slim">
     @if (vm.activeMode && vm.activeMode !== Mode.INACTIVE) {
       <ul
-        [hidden]="vm.isHidden"
         id="ws_slim_vertical_main_menu_list"
         class="m-0 p-0 overflow-auto flex flex-column align-items-center justify-content-center list-none"
-        [ngClass]="{
+        [class]="{
           'ocx-vertical-menu-slim': vm.activeMode === Mode.SLIM,
           'ocx-vertical-menu-slim-plus': vm.activeMode === Mode.SLIM_PLUS
         }"
+        [hidden]="vm.isHidden"
       >
         @for (item of vm.items; track item; let i = $index) {
           <li

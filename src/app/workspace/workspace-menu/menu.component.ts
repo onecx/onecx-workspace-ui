@@ -9,7 +9,7 @@ import {
   ChangeDetectorRef
 } from '@angular/core'
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop'
-import { AsyncPipe, Location, NgClass, NgStyle } from '@angular/common'
+import { AsyncPipe, Location } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { RouterModule } from '@angular/router'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -74,8 +74,6 @@ type Column = { name: string; headerKey: string; tooltipKey: string; css?: strin
   standalone: true,
   imports: [
     AsyncPipe,
-    NgClass,
-    NgStyle,
     AngularAcceleratorModule,
     ButtonModule,
     FloatLabelModule,

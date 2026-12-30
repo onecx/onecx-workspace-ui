@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
-import { NgClass, NgTemplateOutlet } from '@angular/common'
+import { NgTemplateOutlet } from '@angular/common'
 import { RouterModule } from '@angular/router'
 
 import { RippleModule } from 'primeng/ripple'
@@ -14,7 +14,7 @@ import { ItemType, SlimMenuItem } from 'src/app/shared/model/slim-menu-item'
   templateUrl: './slim-menu-item.component.html',
   styleUrls: ['./slim-menu-item.component.scss'],
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, RouterModule, TooltipModule, RippleModule],
+  imports: [NgTemplateOutlet, RouterModule, TooltipModule, RippleModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ocx-menu-item-slim flex flex-column align-items-center justify-content-center',
