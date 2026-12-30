@@ -20,7 +20,7 @@
     <p-button
       id="ws_detail_props_item_display_name_i18n"
       icon="pi pi-language"
-      [ngClass]="displayNameInput.value && !editMode ? 'cursor-pointer' : 'p-disabled'"
+      [class]="displayNameInput.value && !editMode ? 'cursor-pointer' : 'p-disabled'"
       (onClick)="openI18nDialog('displayName', 'WORKSPACE.DISPLAY_NAME')"
       [ariaLabel]="'DIALOG.I18N.TOOLTIP' | translate"
       [pTooltip]="'DIALOG.I18N.TOOLTIP' | translate"
@@ -45,7 +45,7 @@
         <div class="required-container-to-keep-the-logo-space-constant">
           <div
             class="flex justify-content-center align-items-center"
-            [ngClass]="logoLoading ? 'h-3rem w-5rem' : 'hidden'"
+            [class]="logoLoading ? 'h-3rem w-5rem' : 'hidden'"
           >
             <ocx-slot
               [name]="themeSlotName"
@@ -87,7 +87,7 @@
             tabindex="0"
             id="ws_detail_props_item_theme_link"
             class="flex-grow-0 bg-primary no-underline p-inputgroupaddon pseudo-button pi pi-link"
-            [ngClass]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
+            [class]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
             [routerLink]="getThemeEndpointUrl$(wsThemeName.value) | async"
             [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
             [pTooltip]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
@@ -123,7 +123,7 @@
           id="ws_detail_props_item_theme_link2"
           class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
           [routerLink]="getThemeEndpointUrl$(wsThemeNameReadonly.value) | async"
-          [ngClass]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
+          [class]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
           [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
           [pTooltip]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
           tooltipPosition="right"
@@ -159,7 +159,7 @@
         tabindex="0"
         id="ws_detail_props_item_base_url_link"
         class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
-        [ngClass]="!editMode && inputBaseUrl.value ? 'cursor-pointer' : 'p-disabled'"
+        [class]="!editMode && inputBaseUrl.value ? 'cursor-pointer' : 'p-disabled'"
         target="_blank"
         [href]="Utils.prepareUrlPath(getLocation().deploymentPath, inputBaseUrl.value)"
         (click)="$event.stopPropagation()"
@@ -203,7 +203,7 @@
         tabindex="0"
         id="ws_detail_props_item_home_page_link"
         class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
-        [ngClass]="!editMode && !workspace?.disabled && wsHomePage.value ? 'cursor-pointer' : 'p-disabled'"
+        [class]="!editMode && !workspace?.disabled && wsHomePage.value ? 'cursor-pointer' : 'p-disabled'"
         target="_blank"
         [href]="prepareProductUrl(wsHomePage.value)"
         (click)="$event.stopPropagation()"
@@ -250,7 +250,7 @@
         <p-button
           id="ws_detail_props_item_rssFeedUrl_link"
           icon="pi pi-copy"
-          [ngClass]="inputRssFeedUrl.value ? 'cursor-pointer' : 'p-disabled'"
+          [class]="inputRssFeedUrl.value ? 'cursor-pointer' : 'p-disabled'"
           (onClick)="Utils.copyToClipboard(workspace?.rssFeedUrl)"
           [ariaLabel]="'ACTIONS.COPY.CLIPBOARD' | translate"
           [pTooltip]="'ACTIONS.COPY.CLIPBOARD' | translate"
@@ -340,8 +340,8 @@
           <p-button
             id="ws_detail_props_item_logo_url_remove"
             icon="pi pi-trash"
-            [ngClass]="editMode && LogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
-            (click)="onRemoveImageUrl(RefType.Logo)"
+            [class]="editMode && LogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
+            (onClick)="onRemoveImageUrl(RefType.Logo)"
             [ariaLabel]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
             [pTooltip]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
             tooltipPosition="right"
@@ -437,7 +437,7 @@
           <p-button
             id="ws_detail_props_item_logo_small_url_remove"
             icon="pi pi-trash"
-            [ngClass]="editMode && SmallLogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
+            [class]="editMode && SmallLogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
             (onClick)="onRemoveImageUrl(RefType.LogoSmall)"
             [ariaLabel]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
             [pTooltip]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
@@ -472,7 +472,7 @@
       <p-button
         id="ws_detail_props_item_footer_label_i18n"
         icon="pi pi-language"
-        [ngClass]="footerLabelInput.value && !editMode ? 'cursor-pointer' : 'p-disabled'"
+        [class]="footerLabelInput.value && !editMode ? 'cursor-pointer' : 'p-disabled'"
         (onClick)="openI18nDialog('footerLabel', 'WORKSPACE.FOOTER_LABEL')"
         [ariaLabel]="'DIALOG.I18N.TOOLTIP' | translate"
         [pTooltip]="'DIALOG.I18N.TOOLTIP' | translate"

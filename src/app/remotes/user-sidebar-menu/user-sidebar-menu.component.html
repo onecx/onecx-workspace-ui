@@ -40,7 +40,7 @@
             @let name = displayName$ | async;
             @if (name) {
               <span class="ml-2 flex flex-column row-gap-0">
-                <span id="ws_user_sidebar_display_name" class="font-bold" [ngClass]="name.length > 30 ? 'text-sm' : ''">
+                <span id="ws_user_sidebar_display_name" class="font-bold" [class]="name.length > 30 ? 'text-sm' : ''">
                   {{ name }}
                 </span>
                 @if (orgId) {

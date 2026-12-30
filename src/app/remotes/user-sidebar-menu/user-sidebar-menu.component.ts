@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, inject, signal } from '@angular/core'
-import { AsyncPipe, Location, NgClass } from '@angular/common'
+import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { RouterModule } from '@angular/router'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -46,15 +46,7 @@ const MENU_MODE = 'static'
 @Component({
   selector: 'app-user-sidebar-menu',
   standalone: true,
-  imports: [
-    AsyncPipe,
-    NgClass,
-    AngularRemoteComponentsModule,
-    AccordionModule,
-    PanelMenuModule,
-    RouterModule,
-    TranslateModule
-  ],
+  imports: [AsyncPipe, AngularRemoteComponentsModule, AccordionModule, PanelMenuModule, RouterModule, TranslateModule],
   providers: [{ provide: SLOT_SERVICE, useExisting: SlotService }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-sidebar-menu.component.html',

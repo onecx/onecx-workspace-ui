@@ -15,7 +15,7 @@ import {
   ChangeDetectorRef
 } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
-import { AsyncPipe, Location, NgClass } from '@angular/common'
+import { AsyncPipe, Location } from '@angular/common'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 import { RouterModule } from '@angular/router'
@@ -59,7 +59,6 @@ export type ExtendedTheme = {
   standalone: true,
   imports: [
     AsyncPipe,
-    NgClass,
     ReactiveFormsModule,
     RouterModule,
     TranslateModule,

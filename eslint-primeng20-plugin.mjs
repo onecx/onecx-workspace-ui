@@ -131,6 +131,13 @@ export const primeng20TemplatePlugin = {
             msg: 'headerAriaLevel was removed in PrimeNG 20 – set aria-level on AccordionHeader instead.'
           }
         ]
+        const outputChecks = [
+          {
+            tag: (name) => name === 'p-button',
+            output: 'click',
+            msg: 'Use (onClick) instead of (click) on <p-button>.'
+          }
+        ]
 
         function reportAt(target, fallbackNode, message) {
           if (target?.loc?.start && target?.loc?.end) {
@@ -168,6 +175,14 @@ export const primeng20TemplatePlugin = {
           for (const entry of allAttrs) {
             for (const rule of attrChecks) {
               if (rule.tag(node.name) && entry.name === rule.attr) {
+                reportAt(entry, node, rule.msg)
+              }
+            }
+          }
+
+          for (const entry of node.outputs ?? []) {
+            for (const rule of outputChecks) {
+              if (rule.tag(node.name) && entry.name === rule.output) {
                 reportAt(entry, node, rule.msg)
               }
             }
