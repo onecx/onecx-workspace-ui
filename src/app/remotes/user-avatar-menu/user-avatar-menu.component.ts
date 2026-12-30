@@ -33,6 +33,7 @@ import { ButtonModule } from 'primeng/button'
 import { MenuModule } from 'primeng/menu'
 import { RippleModule } from 'primeng/ripple'
 import { TooltipModule } from 'primeng/tooltip'
+import { PanelMenuModule } from 'primeng/panelmenu'
 
 import { AppConfigService, AppStateService, UserService } from '@onecx/angular-integration-interface'
 import {
@@ -48,7 +49,6 @@ import { EventsTopic, UserProfile } from '@onecx/integration-interface'
 
 import { Configuration, MenuItemAPIService } from 'src/app/shared/generated'
 import { MenuItemService } from 'src/app/shared/services/menu-item.service'
-import { VerticalMenuItemComponent } from 'src/app/shared/components/vertical-menu-item/vertical-menu-item.component'
 import { environment } from 'src/environments/environment'
 
 export type MenuAnchorPositionConfig = 'right' | 'left'
@@ -63,11 +63,11 @@ export type MenuAnchorPositionConfig = 'right' | 'left'
     MenuModule,
     AvatarModule,
     ButtonModule,
+    PanelMenuModule,
     RippleModule,
-    TooltipModule,
     RouterModule,
-    TranslateModule,
-    VerticalMenuItemComponent
+    TooltipModule,
+    TranslateModule
   ],
   providers: [{ provide: SLOT_SERVICE, useExisting: SlotService }, AppConfigService],
   changeDetection: ChangeDetectionStrategy.OnPush,

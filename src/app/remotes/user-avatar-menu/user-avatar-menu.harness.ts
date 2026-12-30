@@ -5,7 +5,7 @@ import { ComponentHarness } from '@angular/cdk/testing'
  * `app-vertical-menu-item`, which outputs a `<a>` element (router link, external url or command).
  */
 export class UserAvatarMenuItemHarness extends ComponentHarness {
-  static readonly hostSelector = 'li a'
+  static readonly hostSelector = 'a.p-panelmenu-header-link'
 
   async click() {
     await (await this.host()).click()
