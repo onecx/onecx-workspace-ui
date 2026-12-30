@@ -10,7 +10,9 @@ import {
   SimpleChanges,
   ChangeDetectionStrategy,
   OnInit,
-  viewChild
+  viewChild,
+  signal,
+  computed
 } from '@angular/core'
 import { AsyncPipe, KeyValuePipe } from '@angular/common'
 import {
@@ -19,6 +21,7 @@ import {
   FormBuilder,
   FormControl,
   FormGroup,
+  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   ValidatorFn,
@@ -43,11 +46,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonModule } from 'primeng/button'
 import { CardModule } from 'primeng/card'
 import { FloatLabelModule } from 'primeng/floatlabel'
-import { InputGroupModule } from 'primeng/inputgroup'
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon'
+import { InputGroupModule } from 'primeng/inputgroup'
 import { InputTextModule } from 'primeng/inputtext'
 import { MessageModule } from 'primeng/message'
 import { PickList, PickListMoveToSourceEvent, PickListMoveToTargetEvent } from 'primeng/picklist'
+import { SelectButtonModule } from 'primeng/selectbutton'
 import { TooltipModule } from 'primeng/tooltip'
 
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
@@ -68,14 +72,14 @@ import {
   UpdateProductRequest,
   Product,
   ProductAPIService,
+  RefType,
+  Slot,
+  SlotComponent,
   SlotPS,
   SlotAPIService,
   Workspace,
-  Slot,
   WorkspaceProductAPIService,
-  UIEndpoint,
-  SlotComponent,
-  RefType
+  UIEndpoint
 } from 'src/app/shared/generated'
 import { Utils } from 'src/app/shared/utils'
 import { ImageComponent } from 'src/app/shared/components/image/image.component'
@@ -170,25 +174,30 @@ export function AddMfeModuleFormControl(
     modules.at(-1).patchValue(rawValue)
   }
 }
+export type ProductItemViewMode = 'title' | 'path'
+
 @Component({
   selector: 'app-workspace-products',
   standalone: true,
   imports: [
     AsyncPipe,
     KeyValuePipe,
-    ReactiveFormsModule,
-    RouterModule,
-    TranslateModule,
     AngularAcceleratorModule,
     ButtonModule,
     CardModule,
     FloatLabelModule,
-    InputGroupModule,
+    FormsModule,
     InputGroupAddonModule,
+    InputGroupModule,
     InputTextModule,
     MessageModule,
     PickList,
+    ReactiveFormsModule,
+    RouterModule,
+    SelectButtonModule,
     TooltipModule,
+    TranslateModule,
+    // components
     ImageComponent,
     ProductDeregistrationComponent
   ],
@@ -249,6 +258,15 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   public psProductsOrg!: Map<string, ExtendedProduct> // all products in product store (not undeployed)
   public currentMfe!: MfeInfo
 
+  public readonly psProductItemViewMode = signal<ProductItemViewMode>('title')
+  public readonly psProductItemShowPath = computed(() => this.psProductItemViewMode() === 'path')
+  public readonly wProductItemViewMode = signal<ProductItemViewMode>('title')
+  public readonly wProductItemShowPath = computed(() => this.wProductItemViewMode() === 'path')
+
+  public readonly productItemViewModes: { value: ProductItemViewMode; icon: string; tooltip: string }[] = [
+    { value: 'title', icon: 'pi pi-bars', tooltip: 'Nur Titel' },
+    { value: 'path', icon: 'pi pi-align-left', tooltip: 'Titel und Pfad' }
+  ]
   constructor() {
     this.appState.currentMfe$.pipe(takeUntil(this.destroy$)).subscribe((mfe) => (this.currentMfe = mfe))
     this.formGroup = this.fb.group({

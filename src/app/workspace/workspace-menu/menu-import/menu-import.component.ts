@@ -14,7 +14,7 @@ import { MenuItemAPIService, MenuSnapshot } from 'src/app/shared/generated'
 @Component({
   selector: 'app-menu-import',
   standalone: true,
-  imports: [TranslateModule, DialogModule, FileUploadModule, MessageModule, ButtonModule, TooltipModule],
+  imports: [ButtonModule, DialogModule, FileUploadModule, MessageModule, TooltipModule, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-import.component.html',
   styleUrls: ['./menu-import.component.scss']

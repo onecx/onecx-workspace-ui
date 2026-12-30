@@ -11,8 +11,6 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, catchError, map, of, Subject, takeUntil } from 'rxjs'
 
-import { SelectItem } from 'primeng/api'
-import { TabsModule } from 'primeng/tabs'
 import { AutoCompleteModule } from 'primeng/autocomplete'
 import { ButtonModule } from 'primeng/button'
 import { CheckboxModule } from 'primeng/checkbox'
@@ -20,7 +18,9 @@ import { DialogModule } from 'primeng/dialog'
 import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
 import { SelectButtonModule } from 'primeng/selectbutton'
+import { SelectItem } from 'primeng/api'
 import { SelectModule } from 'primeng/select'
+import { TabsModule } from 'primeng/tabs'
 import { TooltipModule } from 'primeng/tooltip'
 
 import { PortalMessageService, UserService } from '@onecx/angular-integration-interface'

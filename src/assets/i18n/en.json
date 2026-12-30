@@ -512,6 +512,8 @@
       "PS_PRODUCTS.TOOLTIP": "List of available Applications in Application Store which are not yet registered",
       "WS_PRODUCTS": "Registered Applications",
       "WS_PRODUCTS.TOOLTIP": "List of registered Applications",
+      "ITEM_VIEW.TITLE": "Display only titles",
+      "ITEM_VIEW.TITLE_AND_PATH": "Display titles and paths",
       "NUMBER_OF": "Number of Applications",
       "DEREGISTER": "Deregister Applications",
       "REGISTER_ONE": "Application registered",

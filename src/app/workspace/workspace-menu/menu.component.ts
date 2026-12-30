@@ -18,8 +18,8 @@ import { saveAs } from 'file-saver'
 
 import { ButtonModule } from 'primeng/button'
 import { FloatLabelModule } from 'primeng/floatlabel'
-import { InputGroupModule } from 'primeng/inputgroup'
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon'
+import { InputGroupModule } from 'primeng/inputgroup'
 import { InputTextModule } from 'primeng/inputtext'
 import { MessageModule } from 'primeng/message'
 import { SelectButtonModule } from 'primeng/selectbutton'
@@ -33,16 +33,16 @@ import { PortalPageComponent } from '@onecx/angular-utils'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
 
 import {
-  AssignmentAPIService,
   Assignment,
+  AssignmentAPIService,
   CreateAssignmentRequest,
   ImagesInternalAPIService,
   MenuItemAPIService,
   RefType,
   Workspace,
+  WorkspaceAPIService,
   WorkspaceMenuItem,
   WorkspaceRole,
-  WorkspaceAPIService,
   WorkspaceRolesAPIService
 } from 'src/app/shared/generated'
 import { Utils } from 'src/app/shared/utils'
@@ -78,11 +78,11 @@ type Column = { name: string; headerKey: string; tooltipKey: string; css?: strin
     ButtonModule,
     FloatLabelModule,
     FormsModule,
-    InputGroupModule,
     InputGroupAddonModule,
+    InputGroupModule,
     InputTextModule,
-    RouterModule,
     MessageModule,
+    RouterModule,
     SelectButtonModule,
     TooltipModule,
     TranslateModule,

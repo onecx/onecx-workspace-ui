@@ -12,7 +12,7 @@ import { MenuItemAPIService, WorkspaceMenuItem } from 'src/app/shared/generated'
 @Component({
   selector: 'app-menu-delete',
   standalone: true,
-  imports: [TranslateModule, DialogModule, ButtonModule, TooltipModule],
+  imports: [ButtonModule, DialogModule, TooltipModule, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-delete.component.html',
   styleUrls: ['./menu-delete.component.scss']

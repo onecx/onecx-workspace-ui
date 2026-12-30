@@ -77,7 +77,7 @@
     .p-listbox-list {
       // list rows: restore padding + separators (items are li.p-listbox-option now)
       li.p-listbox-option {
-        padding: 0.2rem 0.5rem;
+        padding: 0.1rem 0.5rem;
         border-bottom: var(--table-header-border);
       }
     }

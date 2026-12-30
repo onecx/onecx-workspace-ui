@@ -7,8 +7,8 @@ import { BehaviorSubject, Observable, Subject, catchError, finalize, map, of, sw
 import { ButtonModule } from 'primeng/button'
 import { CardModule } from 'primeng/card'
 import { FloatLabelModule } from 'primeng/floatlabel'
-import { InputGroupModule } from 'primeng/inputgroup'
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon'
+import { InputGroupModule } from 'primeng/inputgroup'
 import { InputTextModule } from 'primeng/inputtext'
 import { MessageModule } from 'primeng/message'
 import { TooltipModule } from 'primeng/tooltip'
@@ -45,18 +45,18 @@ import { WorkspaceImportComponent } from '../workspace-import/workspace-import.c
     ButtonModule,
     CardModule,
     FloatLabelModule,
-    InputGroupModule,
     InputGroupAddonModule,
+    InputGroupModule,
     InputTextModule,
     MessageModule,
     RouterModule,
     TooltipModule,
     TranslateModule,
     // components
+    ImageComponent,
     PortalPageComponent,
     WorkspaceCreateComponent,
-    WorkspaceImportComponent,
-    ImageComponent
+    WorkspaceImportComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-search.component.html',
