@@ -306,6 +306,25 @@ describe('util functions', () => {
         expect(result).toBe('http://example.com/images/imageName/refTypeTest')
       })
     })
+
+    describe('getCurrentDateTime', () => {
+      it('should format the current date and time as YYYY-MM-DD_HHMMSS', () => {
+        const result = Utils.getCurrentDateTime()
+
+        // fixed format, evaluated against the real clock (used in export file names)
+        expect(result).toMatch(/^\d{4}-\d{2}-\d{2}_\d{6}$/)
+
+        const [date, time] = result.split('_')
+        const [year, month, day] = date.split('-').map(Number)
+        const now = new Date()
+        expect(year).toBe(now.getFullYear())
+        expect(month).toBeGreaterThanOrEqual(1)
+        expect(month).toBeLessThanOrEqual(12)
+        expect(day).toBeGreaterThanOrEqual(1)
+        expect(day).toBeLessThanOrEqual(31)
+        expect(time).toMatch(/^\d{6}$/)
+      })
+    })
   })
 
   describe('navigate', () => {

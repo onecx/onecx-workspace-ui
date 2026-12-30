@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import { TranslateService } from '@ngx-translate/core'
-import { ReplaySubject, firstValueFrom } from 'rxjs'
+import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs'
 
 import { Workspace } from '@onecx/integration-interface'
 import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
@@ -13,14 +13,29 @@ import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { RefType } from 'src/app/shared/generated'
 import { OneCXCurrentWorkspaceLogoComponent } from './current-workspace-logo.component'
 
+const logoUrl = 'https://logo.example.com/current-logo-site/logo.png'
+const logoSmallImageUrl = 'https://logo.example.com/current-logo-site/logo-small.png'
 const workspace1: Partial<Workspace> = {
   workspaceName: 'workspace1',
-  displayName: 'Workspace 1',
+  displayName: 'Workspace 1'
   // valid hostnames: the ocxSrc directive calls new URL(...) on the logo url and logs
   // "Cannot parse URL" (noise) for placeholders like host:port that are not parseable URLs.
-  logoUrl: 'https://logo.example.com/current-logo-site/logo.png',
-  logoSmallImageUrl: 'https://logo.example.com/current-logo-site/logo-small.png'
 }
+
+// the external URLs are NOT in the workspace topic anymore (logoUrl/logoSmallImageUrl are
+// deprecated there) - the component resolves them via the workspace BFF, whose model uses
+// logoUrl/smallLogoUrl
+const workspaceApiSpy = {
+  getWorkspaceByName: jasmine.createSpy('getWorkspaceByName')
+}
+const bffWorkspaceResponse = (ws: { workspaceName?: string; logo?: string; smallLogo?: string }) => ({
+  resource: {
+    name: ws.workspaceName,
+    displayName: 'Workspace',
+    logoUrl: ws.logo,
+    smallLogoUrl: ws.smallLogo
+  }
+})
 
 describe('OneCXCurrentWorkspaceLogoComponent', () => {
   // the component injects this token - it must be provided (a ReplaySubject, like the real host)
@@ -38,6 +53,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
   function setUp() {
     const fixture = TestBed.createComponent(OneCXCurrentWorkspaceLogoComponent)
     const component = fixture.componentInstance
+    // WorkspaceAPIService is providedIn 'any' - the component holds its own instance, so the
+    // root-level provider is shadowed: point its BFF call at the shared spy instead
+    ;(component as unknown as { workspaceApi: { getWorkspaceByName: unknown } }).workspaceApi.getWorkspaceByName =
+      workspaceApiSpy.getWorkspaceByName
     fixture.detectChanges()
     return { fixture, component }
   }
@@ -61,10 +80,12 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
     const translate = TestBed.inject(TranslateService)
     translate.setFallbackLang('en')
     mockAppStateService = TestBed.inject(AppStateServiceMock)
+    // external logo URLs come from the BFF, not from the workspace topic
+    workspaceApiSpy.getWorkspaceByName.and.returnValue(
+      of(bffWorkspaceResponse({ workspaceName: workspace1.workspaceName, logo: logoUrl, smallLogo: logoSmallImageUrl }))
+    )
     mockAppStateService.currentWorkspace$.publish({
-      workspaceName: workspace1.workspaceName,
-      logoUrl: workspace1.logoUrl,
-      logoSmallImageUrl: workspace1.logoSmallImageUrl
+      workspaceName: workspace1.workspaceName
     } as Workspace)
   })
 
@@ -179,6 +200,18 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
         expect(imageUrlSpy).toHaveBeenCalled()
       })
+
+      it('should not change the URL for an unknown error source', () => {
+        const { component } = setUp()
+        component.workspaceName = workspace1.workspaceName
+        component.imageUrl = 'http://custom/logo.png'
+
+        const imageUrlSpy = spyOn(component.imageUrl$, 'next')
+
+        component.onImageLoadError('http://unknown/logo.png')
+
+        expect(imageUrlSpy).not.toHaveBeenCalled()
+      })
     })
   })
 
@@ -264,22 +297,22 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
         const { component } = setUp()
         component.workspaceName = workspace1.workspaceName
         component.imageUrl = undefined
-        component.logoUrl[RefType.Logo] = workspace1.logoUrl
+        component.logoUrl[RefType.Logo] = logoUrl
 
         const url = component.getImageUrl(workspace1.workspaceName, 'ext-url', RefType.Logo)
 
-        expect(url).toBe(workspace1.logoUrl)
+        expect(url).toBe(logoUrl)
       })
 
       it('should use workspace-configured external URL for small logo variant', () => {
         const { component } = setUp()
         component.workspaceName = workspace1.workspaceName
         component.imageUrl = undefined
-        component.logoUrl[RefType.LogoSmall] = workspace1.logoSmallImageUrl
+        component.logoUrl[RefType.LogoSmall] = logoSmallImageUrl
 
         const url = component.getImageUrl(workspace1.workspaceName, 'ext-url', RefType.LogoSmall)
 
-        expect(url).toBe(workspace1.logoSmallImageUrl)
+        expect(url).toBe(logoSmallImageUrl)
       })
 
       it('should skip to next priority when external URL is empty', () => {
@@ -425,23 +458,57 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
   })
 
   describe('workspace updates', () => {
-    it('should update logo URLs when workspace changes', (done) => {
-      const { component } = setUp()
+    it('should update logo URLs when workspace changes', async () => {
+      const { fixture, component } = setUp()
 
       const newWorkspace: Partial<Workspace> = {
-        workspaceName: 'workspace2',
-        logoUrl: 'http://new/logo.png',
-        logoSmallImageUrl: 'http://new/logo-small.png'
+        workspaceName: 'workspace2'
       }
+      workspaceApiSpy.getWorkspaceByName.and.returnValue(
+        of(
+          bffWorkspaceResponse({
+            workspaceName: 'workspace2',
+            logo: 'http://new/logo.png',
+            smallLogo: 'http://new/logo-small.png'
+          })
+        )
+      )
 
       mockAppStateService.currentWorkspace$.publish(newWorkspace as Workspace)
+      await fixture.whenStable()
 
-      setTimeout(() => {
-        expect(component.workspaceName).toBe('workspace2')
-        expect(component.logoUrl[RefType.Logo]).toBe('http://new/logo.png')
-        expect(component.logoUrl[RefType.LogoSmall]).toBe('http://new/logo-small.png')
-        done()
-      }, 100)
+      expect(component.workspaceName).toBe('workspace2')
+      expect(component.logoUrl[RefType.Logo]).toBe('http://new/logo.png')
+      expect(component.logoUrl[RefType.LogoSmall]).toBe('http://new/logo-small.png')
+    })
+
+    it('should start image loading without external URLs when workspace is undefined', async () => {
+      const { fixture, component } = setUp()
+      const updateSpy = spyOn(component, 'updateImageUrl')
+
+      mockAppStateService.currentWorkspace$.publish(undefined as unknown as Workspace)
+      await fixture.whenStable()
+
+      expect(component.workspaceName).toBeUndefined()
+      expect(workspaceApiSpy.getWorkspaceByName).not.toHaveBeenCalledWith(
+        jasmine.objectContaining({ workspaceName: undefined })
+      )
+      expect(updateSpy).toHaveBeenCalled()
+    })
+
+    it('should log error and start image loading when the BFF call fails', async () => {
+      const { fixture, component } = setUp()
+      const errorResponse = { status: 404, statusText: 'Workspace not found' }
+      workspaceApiSpy.getWorkspaceByName.and.returnValue(throwError(() => errorResponse))
+      const consoleErrorSpy = spyOn(console, 'error')
+      const updateSpy = spyOn(component, 'updateImageUrl')
+
+      mockAppStateService.currentWorkspace$.publish({ workspaceName: 'workspaceErr' } as Workspace)
+      await fixture.whenStable()
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('onecx-current-workspace-logo.getWorkspaceByName', errorResponse)
+      expect(updateSpy).toHaveBeenCalled()
+      expect(component.logoUrl[RefType.Logo]).toBeUndefined()
     })
   })
 
