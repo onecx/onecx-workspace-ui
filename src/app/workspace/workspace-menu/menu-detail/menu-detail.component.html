@@ -155,7 +155,7 @@
             <!-- ROW 3 -->
             <article class="w-12" [attr.aria-abel]="'MENU_ITEM.URL' | translate">
               <p-floatlabel variant="on" class="mb-1">
-                <p-autoComplete
+                <p-autocomplete
                   id="ws_menu_detail_field_url_input"
                   inputId="ws_menu_detail_field_url"
                   formControlName="url"
@@ -167,7 +167,7 @@
                   (onFocus)="onDropdownClick($event)"
                   (onDropdownClick)="onDropdownClick($event)"
                   (onSelect)="onSelect($event)"
-                  [minLength]="0"
+                  [minQueryLength]="0"
                   class="w-full"
                   scrollHeight="130px"
                   [showClear]="true"
@@ -193,7 +193,7 @@
                       </div>
                     </div>
                   </ng-template>
-                </p-autoComplete>
+                </p-autocomplete>
                 <label for="ws_menu_detail_field_url" aria-hidden="true">{{ 'MENU_ITEM.URL' | translate }} </label>
               </p-floatlabel>
             </article>
@@ -353,7 +353,7 @@
           @if (languagesAvailable.length > 0) {
             <div class="mt-5 mb-3 flex flex-row align-items-center column-gap-4 row-gap-2">
               <div class="text-sm w-4rem">{{ 'DIALOG.MENU.TABS.I18N.ADD_LANGUAGE' | translate }}</div>
-              <p-selectButton
+              <p-selectbutton
                 inputid="ws_menu_detail_i18n_language_selector"
                 class="flex flex-nowrap"
                 [options]="languagesAvailable"
@@ -364,7 +364,7 @@
                 tooltipPosition="top"
                 tooltipEvent="hover"
               >
-              </p-selectButton>
+              </p-selectbutton>
             </div>
           }
         </p-tabpanel>

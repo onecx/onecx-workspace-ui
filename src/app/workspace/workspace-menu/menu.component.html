@@ -22,7 +22,7 @@
         <p-message severity="error" class="m-3 w-fit">{{ exceptionKey | translate }}</p-message>
       </div>
     } @else {
-      <p-treeTable
+      <p-treetable
         #menuTree
         id="ws_menu_table"
         class="block px-2 sm:px-3 mb-3"
@@ -144,7 +144,7 @@
             [attr.aria-label]="'DIALOG.MENU.SECTIONS.OPTIONS' | translate"
           >
             <div class="sm:my-2">
-              <p-selectButton
+              <p-selectbutton
                 #expandSwitchTemplate
                 inputid="ws_menu_table_header_row_switch_content"
                 class="white-space-nowrap hidden-xs"
@@ -164,10 +164,10 @@
                     {{ item.label }}
                   </span>
                 </ng-template>
-              </p-selectButton>
+              </p-selectbutton>
             </div>
             <div class="sm:my-2">
-              <p-selectButton
+              <p-selectbutton
                 inputid="ws_menu_table_header_row_1_switch_tree_label"
                 class="flex flex-wrap row-gap-1"
                 [options]="treeNodeLabelSwitchItems"
@@ -181,10 +181,10 @@
                 tooltipEvent="hover"
               >
                 <ng-template #item let-item>{{ item.label }} </ng-template>
-              </p-selectButton>
+              </p-selectbutton>
             </div>
             <div class="sm:my-2">
-              <p-selectButton
+              <p-selectbutton
                 inputid="ws_menu_table_header_row_1_switch_content"
                 class="white-space-nowrap hidden-xs"
                 [options]="(treeTableContentSwitchItems$ | async) ?? []"
@@ -203,7 +203,7 @@
                     {{ item.label }}
                   </span>
                 </ng-template>
-              </p-selectButton>
+              </p-selectbutton>
             </div>
             <!-- role filter -->
             @if (displayRoles && wRoles.length > 3 && treeFilteredRows > 0) {
@@ -359,7 +359,7 @@
               <!-- MENU ITEM -->
               <td class="p-1 pr-4">
                 <div class="flex flex-row flex-nowrap column-gap-1 align-items-center">
-                  <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+                  <p-treetabletoggler [rowNode]="rowNode"></p-treetabletoggler>
                   @if (rowData.badge) {
                     <div class="pi pi-{{ rowData.badge }} pr-2" aria-hidden="true"></div>
                   } @else {
@@ -600,7 +600,7 @@
             }
           </section>
         </ng-template>
-      </p-treeTable>
+      </p-treetable>
     }
   </ocx-content>
 </ocx-portal-page>

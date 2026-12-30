@@ -53,7 +53,7 @@
         <p-accordion-content>
           @let items = (userMenu$ | async) ?? [];
           @if (items && items.length > 0) {
-            <p-panelMenu
+            <p-panelmenu
               [model]="items"
               class="shadow-none"
               [style]="{
@@ -63,7 +63,7 @@
                 '--panelmenu-header-active-hover-bg': 'var(--menu-item-hover-bg-color)',
                 '--panelmenu-content-bg': 'var(--menu-bg-color)'
               }"
-            ></p-panelMenu>
+            ></p-panelmenu>
           }
         </p-accordion-content>
       </p-accordion-panel>
