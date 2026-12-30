@@ -46,8 +46,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ButtonModule } from 'primeng/button'
 import { CardModule } from 'primeng/card'
 import { FloatLabelModule } from 'primeng/floatlabel'
-import { InputGroupModule } from 'primeng/inputgroup'
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon'
+import { InputGroupModule } from 'primeng/inputgroup'
 import { InputTextModule } from 'primeng/inputtext'
 import { MessageModule } from 'primeng/message'
 import { PickList, PickListMoveToSourceEvent, PickListMoveToTargetEvent } from 'primeng/picklist'
@@ -72,14 +72,14 @@ import {
   UpdateProductRequest,
   Product,
   ProductAPIService,
+  RefType,
+  Slot,
+  SlotComponent,
   SlotPS,
   SlotAPIService,
   Workspace,
-  Slot,
   WorkspaceProductAPIService,
-  UIEndpoint,
-  SlotComponent,
-  RefType
+  UIEndpoint
 } from 'src/app/shared/generated'
 import { Utils } from 'src/app/shared/utils'
 import { ImageComponent } from 'src/app/shared/components/image/image.component'

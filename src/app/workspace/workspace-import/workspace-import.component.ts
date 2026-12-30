@@ -51,11 +51,12 @@ export type Theme = {
   selector: 'app-workspace-import',
   standalone: true,
   imports: [
-    TranslateModule,
     ButtonModule,
     DialogModule,
     StepperModule,
     TooltipModule,
+    TranslateModule,
+    // components
     ChooseFileComponent,
     ConfirmComponent,
     PreviewComponent
