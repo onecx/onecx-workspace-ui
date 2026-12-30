@@ -64,10 +64,30 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((workspace) => {
         this.workspaceName = workspace?.workspaceName
-        this.logoUrl[RefType.Logo] = workspace.logoUrl
-        this.logoUrl[RefType.LogoSmall] = workspace.logoSmallImageUrl
-        // start testing image loading
-        this.updateImageUrl()
+        if (!this.workspaceName) {
+          // no workspace (e.g. logged out): start image loading without external URLs
+          this.updateImageUrl()
+          return
+        }
+        // logoUrl / logoSmallImageUrl are deprecated in the workspace topic - resolve the
+        // external URLs from the workspace BFF instead (not present in the topic anymore)
+        this.workspaceApi
+          .getWorkspaceByName({ workspaceName: this.workspaceName })
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (response) => {
+              const resource = response?.resource
+              this.logoUrl[RefType.Logo] = resource?.logoUrl
+              this.logoUrl[RefType.LogoSmall] = resource?.smallLogoUrl
+              // start testing image loading
+              this.updateImageUrl()
+            },
+            error: (err) => {
+              console.error('onecx-current-workspace-logo.getWorkspaceByName', err)
+              // start testing image loading (falls back to the BFF image URL)
+              this.updateImageUrl()
+            }
+          })
       })
     this.log('getImageUrl => ' + this.imageUrl)
   }

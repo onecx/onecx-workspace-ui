@@ -281,7 +281,7 @@
       @let url = propsForm.controls['logoUrl'].value;
       <app-image
         id="ws_detail_props_form_logo_image"
-        class="max-h-3rem max-w-5rem vertical-align-middle"
+        class="h-full w-full flex justify-content-center align-items-center"
         [useDefault]="!editMode"
         [item]="{
           name: workspace?.name,
@@ -378,7 +378,7 @@
       @let surl = propsForm.controls['smallLogoUrl'].value;
       <app-image
         id="ws_detail_props_form_logo_small_image"
-        class="max-h-3rem max-w-5rem vertical-align-middle"
+        class="h-full w-full flex justify-content-center align-items-center"
         [useDefault]="!editMode"
         [item]="{
           name: workspace?.name,
