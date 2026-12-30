@@ -9,7 +9,7 @@ import {
   signal,
   SimpleChanges
 } from '@angular/core'
-import { AsyncPipe, NgClass } from '@angular/common'
+import { AsyncPipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { RouterModule } from '@angular/router'
 import { OcxChipComponent } from 'src/app/shared/components/ocx-chip/ocx-chip.component'
@@ -72,7 +72,6 @@ export type ExtendedSlot = Slot &
   standalone: true,
   imports: [
     AsyncPipe,
-    NgClass,
     AngularAcceleratorModule,
     ButtonModule,
     CardModule,

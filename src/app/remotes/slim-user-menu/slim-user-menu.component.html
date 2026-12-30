@@ -9,11 +9,11 @@
 @if (vm && vm.activeMode && vm.activeMode !== Mode.INACTIVE) {
   <div
     id="ws_slim_user_sidebar_menu"
-    class="ocx-user-menu-wrapper-slim"
-    [ngClass]="{
-      'ocx-user-menu-slim': vm.activeMode === Mode.SLIM,
-      'ocx-user-menu-slim-plus': vm.activeMode === Mode.SLIM_PLUS
-    }"
+    [class]="
+      'ocx-user-menu-wrapper-slim ' +
+      (vm.activeMode === Mode.SLIM ? 'ocx-user-menu-slim' : '') +
+      (vm.activeMode === Mode.SLIM_PLUS ? 'ocx-user-menu-slim-plus' : '')
+    "
     [hidden]="vm.isHidden"
   >
     <p-accordion>
@@ -24,10 +24,11 @@
           <!-- content -->
           <div
             id="ws_slim_user_sidebar_header"
-            class="ocx-user-menu-header-slim flex flex-column row-gap-1 align-items-center justify-content-center"
-            [ngClass]="{
-              'ocx-user-menu-header-slim-plus': vm.activeMode === Mode.SLIM_PLUS
-            }"
+            [class]="
+              'flex flex-column row-gap-1 align-items-center justify-content-center ' +
+              (vm.activeMode === Mode.SLIM ? 'ocx-user-menu-header-slim' : '') +
+              (vm.activeMode === Mode.SLIM_PLUS ? 'ocx-user-menu-header-slim-plus' : '')
+            "
             [style]="'height: 3rem;'"
             [pTooltip]="('REMOTES.SLIM_USER_MENU.TOOLTIP' | translate) + '<br/>' + vm.displayName"
             [escape]="false"
