@@ -40,10 +40,7 @@
         userProfile: userProfile$ | async,
         customComponentDefined: isCustomUserInfoComponentDefined$ | async
       };
-    <li
-      id="ws_user_avatar_menu_list_item_0"
-      class="ocx-topbar-action-item ocx-topbar-action-item-padded cursor-auto user-info"
-    >
+    <li id="ws_user_avatar_menu_list_item_0" class="p-2 cursor-auto ocx-user-info">
       @let profile = data.userProfile;
       @if (profile) {
         <div
@@ -82,12 +79,11 @@
     @let items = userMenu$ | async;
     @if (items) {
       @for (item of items; track item; let i = $index) {
-        <li [id]="'ws_user_avatar_menu_list_item_' + (i + 1)" class="ocx-topbar-action-panel-item">
+        <li class="p-panelmenu-item">
           <app-vertical-menu-item
             [item]="item"
             [id]="'ws_user_avatar_menu_list_item_' + (i + 1)"
-            class="ocx-topbar-action-item-padded"
-            classLabel="white-space-nowrap"
+            styleClassLabel="white-space-nowrap"
           ></app-vertical-menu-item>
         </li>
       }

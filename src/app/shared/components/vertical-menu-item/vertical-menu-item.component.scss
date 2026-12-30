@@ -1,13 +1,1 @@
-.p-2x {
-  padding: 0.928rem;
-}
-
-/* overwrite general style from "body a" */
-.ocx-vertical-menu-item {
-  color: var(--menu-item-text-color);
-  text-decoration: inherit;
-  &:hover {
-    background: var(--menu-item-hover-bg-color);
-    color: var(--menu-item-text-color);
-  }
-}
+@use '/src/app/shared/sidebar-panelmenu.scss' as *;

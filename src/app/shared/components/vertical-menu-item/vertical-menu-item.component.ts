@@ -21,7 +21,7 @@ export class VerticalMenuItemComponent {
   public readonly id = input<string | undefined>(undefined)
   public readonly styleClass = input<string | undefined>(undefined)
   public readonly styleClassIcon = input<string | undefined>(undefined)
-  public readonly classLabel = input<string | undefined>(undefined)
+  public readonly styleClassLabel = input<string | undefined>(undefined)
   public readonly title = input<string | undefined>(undefined)
   // output
   public readonly clicked = output<boolean>()
