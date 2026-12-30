@@ -78,15 +78,17 @@
     <!-- user-profile menu -->
     @let items = userMenu$ | async;
     @if (items) {
-      @for (item of items; track item; let i = $index) {
-        <li class="p-panelmenu-item">
-          <app-vertical-menu-item
-            [item]="item"
-            [id]="'ws_user_avatar_menu_list_item_' + (i + 1)"
-            styleClassLabel="white-space-nowrap"
-          ></app-vertical-menu-item>
-        </li>
-      }
+      <p-panelmenu
+        [style]="{
+          '--panelmenu-header-bg': 'var(--menu-bg-color)',
+          '--panelmenu-header-hover-bg': 'var(--menu-item-hover-bg-color)',
+          '--panelmenu-header-active-bg': 'var(--menu-active-item-bg-color)',
+          '--panelmenu-header-active-hover-bg': 'var(--menu-item-hover-bg-color)',
+          '--panelmenu-content-bg': 'var(--menu-bg-color)'
+        }"
+        multiple="true"
+        [model]="items ?? []"
+      ></p-panelmenu>
     }
   </ul>
 </div>

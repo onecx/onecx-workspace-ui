@@ -6,6 +6,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { Observable, ReplaySubject, catchError, map, mergeMap, of, retry, shareReplay, withLatestFrom } from 'rxjs'
 
 import { MenuItem } from 'primeng/api'
+import { PanelMenuModule } from 'primeng/panelmenu'
 
 import {
   AngularRemoteComponentsModule,
@@ -31,7 +32,13 @@ export type MenuData = {
 @Component({
   selector: 'app-ocx-footer-menu',
   standalone: true,
-  imports: [AngularAcceleratorModule, AngularRemoteComponentsModule, TranslateModule, VerticalMenuItemComponent],
+  imports: [
+    AngularAcceleratorModule,
+    AngularRemoteComponentsModule,
+    PanelMenuModule,
+    TranslateModule,
+    VerticalMenuItemComponent
+  ],
   providers: [{ provide: REMOTE_COMPONENT_CONFIG, useValue: new ReplaySubject<string>(1) }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './footer-menu.component.html',

@@ -1,5 +1,8 @@
 @let items = menuItems();
 @if (items.length > 0) {
+  <!-- provide menu item classes -->
+  <p-panelmenu [hidden]="true"></p-panelmenu>
+
   <div id="ws_footer_menu" class="ocx-footer-menu-wrapper">
     <ul class="m-0 p-0 sm:ml-2 p-panelmenu list-none flex flex-row column-gap-3 row-gap-2 align-items-center">
       @for (item of items; track $index) {
