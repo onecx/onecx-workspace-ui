@@ -41,7 +41,7 @@
       <ng-template #sourceHeader>
         <div class="p-2 flex flex-row flex-grow-1 column-gap-4 justify-content-between align-items-center">
           <div
-            class="flex-grow-1 text-sm sm:text-base font-bold white-space-nowrap"
+            class="flex-grow-1 text-base sm:text-lg font-bold white-space-nowrap"
             [attr.aria-label]="'DIALOG.PRODUCTS.PS_PRODUCTS.TOOLTIP' | translate"
             [pTooltip]="'DIALOG.PRODUCTS.PS_PRODUCTS.TOOLTIP' | translate"
             tooltipPosition="top"
@@ -70,7 +70,7 @@
       <ng-template #targetHeader>
         <div class="p-2 flex flex-row flex-grow-1 column-gap-4 justify-content-between align-items-center">
           <div
-            class="flex-grow-1 text-sm sm:text-base font-bold white-space-nowrap"
+            class="flex-grow-1 text-base sm:text-lg font-bold white-space-nowrap"
             [attr.aria-label]="'DIALOG.PRODUCTS.WS_PRODUCTS.TOOLTIP' | translate"
             [pTooltip]="'DIALOG.PRODUCTS.WS_PRODUCTS.TOOLTIP' | translate"
             tooltipPosition="top"
@@ -358,7 +358,7 @@
                   tabindex="0"
                   id="ws_products_detail_link_product_permissions"
                   class="p-2 pi pi-lock no-underline cursor-pointer button-icon-only"
-                  [ngClass]="permissionEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
+                  [class]="permissionEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
                   [routerLink]="getPermissionEndpointUrl$(displayedDetailItem.productName) | async"
                   [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_PRODUCT_PERMISSIONS' | translate"
                   [pTooltip]="'ACTIONS.NAVIGATION.GOTO_PRODUCT_PERMISSIONS' | translate"
@@ -372,7 +372,7 @@
                   tabindex="0"
                   id="ws_products_detail_link_product"
                   class="p-2 pi pi-cog no-underline cursor-pointer button-icon-only"
-                  [ngClass]="productEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
+                  [class]="productEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
                   [routerLink]="getProductEndpointUrl$(displayedDetailItem.productName) | async"
                   [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_PRODUCT' | translate"
                   [pTooltip]="'ACTIONS.NAVIGATION.GOTO_PRODUCT' | translate"
@@ -757,7 +757,7 @@
       <ng-template #footer>
         <footer
           class="mt-4 flex flex-row flex-wrap column-gap-2 row-gap-1"
-          [ngClass]="formChanged ? 'justify-content-between' : 'justify-content-end'"
+          [class]="formChanged ? 'justify-content-between' : 'justify-content-end'"
         >
           @if (formChanged) {
             <div class="max-w-5rem danger-action-text text-sm">

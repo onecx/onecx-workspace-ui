@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter, Router } from '@angular/router'
 import { By } from '@angular/platform-browser'
@@ -17,6 +17,7 @@ import { VerticalMenuItemComponent } from './vertical-menu-item.component'
 @Component({
   selector: 'app-vertical-menu-item-test-host',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [VerticalMenuItemComponent],
   template: `
     <app-vertical-menu-item

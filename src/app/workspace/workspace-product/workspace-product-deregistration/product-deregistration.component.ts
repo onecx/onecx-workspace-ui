@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -15,6 +15,7 @@ import { TooltipModule } from 'primeng/tooltip'
   selector: 'app-product-deregistration',
   standalone: true,
   imports: [TranslateModule, ButtonModule, DialogModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './product-deregistration.component.html',
   styleUrls: ['./product-deregistration.component.scss']
 })

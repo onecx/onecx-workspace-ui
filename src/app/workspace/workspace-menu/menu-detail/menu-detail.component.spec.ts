@@ -1,7 +1,7 @@
 import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms'
 import { By } from '@angular/platform-browser'
@@ -149,10 +149,11 @@ describe('MenuDetailComponent', () => {
     snapshot: mockActivatedRouteSnapshot as ActivatedRouteSnapshot
   }
 
-  function initTestComponent(): void {
+  function initTestComponent(displayDetailDialog = false): void {
     fixture = TestBed.createComponent(MenuDetailComponent)
     component = fixture.componentInstance
     component.workspaceId = 'workspaceId'
+    component.displayDetailDialog = displayDetailDialog
     fixture.detectChanges()
   }
 
@@ -753,10 +754,13 @@ describe('MenuDetailComponent', () => {
 
   describe('Filtering', () => {
     it('should call onFilterPaths with correct query when keyup event is triggered', () => {
-      // Spy on the onFilterPaths method
+      // component is OnPush: a plain field assignment on an already-checked fixture view
+      // does not re-render (fixture.detectChanges() only force-checks the root view),
+      // so re-init the fixture with the dialog open to get a freshly rendered view
+      initTestComponent(true)
+      component.menuItemForm = form
+      // Spy on the onFilterPaths method (after re-init, on the new component instance)
       spyOn(component, 'onFilterPaths')
-      component.displayDetailDialog = true
-      fixture.detectChanges()
       const mockEvent = new KeyboardEvent('keyup', {
         bubbles: true,
         cancelable: true
@@ -876,6 +880,7 @@ describe('MenuDetailComponent', () => {
 @Component({
   standalone: true,
   imports: [FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<input type="text" [(ngModel)]="value" />`
 })
 class TestComponent {

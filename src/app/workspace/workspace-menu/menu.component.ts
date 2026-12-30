@@ -1,8 +1,17 @@
-import { Component, inject, OnInit, OnDestroy, Input } from '@angular/core'
-import { toObservable, toSignal } from '@angular/core/rxjs-interop'
-import { AsyncPipe, Location, NgClass, NgStyle } from '@angular/common'
+import {
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  Input,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  ChangeDetectorRef
+} from '@angular/core'
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop'
+import { AsyncPipe, Location } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { ActivatedRoute, RouterModule, Router } from '@angular/router'
+import { RouterModule } from '@angular/router'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { catchError, combineLatest, finalize, map, Observable, Subject, of, switchMap } from 'rxjs'
 import { saveAs } from 'file-saver'
@@ -65,8 +74,6 @@ type Column = { name: string; headerKey: string; tooltipKey: string; css?: strin
   standalone: true,
   imports: [
     AsyncPipe,
-    NgClass,
-    NgStyle,
     AngularAcceleratorModule,
     ButtonModule,
     FloatLabelModule,
@@ -87,12 +94,12 @@ type Column = { name: string; headerKey: string; tooltipKey: string; css?: strin
     MenuPreviewComponent,
     PortalPageComponent
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss']
 })
 export class MenuComponent implements OnInit, OnDestroy {
-  private readonly route = inject(ActivatedRoute)
-  private readonly router = inject(Router)
+  private readonly destroyRef = inject(DestroyRef)
   private readonly location = inject(Location)
   private readonly assApi = inject(AssignmentAPIService)
   private readonly menuApi = inject(MenuItemAPIService)
@@ -104,6 +111,7 @@ export class MenuComponent implements OnInit, OnDestroy {
   private readonly translate = inject(TranslateService)
   private readonly msgService = inject(PortalMessageService)
   private readonly user = inject(UserService)
+  private readonly cdr = inject(ChangeDetectorRef)
 
   @Input() public name!: string // workspace name inherited from parent component (path parameter)
   public Object = Object
@@ -422,6 +430,7 @@ export class MenuComponent implements OnInit, OnDestroy {
           item.modificationCount = data.modificationCount
           item.modificationDate = data.modificationDate
           this.msgService.success({ summaryKey: 'ACTIONS.EDIT.MESSAGE.MENU.OK' })
+          this.cdr.markForCheck()
         },
         error: (err) => {
           this.msgService.error({ summaryKey: 'ACTIONS.EDIT.MESSAGE.MENU.NOK' })
@@ -737,6 +746,7 @@ export class MenuComponent implements OnInit, OnDestroy {
               this.msgService.success({ summaryKey: 'ACTIONS.SEARCH.RELOAD.OK' })
             }
           }
+          this.cdr.markForCheck()
         }
       })
   }
@@ -776,17 +786,20 @@ export class MenuComponent implements OnInit, OnDestroy {
     if (!this.displayRoles || this.wRoles.length > 0) return
     this.loadingRoles = true
     this.wRoles = this.wRolesFiltered = this.wAssignments = []
-    combineLatest([this.searchRoles(), this.searchAssignments()]).subscribe(([roles, ass]) => {
-      if (roles.length > 0) {
-        roles.sort(this.sortRoleByName)
-        this.wRoles = roles
-        this.wRolesFiltered = roles // displayed columns
-        this.wAssignments = ass
-        this.assignNode2Role(ass)
-      }
-      this.displayRoles = true
-      this.loadingRoles = false
-    })
+    combineLatest([this.searchRoles(), this.searchAssignments()])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([roles, ass]) => {
+        if (roles.length > 0) {
+          roles.sort(this.sortRoleByName)
+          this.wRoles = roles
+          this.wRolesFiltered = roles // displayed columns
+          this.wAssignments = ass
+          this.assignNode2Role(ass)
+        }
+        this.displayRoles = true
+        this.loadingRoles = false
+        this.cdr.markForCheck()
+      })
   }
   private assignNode2Role(ass: Assignment[]) {
     // principle: assignments(role.id, menu.id) => node.roles[role.id] = ass.id

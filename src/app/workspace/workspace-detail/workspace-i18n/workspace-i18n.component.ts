@@ -1,4 +1,13 @@
-import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges
+} from '@angular/core'
 import { FormArray, FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -39,6 +48,7 @@ export type LanguageOption = {
     SelectModule,
     TooltipModule
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-i18n.component.html',
   styleUrls: ['./workspace-i18n.component.scss']
 })

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -13,6 +13,7 @@ import { MenuItemAPIService, WorkspaceMenuItem } from 'src/app/shared/generated'
   selector: 'app-menu-delete',
   standalone: true,
   imports: [TranslateModule, DialogModule, ButtonModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-delete.component.html',
   styleUrls: ['./menu-delete.component.scss']
 })

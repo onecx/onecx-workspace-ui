@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output, OnInit } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output, OnInit, ChangeDetectionStrategy } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -15,14 +15,15 @@ import { ImportWorkspace } from '../workspace-import.component'
   selector: 'app-import-confirm',
   standalone: true,
   imports: [
-    FormsModule,
-    TranslateModule,
     CheckboxModule,
     FloatLabelModule,
+    FormsModule,
     InputTextModule,
     MessageModule,
-    TooltipModule
+    TooltipModule,
+    TranslateModule
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirm.component.html'
 })
 export class ConfirmComponent implements OnInit {

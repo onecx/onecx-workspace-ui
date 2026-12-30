@@ -1,4 +1,14 @@
-import { Component, DestroyRef, Input, OnInit, OnDestroy, ViewChild, inject, Renderer2 } from '@angular/core'
+import {
+  Component,
+  DestroyRef,
+  Input,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  inject,
+  Renderer2,
+  ChangeDetectionStrategy
+} from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { RouterModule } from '@angular/router'
@@ -28,6 +38,7 @@ const MENU_MODE = 'horizontal'
   selector: 'app-horizontal-main-menu',
   standalone: true,
   imports: [AngularRemoteComponentsModule, AsyncPipe, RouterModule, TranslateModule, MenubarModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './horizontal-main-menu.component.html',
   styleUrls: ['./horizontal-main-menu.component.scss']
 })

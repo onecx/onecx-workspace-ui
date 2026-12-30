@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output, OnChanges } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output, OnChanges, ChangeDetectionStrategy } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -36,6 +36,7 @@ import { ChangeMode, Role } from '../workspace-roles/workspace-roles.component'
     TooltipModule,
     TranslateModule
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workspace-role-detail.component.html'
 })
 export class WorkspaceRoleDetailComponent implements OnChanges {

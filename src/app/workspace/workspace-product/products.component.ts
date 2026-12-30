@@ -12,7 +12,7 @@ import {
   OnInit,
   viewChild
 } from '@angular/core'
-import { AsyncPipe, KeyValuePipe, NgClass } from '@angular/common'
+import { AsyncPipe, KeyValuePipe } from '@angular/common'
 import {
   AbstractControl,
   FormArray,
@@ -176,7 +176,6 @@ export function AddMfeModuleFormControl(
   imports: [
     AsyncPipe,
     KeyValuePipe,
-    NgClass,
     ReactiveFormsModule,
     RouterModule,
     TranslateModule,

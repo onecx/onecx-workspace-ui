@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core'
 import { HttpHeaders } from '@angular/common/http'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -15,6 +15,7 @@ import { MenuItemAPIService, MenuSnapshot } from 'src/app/shared/generated'
   selector: 'app-menu-import',
   standalone: true,
   imports: [TranslateModule, DialogModule, FileUploadModule, MessageModule, ButtonModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-import.component.html',
   styleUrls: ['./menu-import.component.scss']
 })

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnChanges, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnChanges, Output } from '@angular/core'
 import { Location } from '@angular/common'
 import {
   DefaultValueAccessor,
@@ -61,21 +61,23 @@ DefaultValueAccessor.prototype.registerOnChange = function (fn) {
   selector: 'app-menu-detail',
   standalone: true,
   imports: [
-    TranslateModule,
-    FormsModule,
-    ReactiveFormsModule,
-    DialogModule,
-    TabsModule,
-    FloatLabelModule,
-    InputTextModule,
-    SelectModule,
     AutoCompleteModule,
-    CheckboxModule,
-    SelectButtonModule,
     ButtonModule,
+    CheckboxModule,
+    DialogModule,
+    FloatLabelModule,
+    FormsModule,
+    InputTextModule,
+    ReactiveFormsModule,
+    SelectButtonModule,
+    SelectModule,
+    TabsModule,
     TooltipModule,
+    TranslateModule,
+    // components
     MenuInternComponent
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-detail.component.html',
   styleUrls: ['./menu-detail.component.scss']
 })

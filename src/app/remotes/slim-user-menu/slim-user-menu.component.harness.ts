@@ -6,6 +6,7 @@ export class OneCXSlimUserMenuHarness extends ComponentHarness {
 
   getWrapper = this.locatorForOptional('.ocx-user-menu-wrapper-slim')
   getHeader = this.locatorForOptional('.ocx-user-menu-header-slim')
+  getHeaderPlus = this.locatorForOptional('.ocx-user-menu-header-slim-plus')
   getHeaderIcon = this.locatorForOptional('.ocx-user-menu-header-slim-icon')
   getItems = this.locatorForAll(SlimMenuItemHarness)
 
@@ -27,6 +28,22 @@ export class OneCXSlimUserMenuHarness extends ComponentHarness {
 
   async getHeaderText(): Promise<string | null> {
     const headerElement = await this.getHeader()
+    if (!headerElement) {
+      return null
+    }
+
+    return headerElement.text()
+  }
+
+  async openPlus() {
+    const headerElement = await this.getHeaderPlus()
+    if (headerElement) {
+      await headerElement.click()
+    }
+  }
+
+  async getHeaderPlusText(): Promise<string | null> {
+    const headerElement = await this.getHeaderPlus()
     if (!headerElement) {
       return null
     }

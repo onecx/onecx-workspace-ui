@@ -8,3 +8,20 @@
 .p-confirmdialog {
   --onecx-workspace-onecx-workspace-ui-confirmdialog-icon-color: var(--danger-button-bg);
 }
+
+/* Fix a side effect of the replacment of styleClass with class */
+p-message {
+  display: block;
+}
+
+/* Fix a side effect of provideLegacyAnimations() 
+  Enable the mask background color on modal dialogs
+*/
+.p-dialog-mask {
+  p-overlay-mask {
+    background-color: var(--p-mask-background, rgba(0, 0, 0, 0.4));
+  }
+  .p-overlay-mask-enter {
+    animation: none;
+  }
+}

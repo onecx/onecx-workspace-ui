@@ -229,8 +229,7 @@
                       'DIALOG.SLOT.' + (item.undeployed ? 'UNDEPLOYED' : item.deprecated ? 'DEPRECATED' : 'UNUSED');
                     <app-ocx-chip
                       [id]="'ws_roles_grid_data_row_' + i + '_new'"
-                      class="py-1"
-                      [ngClass]="{ 'danger-action-text': item.changes }"
+                      [class]="'py-1' + (item.changes ? ' danger-action-text' : '')"
                       [label]="labelKey | translate"
                       [title]="'DIALOG.SLOT.UNUSED.TOOLTIP' | translate"
                     />

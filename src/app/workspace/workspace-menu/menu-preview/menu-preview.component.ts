@@ -1,4 +1,13 @@
-import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges
+} from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -25,17 +34,18 @@ export type I18N = { [key: string]: string }
   selector: 'app-menu-preview',
   standalone: true,
   imports: [
-    TranslateModule,
-    FormsModule,
-    DialogModule,
-    ToggleButtonModule,
-    FloatLabelModule,
-    SelectModule,
-    CardModule,
-    TreeModule,
     ButtonModule,
-    TooltipModule
+    CardModule,
+    DialogModule,
+    FloatLabelModule,
+    FormsModule,
+    SelectModule,
+    ToggleButtonModule,
+    TooltipModule,
+    TranslateModule,
+    TreeModule
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-preview.component.html',
   styleUrls: ['./menu-preview.component.scss']
 })
