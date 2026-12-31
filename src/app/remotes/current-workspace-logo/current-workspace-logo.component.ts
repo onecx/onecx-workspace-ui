@@ -2,13 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  EventEmitter,
   inject,
   Input,
-  Output,
   input,
   effect,
-  untracked
+  untracked,
+  output
 } from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -52,7 +51,7 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }
-  @Output() imageLoadingFailed = new EventEmitter<boolean>()
+  readonly imageLoadingFailed = output<boolean>()
 
   private readonly appState = inject(AppStateService)
   public workspaceName: string | undefined
