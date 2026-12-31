@@ -149,11 +149,11 @@ describe('MenuDetailComponent', () => {
     snapshot: mockActivatedRouteSnapshot as ActivatedRouteSnapshot
   }
 
-  function initTestComponent(displayDetailDialog = false): void {
+  function initTestComponent(displayDialog = false): void {
     fixture = TestBed.createComponent(MenuDetailComponent)
     component = fixture.componentInstance
     fixture.componentRef.setInput('workspaceId', 'workspaceId')
-    fixture.componentRef.setInput('displayDetailDialog', displayDetailDialog)
+    fixture.componentRef.setInput('displayDialog', displayDialog)
     fixture.detectChanges()
   }
 
@@ -219,7 +219,7 @@ describe('MenuDetailComponent', () => {
       setInput('changeMode', 'CREATE')
       spyOn(component.menuItemForm, 'reset')
       setInput('menuItemOrg', { id: 'menuItemId' })
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
 
@@ -231,7 +231,7 @@ describe('MenuDetailComponent', () => {
     it('should init menuItem and set menuItemForm in create mode onChanges - no parent', () => {
       setInput('changeMode', 'CREATE')
       setInput('menuItemOrg', undefined)
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
       spyOn(component, 'getMaxChildrenPosition')
 
       component.ngOnChanges()
@@ -265,7 +265,7 @@ describe('MenuDetailComponent', () => {
       wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([product]))
       setInput('changeMode', 'VIEW')
       setInput('menuItemOrg', { id: menuItem.id })
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
       await fixture.whenStable()
@@ -276,7 +276,7 @@ describe('MenuDetailComponent', () => {
     it('should prepare mfe paths for menu items - empty product path', () => {
       setInput('changeMode', 'VIEW')
       setInput('workspaceId', 'wId')
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
       setInput('menuItems', mockMenuItems)
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
       const mfe: Microfrontend = { id: 'id', appId: 'appId', basePath: '/mfePath' }
@@ -296,7 +296,7 @@ describe('MenuDetailComponent', () => {
     it('should prepare mfe paths for menu items - empty mfe path', () => {
       setInput('changeMode', 'VIEW')
       setInput('workspaceId', 'wId')
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
       setInput('menuItems', mockMenuItems)
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
       const mfe: Microfrontend = { id: 'id', appId: 'appId', basePath: undefined }
@@ -317,7 +317,7 @@ describe('MenuDetailComponent', () => {
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(undefined))
       setInput('changeMode', 'VIEW')
       setInput('menuItemOrg', { id: 'menuItemId' })
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
 
@@ -329,7 +329,7 @@ describe('MenuDetailComponent', () => {
       menuApiServiceSpy.getMenuItemById.and.returnValue(throwError(() => errorResponse))
       setInput('changeMode', 'VIEW')
       setInput('menuItemOrg', { id: 'menuItemId' })
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
       spyOn(console, 'error')
 
       component.ngOnChanges()
@@ -344,7 +344,7 @@ describe('MenuDetailComponent', () => {
       spyOn(component as any, 'getMenuItem').and.returnValue(Promise.reject(error))
       const consoleErrorSpy = spyOn(console, 'error')
       setInput('changeMode', 'VIEW')
-      setInput('displayDetailDialog', true)
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
       await Promise.resolve()
@@ -367,7 +367,7 @@ describe('MenuDetailComponent', () => {
         setInput('changeMode', 'VIEW')
         setInput('menuItemOrg', { id: 'menuItemId' })
         setInput('workspaceId', 'workspaceId')
-        setInput('displayDetailDialog', true)
+        setInput('displayDialog', true)
 
         component.ngOnChanges()
         await fixture.whenStable()
@@ -386,7 +386,7 @@ describe('MenuDetailComponent', () => {
         setInput('changeMode', 'VIEW')
         setInput('workspaceId', 'workspaceId')
         setInput('menuItemOrg', { id: 'menuItemId' })
-        setInput('displayDetailDialog', true)
+        setInput('displayDialog', true)
         spyOn(console, 'error')
 
         component.ngOnChanges()

@@ -1,9 +1,9 @@
-@if (displayDetailDialog()) {
+@if (displayDialog()) {
   <p-dialog
     #dialog
     [header]="'DIALOG.MENU.HEADER.' + changeMode() | translate"
     [visible]="true"
-    (visibleChange)="displayDetailDialogChange.emit($event)"
+    (visibleChange)="displayDialogChange.emit($event)"
     [modal]="true"
     [closable]="true"
     [draggable]="true"

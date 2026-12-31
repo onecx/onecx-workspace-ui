@@ -94,9 +94,9 @@ export class MenuDetailComponent implements OnChanges {
   public readonly menuItems = input<WorkspaceMenuItem[]>()
   public readonly parentItems = input<SelectItem[]>([])
   readonly changeMode = input<ChangeMode>('VIEW')
-  readonly displayDetailDialog = input(false)
+  readonly displayDialog = input(false)
   readonly displayDeleteDialog = input(false)
-  @Output() displayDetailDialogChange: EventEmitter<boolean> = new EventEmitter()
+  @Output() displayDialogChange: EventEmitter<boolean> = new EventEmitter()
   @Output() displayDeleteDialogChange: EventEmitter<boolean> = new EventEmitter()
   @Output() dataChanged: EventEmitter<boolean> = new EventEmitter()
 
@@ -154,7 +154,7 @@ export class MenuDetailComponent implements OnChanges {
   }
 
   public ngOnChanges(): void {
-    if (this.displayDetailDialog()) {
+    if (this.displayDialog()) {
       this.selectedTabIndex = '0'
       this.languagesDisplayed = []
       this.menuItemForm.reset()
