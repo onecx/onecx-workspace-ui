@@ -72,6 +72,10 @@ export class OneCXHorizontalMainMenuComponent implements OnInit, OnDestroy, ocxR
     this.ocxInitRemoteComponent(rcConfig)
   }
   // Remove this listener when PrimeNG fixes the p-menubar autoHide component
+  // TODO: Skipped for migration because:
+  //  Accessor queries cannot be migrated as they are too complex.
+  // TODO: Skipped for migration because:
+  //  Accessor queries cannot be migrated as they are too complex.
   @ViewChild('menubar')
   set menubarSetter(menubar: Menubar | undefined) {
     if (!menubar) return

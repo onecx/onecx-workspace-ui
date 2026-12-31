@@ -112,7 +112,7 @@ describe('OneCXTopbarLogoComponent', () => {
       const { component } = setUp()
       component.ocxRemoteComponentConfig = defaultConfig
 
-      expect(component.container.nativeElement.style.width).toEqual('15rem')
+      expect(component.container().nativeElement.style.width).toEqual('15rem')
     })
 
     it('should not change if slotWidth is not set', () => {
@@ -124,7 +124,7 @@ describe('OneCXTopbarLogoComponent', () => {
         payload: { slotName: 'onecx-shell-vertical-menu', slotDetails: { height: 800 } }
       })
 
-      expect(component.container.nativeElement.style.width).toEqual('15rem')
+      expect(component.container().nativeElement.style.width).toEqual('15rem')
     })
 
     it('should change if slotWidth is set', () => {
@@ -134,7 +134,7 @@ describe('OneCXTopbarLogoComponent', () => {
       publishSlotResized(400)
 
       const expectedWidth = 400 - 16 * 2 + 'px'
-      expect(component.container.nativeElement.style.width).toEqual(expectedWidth)
+      expect(component.container().nativeElement.style.width).toEqual(expectedWidth)
     })
 
     it('should not change if static menu is not active', () => {
@@ -144,7 +144,7 @@ describe('OneCXTopbarLogoComponent', () => {
 
       publishSlotResized(400)
 
-      expect(component.container.nativeElement.style.width).toEqual('400px')
+      expect(component.container().nativeElement.style.width).toEqual('400px')
     })
 
     it('should handle slot group resized event', () => {
@@ -154,7 +154,7 @@ describe('OneCXTopbarLogoComponent', () => {
       publishSlotGroupResized(300)
 
       const expectedWidth = 300 - 16 * 2 + 'px'
-      expect(component.container.nativeElement.style.width).toEqual(expectedWidth)
+      expect(component.container().nativeElement.style.width).toEqual(expectedWidth)
     })
 
     it('should handle slot group resized event when static menu is not active', () => {
@@ -164,7 +164,7 @@ describe('OneCXTopbarLogoComponent', () => {
 
       publishSlotGroupResized(300)
 
-      expect(component.container.nativeElement.style.width).toEqual('300px')
+      expect(component.container().nativeElement.style.width).toEqual('300px')
     })
 
     it('should keep default width when slot width is zero', () => {
@@ -173,7 +173,7 @@ describe('OneCXTopbarLogoComponent', () => {
 
       publishSlotResized(0)
 
-      expect(component.container.nativeElement.style.width).toEqual('15rem')
+      expect(component.container().nativeElement.style.width).toEqual('15rem')
     })
   })
 

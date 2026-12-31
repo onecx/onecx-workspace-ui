@@ -7,8 +7,8 @@ import {
   Input,
   OnDestroy,
   signal,
-  ViewChild,
-  input
+  input,
+  viewChild
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { combineLatest, filter, map, merge, Observable, ReplaySubject } from 'rxjs'
@@ -71,7 +71,7 @@ export class OneCXTopbarLogoComponent implements ocxRemoteComponent, ocxRemoteWe
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }
-  @ViewChild('container', { static: true }) container!: ElementRef
+  readonly container = viewChild.required<ElementRef>('container')
 
   private readonly menuService = inject(MenuService)
   public readonly currentImageType = signal<RefType>(RefType.Logo)
@@ -137,11 +137,11 @@ export class OneCXTopbarLogoComponent implements ocxRemoteComponent, ocxRemoteWe
           if (isStaticMenuActive) {
             const correction = this.remToPx() * TOGGLE_MENU_BUTTON_WIDTH_REM
             const adjustedWidth = resizedEventPayloadWidth - correction
-            this.container.nativeElement.style.width = adjustedWidth + 'px'
-            this.container.nativeElement.style.marginLeft = '1rem'
+            this.container().nativeElement.style.width = adjustedWidth + 'px'
+            this.container().nativeElement.style.marginLeft = '1rem'
           } else {
-            this.container.nativeElement.style.width = resizedEventPayloadWidth + 'px'
-            this.container.nativeElement.style.marginLeft = '3px'
+            this.container().nativeElement.style.width = resizedEventPayloadWidth + 'px'
+            this.container().nativeElement.style.marginLeft = '3px'
           }
 
           if (resizedEventPayloadWidth < SMALL_LOGO_THRESHOLD_PX && this.currentImageType() !== RefType.LogoSmall) {
@@ -158,6 +158,6 @@ export class OneCXTopbarLogoComponent implements ocxRemoteComponent, ocxRemoteWe
   }
 
   private setDefaultWidth() {
-    this.container.nativeElement.style.width = DEFAULT_WIDTH_REM - TOGGLE_MENU_BUTTON_WIDTH_REM + 'rem'
+    this.container().nativeElement.style.width = DEFAULT_WIDTH_REM - TOGGLE_MENU_BUTTON_WIDTH_REM + 'rem'
   }
 }

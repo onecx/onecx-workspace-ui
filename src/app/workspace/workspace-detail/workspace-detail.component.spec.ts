@@ -33,11 +33,19 @@ describe('WorkspaceDetailComponent', () => {
   let component: WorkspaceDetailComponent
   let fixture: ComponentFixture<WorkspaceDetailComponent>
 
-  // each tab returns its part of the workspace or undefined if its form is invalid
+  // each tab returns its part of the workspace or undefined if its form is invalid.
+  // The tab components are viewChild signals: replace them via the component instance
+  // (writable override) instead of assigning to the signal.
   function mockTabs(props: TabData, contact: TabData, intern: TabData): void {
-    component.workspacePropsComponent = { onSave: () => props } as unknown as WorkspacePropsComponent
-    component.workspaceContactComponent = { onSave: () => contact } as unknown as WorkspaceContactComponent
-    component.workspaceInternComponent = { onSave: () => intern } as unknown as WorkspaceInternComponent
+    Object.defineProperty(component, 'workspacePropsComponent', {
+      value: () => ({ onSave: () => props }) as unknown as WorkspacePropsComponent
+    })
+    Object.defineProperty(component, 'workspaceContactComponent', {
+      value: () => ({ onSave: () => contact }) as unknown as WorkspaceContactComponent
+    })
+    Object.defineProperty(component, 'workspaceInternComponent', {
+      value: () => ({ onSave: () => intern }) as unknown as WorkspaceInternComponent
+    })
   }
 
   function triggerSave(): void {
