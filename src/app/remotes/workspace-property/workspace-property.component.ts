@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, Input, input } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { combineLatest, from, map, Observable, ReplaySubject } from 'rxjs'
@@ -28,14 +28,16 @@ export class OneCXDisplayWorkspacePropertyComponent implements ocxRemoteComponen
   private readonly translate = inject(TranslateService)
   public readonly userService = inject(UserService)
   // input
-  @Input() public propertyName = 'displayName'
-  @Input() public title: string | undefined
-  @Input() public styleClass: string | undefined
+  public readonly propertyName = input('displayName')
+  public readonly title = input<string>()
+  public readonly styleClass = input<string>()
 
   constructor() {
     this.userService.lang$.subscribe((lang) => this.translate.use(lang))
   }
 
+  // TODO: Skipped for migration because:
+  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(rcConfig: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(rcConfig)
   }
@@ -54,8 +56,8 @@ export class OneCXDisplayWorkspacePropertyComponent implements ocxRemoteComponen
       // example i18n
       // i18n: {displayName: {de: "Ein Text in Deutsch"}}
       if (workspace?.i18n) {
-        const i18n = Reflect.get(workspace.i18n, this.propertyName) ?? {}
-        return i18n[lang] ?? Reflect.get(workspace, this.propertyName)
+        const i18n = Reflect.get(workspace.i18n, this.propertyName()) ?? {}
+        return i18n[lang] ?? Reflect.get(workspace, this.propertyName())
       }
       return undefined
     })

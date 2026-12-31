@@ -53,6 +53,8 @@ export class OneCXToggleMenuButtonComponent implements ocxRemoteWebcomponent {
     )
   }
 
+  // TODO: Skipped for migration because:
+  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(rcConfig: RemoteComponentConfig) {
     this.remoteComponentConfig.next(rcConfig)
   }

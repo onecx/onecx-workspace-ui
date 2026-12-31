@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, Output } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  input
+} from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { BehaviorSubject, ReplaySubject } from 'rxjs'
@@ -30,12 +39,16 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   private readonly remoteComponentConfig = inject<ReplaySubject<RemoteComponentConfig>>(REMOTE_COMPONENT_CONFIG)
   private readonly workspaceApi = inject(WorkspaceAPIService)
   // Inputs
-  @Input() imageId: string | undefined = undefined
-  @Input() imageUrl: string | undefined = undefined
-  @Input() imageStyleClass: string | undefined = undefined
-  @Input() useDefaultLogo = false // used if logo loading failed
-  @Input() logPrefix: string | undefined = undefined
-  @Input() logEnabled = false
+  readonly imageId = input<string>()
+  readonly imageUrl = input<string>()
+  readonly imageStyleClass = input<string>()
+  readonly useDefaultLogo = input(
+    false // used if logo loading failed
+  ) // used if logo loading failed
+  readonly logPrefix = input<string>()
+  readonly logEnabled = input(false)
+  // TODO: Skipped for migration because:
+  //  Accessor inputs cannot be migrated as they are too complex.
   @Input()
   get imageType(): RefType {
     return this.imageType$.value
@@ -44,6 +57,8 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
     this.imageType$.next(value)
     this.updateImageUrl()
   }
+  // TODO: Skipped for migration because:
+  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }
@@ -89,7 +104,7 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
             }
           })
       })
-    this.log('getImageUrl => ' + this.imageUrl)
+    this.log('getImageUrl => ' + this.imageUrl())
   }
 
   updateImageUrl(): void {
@@ -122,8 +137,8 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
     if (usedUrl === this.logoUrl[currentImageType]) {
       // external URL
       this.log('onImageLoadError using => ext-url')
-      this.imageUrl$.next(this.imageUrl)
-    } else if (usedUrl === this.imageUrl) {
+      this.imageUrl$.next(this.imageUrl())
+    } else if (usedUrl === this.imageUrl()) {
       this.log('onImageLoadError using => image')
       this.imageUrl$.next(this.getImageUrl(this.workspaceName, 'image', currentImageType))
     } else if (usedUrl === this.getImageUrl(this.workspaceName, 'image', currentImageType)) {
@@ -136,9 +151,10 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
     this.log('getImageUrl on prioType => ' + prioType)
 
     // URL as parameter
-    if (['url'].includes(prioType) && this.imageUrl && this.imageUrl !== '') {
-      this.log('getImageUrl => url ' + this.imageUrl)
-      return this.imageUrl
+    const imageUrl = this.imageUrl()
+    if (['url'].includes(prioType) && imageUrl && imageUrl !== '') {
+      this.log('getImageUrl => url ' + imageUrl)
+      return imageUrl
     }
     // URL as external URL
     if (['url', 'ext-url'].includes(prioType) && this.logoUrl[refType] && this.logoUrl[refType] !== '') {
@@ -155,7 +171,7 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
     // URL for default image (as asset)
     if (
       ['url', 'ext-url', 'image', 'default'].includes(prioType) &&
-      this.useDefaultLogo &&
+      this.useDefaultLogo() &&
       this.defaultImageUrl &&
       this.defaultImageUrl !== ''
     ) {
@@ -170,6 +186,6 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   }
 
   private log(text: string) {
-    if (this.logEnabled) console.info('onecx-current-workspace-logo: ' + (this.logPrefix ?? '') + ' => ' + text)
+    if (this.logEnabled()) console.info('onecx-current-workspace-logo: ' + (this.logPrefix() ?? '') + ' => ' + text)
   }
 }
