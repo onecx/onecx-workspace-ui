@@ -3,8 +3,8 @@
   @let url = imageUrl$ | async;
   @if (url) {
     <img
-      [id]="imageId ?? 'ws_logo_' + workspaceName"
-      [class]="'border-round-sm ' + (imageStyleClass ?? '')"
+      [id]="imageId() ?? 'ws_logo_' + workspaceName"
+      [class]="'border-round-sm ' + (imageStyleClass() ?? '')"
       [ocxSrc]="url"
       (error)="onImageLoadError(url)"
       (load)="onImageLoadSuccess()"

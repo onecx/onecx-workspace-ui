@@ -43,10 +43,12 @@ describe('OneCXDisplayWorkspacePropertyComponent', () => {
      with firstValueFrom. Therefore the config value should be set on
      initialization time.
   */
-  async function setUp(config: Config) {
+  async function setUp(config: Config, inputs: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(OneCXDisplayWorkspacePropertyComponent)
     const component = fixture.componentInstance
     await mockConfigurationService.init(config)
+    // input signals must be set before the first change detection
+    Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value))
     fixture.detectChanges()
     return { fixture, component }
   }
@@ -191,8 +193,7 @@ describe('OneCXDisplayWorkspacePropertyComponent', () => {
         workspaceName: 'my-workspace',
         i18n: { workspaceName: { en: 'My Workspace' } }
       } as Workspace)
-      const { component } = await setUp(cfg)
-      component.propertyName = 'workspaceName'
+      const { component } = await setUp(cfg, { propertyName: 'workspaceName' })
 
       const property = await firstValueFrom(component.property$)
 
@@ -205,8 +206,7 @@ describe('OneCXDisplayWorkspacePropertyComponent', () => {
         ...workspace1,
         i18n: undefined
       } as Workspace)
-      const { component } = await setUp(cfg)
-      component.propertyName = 'workspaceName'
+      const { component } = await setUp(cfg, { propertyName: 'workspaceName' })
 
       const property = await firstValueFrom(component.property$)
 

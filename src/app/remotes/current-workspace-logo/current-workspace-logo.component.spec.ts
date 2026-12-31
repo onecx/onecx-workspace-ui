@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { TestBed } from '@angular/core/testing'
+import { fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs'
 
@@ -50,9 +50,13 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
   let mockAppStateService: AppStateServiceMock
 
-  function setUp() {
+  function setUp(inputs: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(OneCXCurrentWorkspaceLogoComponent)
     const component = fixture.componentInstance
+    // imageType is a required input: default it unless a test overrides it
+    const allInputs = { imageType: RefType.Logo, ...inputs }
+    // input signals must be set before the first change detection
+    Object.entries(allInputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value))
     // WorkspaceAPIService is providedIn 'any' - the component holds its own instance, so the
     // root-level provider is shadowed: point its BFF call at the shared spy instead
     ;(component as unknown as { workspaceApi: { getWorkspaceByName: unknown } }).workspaceApi.getWorkspaceByName =
@@ -141,11 +145,9 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
     describe('image load error, with log', () => {
       it('should fall back from workspace external URL to custom input URL', () => {
-        const { component } = setUp()
+        const { component } = setUp({ logEnabled: true, imageUrl: 'http://custom/logo.png' })
         const infoSpy = spyOn(console, 'info')
         component.workspaceName = workspace1.workspaceName
-        component.logEnabled = true
-        component.imageUrl = 'http://custom/logo.png'
         component.logoUrl[RefType.Logo] = 'http://external/logo.png'
 
         const imageUrlSpy = spyOn(component.imageUrl$, 'next')
@@ -160,9 +162,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should fall back from custom input URL to BFF server endpoint', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: 'http://custom/logo.png' })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = 'http://custom/logo.png'
 
         const imageUrlSpy = spyOn(component.imageUrl$, 'next')
 
@@ -174,10 +175,9 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should fall back from BFF server endpoint to default asset', () => {
-        const { component } = setUp()
+        const { component } = setUp({ useDefaultLogo: true })
         component.workspaceName = workspace1.workspaceName
         component.defaultImageUrl = '/assets/default-logo.png'
-        component.useDefaultLogo = true
 
         const bffImageUrl = `${component['workspaceApi'].configuration.basePath}/images/${workspace1.workspaceName}/logo`
         const imageUrlSpy = spyOn(component.imageUrl$, 'next')
@@ -188,10 +188,9 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should maintain imageType context throughout fallback sequence', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageType: RefType.LogoSmall })
 
         component.workspaceName = workspace1.workspaceName
-        component.imageType = RefType.LogoSmall
         component.logoUrl[RefType.LogoSmall] = 'http://external/logo-small.png'
 
         const imageUrlSpy = spyOn(component.imageUrl$, 'next')
@@ -202,9 +201,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should not change the URL for an unknown error source', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: 'http://custom/logo.png' })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = 'http://custom/logo.png'
 
         const imageUrlSpy = spyOn(component.imageUrl$, 'next')
 
@@ -215,44 +213,51 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
     })
   })
 
-  describe('imageType property', () => {
-    it('should trigger URL recalculation when imageType changes', () => {
-      const { component } = setUp()
+  describe('imageType input', () => {
+    it('should trigger URL recalculation when imageType changes', fakeAsync(() => {
+      const { fixture, component } = setUp()
       component.workspaceName = workspace1.workspaceName
       const imageUrlSpy = spyOn(component.imageUrl$, 'next')
 
-      component.imageType = RefType.LogoSmall
+      fixture.componentRef.setInput('imageType', RefType.LogoSmall)
+      // the effect() reacting to the input runs in the change detection cycle
+      fixture.detectChanges()
+      tick()
 
       expect(imageUrlSpy).toHaveBeenCalled()
-    })
+    }))
 
-    it('should invoke updateImageUrl method through setter', () => {
-      const { component } = setUp()
+    it('should invoke updateImageUrl method when imageType changes', fakeAsync(() => {
+      const { fixture, component } = setUp()
       component.workspaceName = workspace1.workspaceName
       const updateSpy = spyOn(component, 'updateImageUrl')
 
-      component.imageType = RefType.LogoSmall
+      fixture.componentRef.setInput('imageType', RefType.LogoSmall)
+      // the effect() reacting to the input runs in the change detection cycle
+      fixture.detectChanges()
+      tick()
 
       expect(updateSpy).toHaveBeenCalledTimes(1)
-    })
+    }))
 
-    it('should support switching between logo variants', () => {
-      const { component } = setUp()
+    it('should support switching between logo variants', fakeAsync(() => {
+      const { fixture, component } = setUp()
 
-      component.imageType = RefType.LogoSmall
-      expect(component.imageType).toBe(RefType.LogoSmall)
+      fixture.componentRef.setInput('imageType', RefType.LogoSmall)
+      fixture.detectChanges()
+      expect(component.imageType()).toBe(RefType.LogoSmall)
 
-      component.imageType = RefType.Logo
-      expect(component.imageType).toBe(RefType.Logo)
-    })
+      fixture.componentRef.setInput('imageType', RefType.Logo)
+      fixture.detectChanges()
+      expect(component.imageType()).toBe(RefType.Logo)
+    }))
   })
 
   describe('image URL resolving strategy', () => {
     describe('priority 1 (url): custom imageUrl input property', () => {
       it('should prefer custom input URL for standard logo', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: '/custom/logo.png' })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = '/custom/logo.png'
 
         const url = component.getImageUrl(workspace1.workspaceName, 'url', RefType.Logo)
 
@@ -260,9 +265,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should prefer custom input URL for small logo variant', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: '/custom/small-logo.png' })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = '/custom/small-logo.png'
 
         const url = component.getImageUrl(workspace1.workspaceName, 'url', RefType.LogoSmall)
 
@@ -270,9 +274,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip to next priority when input property is empty', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: '' })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = ''
         component.logoUrl[RefType.Logo] = 'http://external/logo.png'
 
         const url = component.getImageUrl(workspace1.workspaceName, 'url', RefType.Logo)
@@ -281,9 +284,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip to next priority when input property is undefined', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = 'http://external/logo.png'
 
         const url = component.getImageUrl(workspace1.workspaceName, 'url', RefType.Logo)
@@ -294,9 +296,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
     describe('priority 2 (ext-url): external URL', () => {
       it('should use workspace-configured external URL for standard logo', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = logoUrl
 
         const url = component.getImageUrl(workspace1.workspaceName, 'ext-url', RefType.Logo)
@@ -305,9 +306,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should use workspace-configured external URL for small logo variant', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.LogoSmall] = logoSmallImageUrl
 
         const url = component.getImageUrl(workspace1.workspaceName, 'ext-url', RefType.LogoSmall)
@@ -316,9 +316,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip to next priority when external URL is empty', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = ''
 
         const url = component.getImageUrl(workspace1.workspaceName, 'ext-url', RefType.Logo)
@@ -327,9 +326,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip to next priority when external URL is undefined', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
 
         const url = component.getImageUrl(workspace1.workspaceName, 'ext-url', RefType.Logo)
@@ -340,9 +338,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
     describe('priority 3 (image): BFF server-uploaded image', () => {
       it('should construct BFF endpoint URL for standard logo', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
 
         const url = component.getImageUrl(workspace1.workspaceName, 'image', RefType.Logo)
@@ -351,9 +348,8 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should construct BFF endpoint URL for small logo variant', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.LogoSmall] = undefined
 
         const url = component.getImageUrl(workspace1.workspaceName, 'image', RefType.LogoSmall)
@@ -364,10 +360,9 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should always provide BFF URL regardless of previous priority states', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: 'http://custom/logo.png' })
         component.workspaceName = workspace1.workspaceName
         // Priorities 1 and 2 are set but should be ignored
-        component.imageUrl = 'http://custom/logo.png'
         component.logoUrl[RefType.Logo] = 'http://external/logo.png'
 
         const url = component.getImageUrl(workspace1.workspaceName, 'image', RefType.Logo)
@@ -378,12 +373,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
     describe('priority 4: default fallback asset', () => {
       it('should use default asset when enabled and all other sources unavailable', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined, useDefaultLogo: true })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
         component.defaultImageUrl = '/assets/default-logo.png'
-        component.useDefaultLogo = true
 
         const url = component.getImageUrl(workspace1.workspaceName, 'default', RefType.Logo)
 
@@ -391,12 +384,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip default asset when feature flag is disabled', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined, useDefaultLogo: false })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
         component.defaultImageUrl = '/assets/default-logo.png'
-        component.useDefaultLogo = false
 
         const emitSpy = spyOn(component.imageLoadingFailed, 'emit')
 
@@ -407,12 +398,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip default asset when path property is empty', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined, useDefaultLogo: true })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
         component.defaultImageUrl = ''
-        component.useDefaultLogo = true
 
         const emitSpy = spyOn(component.imageLoadingFailed, 'emit')
 
@@ -423,12 +412,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should skip default asset when path property is undefined', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined, useDefaultLogo: true })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
         component.defaultImageUrl = undefined
-        component.useDefaultLogo = true
 
         const emitSpy = spyOn(component.imageLoadingFailed, 'emit')
 
@@ -441,12 +428,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
 
     describe('all priorities failed', () => {
       it('should return undefined and emit failure event when all strategies fail', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageUrl: undefined, useDefaultLogo: false })
         component.workspaceName = workspace1.workspaceName
-        component.imageUrl = undefined
         component.logoUrl[RefType.Logo] = undefined
         component.defaultImageUrl = undefined
-        component.useDefaultLogo = false
         const emitSpy = spyOn(component.imageLoadingFailed, 'emit')
 
         const url = component.getImageUrl(workspace1.workspaceName, 'default', RefType.Logo)

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input, OnChanges } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  input
+} from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { BehaviorSubject, catchError, first, map, Observable, of, ReplaySubject } from 'rxjs'
@@ -38,27 +47,28 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
   private readonly destroyRef = inject(DestroyRef)
   private readonly workspaceApi = inject(WorkspaceAPIService)
   // input
-  @Input() refresh: boolean | undefined = false // on any change here a reload is triggered
-  @Input() dataType: DataType | undefined = undefined // which response data is expected
+  readonly refresh = input<boolean | undefined>(false) // on any change here a reload is triggered
+  readonly dataType = input<DataType>() // which response data is expected
   // search parameter
-  @Input() workspaceName: string | undefined = undefined // search parameter
-  @Input() productName: string | undefined = undefined // search parameter
-  @Input() themeName: string | undefined = undefined // search parameter
+  readonly workspaceName = input<string>() // search parameter
+  readonly productName = input<string>() // search parameter
+  readonly themeName = input<string>() // search parameter
   // logo
-  @Input() imageId: string | undefined = undefined
-  @Input() imageUrl: string | undefined = undefined
-  @Input() imageStyleClass: string | undefined = undefined
-  @Input() useDefaultLogo = false // used if logo loading failed
+  readonly imageId = input<string>()
+  readonly imageUrl = input<string>()
+  readonly imageStyleClass = input<string>()
+  readonly useDefaultLogo = input(false) // used if logo loading failed
   // log
-  @Input() logPrefix: string | undefined = undefined
-  @Input() logEnabled = false
+  readonly logPrefix = input<string>()
+  readonly logEnabled = input(false)
   @Input() set ocxRemoteComponentConfig(rcConfig: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(rcConfig)
   }
-  // output
-  @Input() workspaces = new EventEmitter<Workspace[]>()
-  @Input() workspace = new EventEmitter<Workspace | undefined>()
-  @Input() imageLoadingFailed = new EventEmitter<boolean>()
+  // output: EventEmitter-valued "inputs" - the host passes its emitters in;
+  // they stay plain fields (not signal inputs) because the component emits into them
+  readonly workspaces = new EventEmitter<Workspace[]>()
+  readonly workspace = new EventEmitter<Workspace | undefined>()
+  readonly imageLoadingFailed = new EventEmitter<boolean>()
 
   public workspaces$: Observable<Workspace[]> | undefined
   public workspace$: Observable<Workspace | undefined> | undefined
@@ -81,11 +91,12 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
    */
   public ngOnChanges(): void {
     this.log('ngOnChanges')
-    if (this.dataType === 'workspaces') this.getWorkspaces()
-    if (this.dataType === 'workspace') this.getWorkspace()
-    if (this.dataType === 'logo') {
+    const dataType = this.dataType()
+    if (dataType === 'workspaces') this.getWorkspaces()
+    if (dataType === 'workspace') this.getWorkspace()
+    if (dataType === 'logo') {
       // start image existence life cycle here: url => image => default (opt)
-      this.imageUrl$.next(this.getImageUrl(this.workspaceName, 'url'))
+      this.imageUrl$.next(this.getImageUrl(this.workspaceName(), 'url'))
     }
   }
 
@@ -94,9 +105,9 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
    */
   private getWorkspaces(): void {
     const criteria: SearchWorkspacesRequest = {
-      name: this.workspaceName,
-      themeName: this.themeName,
-      productName: this.productName,
+      name: this.workspaceName(),
+      themeName: this.themeName(),
+      productName: this.productName(),
       pageSize: 1000
     }
     this.log(criteria)
@@ -117,8 +128,9 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
    * WORKSPACE
    */
   private getWorkspace() {
-    if (!this.workspaceName) return
-    this.workspace$ = this.workspaceApi.getWorkspaceByName({ workspaceName: this.workspaceName }).pipe(
+    const workspaceName = this.workspaceName()
+    if (!workspaceName) return
+    this.workspace$ = this.workspaceApi.getWorkspaceByName({ workspaceName: workspaceName }).pipe(
       map((response) => response.resource),
       catchError((err) => {
         console.error('onecx-workspace-data.getWorkspaceByName', err)
@@ -139,27 +151,29 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
   // try next prio level depending on previous used URL
   public onImageLoadError(usedUrl: string): void {
     this.log('onImageLoadError using => ' + usedUrl)
-    if (usedUrl === this.imageUrl) {
-      this.imageUrl$.next(this.getImageUrl(this.workspaceName, 'image'))
-    } else if (usedUrl === this.getImageUrl(this.workspaceName, 'image')) {
-      this.imageUrl$.next(this.getImageUrl(this.workspaceName, 'default'))
+    const workspaceName = this.workspaceName()
+    if (usedUrl === this.imageUrl()) {
+      this.imageUrl$.next(this.getImageUrl(this.workspaceName(), 'image'))
+    } else if (usedUrl === this.getImageUrl(workspaceName, 'image')) {
+      this.imageUrl$.next(this.getImageUrl(workspaceName, 'default'))
     }
   }
 
   public getImageUrl(workspaceName: string | undefined, prioType: string): string | undefined {
-    if (!prioType || !['logo', 'favicon'].includes(this.dataType ?? 'unknown')) return undefined
+    if (!prioType || !['logo', 'favicon'].includes(this.dataType() ?? 'unknown')) return undefined
     this.log('getImageUrl on prioType => ' + prioType)
 
     // if URL exist
-    if (['url'].includes(prioType) && this.imageUrl && this.imageUrl !== '') {
-      this.log('getImageUrl => ' + this.imageUrl)
-      return this.imageUrl
+    const imageUrl = this.imageUrl()
+    if (['url'].includes(prioType) && imageUrl && imageUrl !== '') {
+      this.log('getImageUrl => ' + imageUrl)
+      return imageUrl
     } else if (['url', 'image'].includes(prioType)) {
       this.log(
         'getImageUrl => ' + Utils.bffImageUrl(this.workspaceApi.configuration.basePath, workspaceName, RefType.Logo)
       )
       return Utils.bffImageUrl(this.workspaceApi.configuration.basePath, workspaceName, RefType.Logo)
-    } else if (['url', 'image', 'default'].includes(prioType) && this.useDefaultLogo && this.defaultImageUrl !== '') {
+    } else if (['url', 'image', 'default'].includes(prioType) && this.useDefaultLogo() && this.defaultImageUrl !== '') {
       // if user wants to have the default (as asset)
       return this.defaultImageUrl
     }
@@ -169,6 +183,6 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
   }
 
   private log(info: any) {
-    if (this.logEnabled === true) console.info('onecx-workspace-data: ' + (this.logPrefix ?? '') + ' => ', info)
+    if (this.logEnabled() === true) console.info('onecx-workspace-data: ' + (this.logPrefix() ?? '') + ' => ', info)
   }
 }

@@ -152,7 +152,6 @@ export class OneCXUserSidebarMenuComponent implements ocxRemoteComponent, ocxRem
       takeUntilDestroyed(this.destroyRef)
     )
   }
-
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }
