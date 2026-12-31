@@ -3,11 +3,11 @@ import {
   Component,
   DestroyRef,
   inject,
-  Input,
   OnChanges,
   OnInit,
   signal,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
@@ -102,7 +102,10 @@ export class WorkspaceSlotsComponent implements OnInit, OnChanges {
   private readonly wProductApi = inject(WorkspaceProductAPIService)
   private readonly translate = inject(TranslateService)
 
-  @Input() workspace!: Workspace | undefined
+  readonly workspace = input.required<
+    Workspace | undefined
+    // data
+  >()
 
   // data
   private readonly dataSubject$ = new BehaviorSubject<RowListGridData[]>([])
@@ -153,7 +156,7 @@ export class WorkspaceSlotsComponent implements OnInit, OnChanges {
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (this.workspace && changes['workspace']) {
+    if (this.workspace() && changes['workspace']) {
       this.loadData()
     }
   }
@@ -220,8 +223,9 @@ export class WorkspaceSlotsComponent implements OnInit, OnChanges {
 
   // get all products registered in the workspace
   private declareWorkspaceProducts(): void {
-    if (this.workspace) {
-      this.wProducts$ = this.wProductApi.getProductsByWorkspaceId({ id: this.workspace.id! }).pipe(
+    const workspace = this.workspace()
+    if (workspace) {
+      this.wProducts$ = this.wProductApi.getProductsByWorkspaceId({ id: workspace.id! }).pipe(
         map((products) => {
           const names = []
           for (const p of products) if (p.productName) names.push(p.productName)
@@ -243,35 +247,34 @@ export class WorkspaceSlotsComponent implements OnInit, OnChanges {
   // a) the good case: slot and assigned components still exist in product store
   // b) the bad case:  slot or assigned components are no longer available in the product store
   private declareWorkspaceSlots(): void {
-    if (this.workspace) {
-      this.wSlots$ = this.slotApi
-        .getSlotsForWorkspace({ id: this.workspace?.id } as GetSlotsForWorkspaceRequestParams)
-        .pipe(
-          map((res) => {
-            const wSlots: ExtendedSlot[] = []
-            if (res.slots)
-              // cases: a + b
-              for (const s of res.slots)
-                wSlots.push({
-                  ...s, // contains also the registered components
-                  productNames: [], // to be filled by matching with PS slots
-                  type: ['WORKSPACE'],
-                  psSlots: [],
-                  psComponents: [],
-                  // initial state...to be enriched later by product store slot states
-                  exists: false, // later set to true if exists in PS
-                  changes: false,
-                  undeployed: false,
-                  deprecated: false
-                } as ExtendedSlot)
-            return wSlots
-          }),
-          catchError((err) => {
-            this.exceptionKey.set('EXCEPTIONS.HTTP_STATUS_' + Utils.mapping_error_status(err.status) + '.SLOTS')
-            console.error('getSlotsForWorkspace', err)
-            return of([])
-          })
-        )
+    const workspace = this.workspace()
+    if (workspace) {
+      this.wSlots$ = this.slotApi.getSlotsForWorkspace({ id: workspace?.id } as GetSlotsForWorkspaceRequestParams).pipe(
+        map((res) => {
+          const wSlots: ExtendedSlot[] = []
+          if (res.slots)
+            // cases: a + b
+            for (const s of res.slots)
+              wSlots.push({
+                ...s, // contains also the registered components
+                productNames: [], // to be filled by matching with PS slots
+                type: ['WORKSPACE'],
+                psSlots: [],
+                psComponents: [],
+                // initial state...to be enriched later by product store slot states
+                exists: false, // later set to true if exists in PS
+                changes: false,
+                undeployed: false,
+                deprecated: false
+              } as ExtendedSlot)
+          return wSlots
+        }),
+        catchError((err) => {
+          this.exceptionKey.set('EXCEPTIONS.HTTP_STATUS_' + Utils.mapping_error_status(err.status) + '.SLOTS')
+          console.error('getSlotsForWorkspace', err)
+          return of([])
+        })
+      )
     }
   }
 

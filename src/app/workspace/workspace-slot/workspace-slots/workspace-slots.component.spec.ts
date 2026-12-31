@@ -8,6 +8,8 @@ import { RowListGridData } from '@onecx/angular-accelerator'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import {
   ProductAPIService,
   Workspace,
@@ -171,9 +173,11 @@ describe('WorkspaceSlotsComponent', () => {
   let component: WorkspaceSlotsComponent
   let fixture: ComponentFixture<WorkspaceSlotsComponent>
 
-  function initializeComponent(): void {
+  function initializeComponent(workspaceValue: Workspace | undefined = workspace): void {
     fixture = TestBed.createComponent(WorkspaceSlotsComponent)
     component = fixture.componentInstance
+    // workspace is a required input read in ngOnChanges: set it before the first change detection
+    fixture.componentRef.setInput('workspace', workspaceValue)
     fixture.detectChanges()
   }
 
@@ -203,6 +207,7 @@ describe('WorkspaceSlotsComponent', () => {
         provideTranslateTestingService({}),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTestNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
@@ -277,7 +282,6 @@ describe('WorkspaceSlotsComponent', () => {
 
   describe('on changes', () => {
     it('should load data onChanges', () => {
-      component.workspace = workspace
       spyOn(component, 'loadData')
 
       component.ngOnChanges({
@@ -293,7 +297,9 @@ describe('WorkspaceSlotsComponent', () => {
     })
 
     it('should not load data when workspace is undefined', () => {
-      component.workspace = undefined
+      // workspace is a required input: simulate the undefined case by re-setting it
+      // after the outer beforeEach already initialised the fixture with a workspace
+      fixture.componentRef.setInput('workspace', undefined)
       spyOn(component, 'loadData')
 
       component.ngOnChanges({
@@ -309,7 +315,6 @@ describe('WorkspaceSlotsComponent', () => {
     })
 
     it('should not load data when changes do not include workspace', () => {
-      component.workspace = workspace
       spyOn(component, 'loadData')
 
       component.ngOnChanges({})
@@ -327,10 +332,6 @@ describe('WorkspaceSlotsComponent', () => {
   })
 
   describe('loadData', () => {
-    beforeEach(() => {
-      component.workspace = workspace
-    })
-
     it('should load data - all successfull', fakeAsync(() => {
       wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of(wProducts))
       slotServiceSpy.getSlotsForWorkspace.and.returnValue(of({ slots: wSlots }))
@@ -934,10 +935,6 @@ describe('WorkspaceSlotsComponent', () => {
   })
 
   describe('getProductEndpointUrl', () => {
-    beforeEach(() => {
-      component.workspace = workspace
-    })
-
     it('should productEndpointExist - exist', (done) => {
       workspaceServiceSpy.getUrl.and.returnValue(of('/url'))
 
@@ -958,7 +955,6 @@ describe('WorkspaceSlotsComponent', () => {
       spyOn(console, 'error')
       workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(false))
       initializeComponent()
-      component.workspace = workspace
       const eu$ = component.getProductEndpointUrl$()
 
       eu$.subscribe({

@@ -21,6 +21,11 @@ describe('WorkspaceSlotDetailComponent', () => {
     fixture.detectChanges()
   }
 
+  /** set an input signal after the fixture was created */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
+  }
+
   const msgServiceSpy = jasmine.createSpyObj<PortalMessageService>('PortalMessageService', ['success', 'error'])
   const slotServiceSpy = { addOrUpdateSlot: jasmine.createSpy('addOrUpdateSlot').and.returnValue(of({})) }
   const mockUserService = {
@@ -85,7 +90,7 @@ describe('WorkspaceSlotDetailComponent', () => {
 
   describe('OnChanges', () => {
     it('should initialize component state when slot is provided', () => {
-      component.displayDialog = true
+      setInput('displayDialog', true)
       // products which using the slot
       const psSlots: PSSlot[] = [
         { name: 'slot1', pName: 'productB', pDisplayName: 'Product B' },
@@ -111,8 +116,8 @@ describe('WorkspaceSlotDetailComponent', () => {
           }
         ]
       }
-      component.slot = slot
-      component.psComponentsOrg = [
+      setInput('slot', slot)
+      setInput('psComponentsOrg', [
         {
           name: 'compA',
           appId: 'appId1',
@@ -149,17 +154,17 @@ describe('WorkspaceSlotDetailComponent', () => {
           undeployed: false,
           deprecated: false
         }
-      ]
-      component.wProductNames = ['productA', 'productB', 'productC']
+      ])
+      setInput('wProductNames', ['productA', 'productB', 'productC'])
 
       component.ngOnChanges()
 
-      expect(component.slot).toEqual(slot)
+      expect(component.slot()).toEqual(slot)
       expect(component.wComponentsOrg).toEqual(slot.psComponents)
     })
 
     it('should initialize component state when slot is provided, but slot is a lost slot', () => {
-      component.displayDialog = true
+      setInput('displayDialog', true)
       // products which using the slot
       const psSlots: PSSlot[] = [
         {
@@ -190,8 +195,8 @@ describe('WorkspaceSlotDetailComponent', () => {
         psSlots: psSlots,
         psComponents: psComponentsOrg
       }
-      component.slot = slot
-      component.psComponentsOrg = [
+      setInput('slot', slot)
+      setInput('psComponentsOrg', [
         {
           name: 'compA',
           appId: 'appId1',
@@ -228,12 +233,12 @@ describe('WorkspaceSlotDetailComponent', () => {
           undeployed: false,
           deprecated: false
         }
-      ]
-      component.wProductNames = ['productA', 'productB', 'productC']
+      ])
+      setInput('wProductNames', ['productA', 'productB', 'productC'])
 
       component.ngOnChanges()
 
-      expect(component.slot).toEqual(slot)
+      expect(component.slot()).toEqual(slot)
       expect(component.wComponentsOrg).toEqual(slot.psComponents)
       // this is the reduced set of components in alphabetical order (minus slot)
       expect(component.psComponents).toEqual([
@@ -291,14 +296,14 @@ describe('WorkspaceSlotDetailComponent', () => {
       ]
     }
     beforeEach(() => {
-      component.slot = slot
-      component.workspace_id = 'workspace1'
-      component.displayDialog = true
+      setInput('slot', slot)
+      setInput('workspace_id', 'workspace1')
+      setInput('displayDialog', true)
       component.ngOnChanges()
     })
 
     it('should emit detailClosed event with false if there is no change ', () => {
-      component.slot = undefined
+      setInput('slot', undefined)
       spyOn(component.detailClosed, 'emit')
 
       component.onClose()
@@ -311,7 +316,7 @@ describe('WorkspaceSlotDetailComponent', () => {
         ...slot,
         modificationCount: 1 // changed
       }
-      component.slot = slot2
+      setInput('slot', slot2)
       spyOn(component.detailClosed, 'emit')
 
       component.onClose()
@@ -342,8 +347,8 @@ describe('WorkspaceSlotDetailComponent', () => {
     })
 
     it('should set filter values to empty string when slot is provided', () => {
-      component.displayDialog = true
-      component.slot = {
+      setInput('displayDialog', true)
+      setInput('slot', {
         name: 'slot1',
         productNames: ['productB'],
         type: ['WORKSPACE'],
@@ -352,9 +357,9 @@ describe('WorkspaceSlotDetailComponent', () => {
         deprecated: false,
         psSlots: [],
         psComponents: [createComponent('compB', 'productB')]
-      }
-      component.psComponentsOrg = [createComponent('compA', 'productB'), createComponent('compB', 'productB')]
-      component.wProductNames = ['productB']
+      })
+      setInput('psComponentsOrg', [createComponent('compA', 'productB'), createComponent('compB', 'productB')])
+      setInput('wProductNames', ['productB'])
 
       component.ngOnChanges()
 
@@ -363,8 +368,8 @@ describe('WorkspaceSlotDetailComponent', () => {
     })
 
     it('should initialize filtered lists with all components when slot is provided', () => {
-      component.displayDialog = true
-      component.slot = {
+      setInput('displayDialog', true)
+      setInput('slot', {
         name: 'slot1',
         productNames: ['productB'],
         type: ['WORKSPACE'],
@@ -373,9 +378,9 @@ describe('WorkspaceSlotDetailComponent', () => {
         deprecated: false,
         psSlots: [],
         psComponents: [createComponent('compB', 'productB')]
-      }
-      component.psComponentsOrg = [createComponent('compA', 'productB'), createComponent('compB', 'productB')]
-      component.wProductNames = ['productB']
+      })
+      setInput('psComponentsOrg', [createComponent('compA', 'productB'), createComponent('compB', 'productB')])
+      setInput('wProductNames', ['productB'])
 
       component.ngOnChanges()
 
@@ -660,8 +665,8 @@ describe('WorkspaceSlotDetailComponent', () => {
 
   describe('Saving', () => {
     beforeEach(() => {
-      component.workspace_id = 'workspace1'
-      component.slot = {
+      setInput('workspace_id', 'workspace1')
+      setInput('slot', {
         name: 'slot1',
         productNames: ['productA'],
         type: ['WORKSPACE'],
@@ -680,7 +685,7 @@ describe('WorkspaceSlotDetailComponent', () => {
             deprecated: false
           }
         ]
-      }
+      })
       component.wComponentsOrg = [
         {
           productName: 'product1',
@@ -705,10 +710,11 @@ describe('WorkspaceSlotDetailComponent', () => {
       component.onSaveSlot(false)
 
       expect(slotServiceSpy.addOrUpdateSlot).toHaveBeenCalled()
-      if (component.slot) {
-        expect(component.slot.modificationCount).toBe(slotResponse.modificationCount)
-        expect(component.slot.modificationDate).toBe(slotResponse.modificationDate)
-        expect(component.slot.components).toEqual(slotResponse.components)
+      const slot = component.slot()
+      if (slot) {
+        expect(slot.modificationCount).toBe(slotResponse.modificationCount)
+        expect(slot.modificationDate).toBe(slotResponse.modificationDate)
+        expect(slot.components).toEqual(slotResponse.components)
       }
       expect(msgServiceSpy.success).toHaveBeenCalledWith({ summaryKey: 'ACTIONS.EDIT.SLOT_OK' })
     })
@@ -809,11 +815,11 @@ describe('WorkspaceSlotDetailComponent', () => {
     }
 
     beforeEach(() => {
-      component.workspace_id = 'workspace1'
+      setInput('workspace_id', 'workspace1')
     })
 
     it('should ignore saving if the target list has no or one component', () => {
-      component.slot = slot
+      setInput('slot', slot)
       component.filteredWComponents = [makeComponent('Component Name 1')]
       slotServiceSpy.addOrUpdateSlot.and.returnValue(of({}))
 
@@ -823,14 +829,14 @@ describe('WorkspaceSlotDetailComponent', () => {
     })
 
     it('should save the slot with the current target list if the target list has two or more components', () => {
-      component.slot = slot
+      setInput('slot', slot)
       component.filteredWComponents = [makeComponent('Component Name 1'), makeComponent('Component Name 2')]
       slotServiceSpy.addOrUpdateSlot.and.returnValue(of({}))
 
       component.onSaveSlot(true)
 
       expect(slotServiceSpy.addOrUpdateSlot).toHaveBeenCalledWith({
-        id: component.workspace_id,
+        id: component.workspace_id(),
         updateSlotRequest: {
           modificationCount: undefined,
           name: 'slot1',

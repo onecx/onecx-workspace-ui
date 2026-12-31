@@ -1,4 +1,5 @@
-@if (displayDialog && slot) {
+@let currentSlot = slot();
+@if (displayDialog() && currentSlot) {
   <p-dialog
     #dialog
     [visible]="true"
@@ -18,17 +19,17 @@
       tooltipPosition="top"
       tooltipEvent="hover"
     >
-      {{ slot.name }}
+      {{ currentSlot.name }}
     </div>
     <!-- display slot name on dialog content -->
     <span class="mt-1 mb-4 lg:hidden">
       <input
         pInputText
         type="text"
-        [style]="{ width: 2 + (slot.name?.length ?? 0) + 'ch' }"
+        [style]="{ width: 2 + (currentSlot.name?.length ?? 0) + 'ch' }"
         id="ws_slot_detail_item_slot_name"
         class="text-responsive"
-        [value]="slot.name"
+        [value]="currentSlot.name"
         [disabled]="true"
         [attr.aria-label]="'SLOT.NAME' | translate"
         [pTooltip]="'SLOT.NAME' | translate"
@@ -245,7 +246,7 @@
         </p-tabpanel>
 
         <p-tabpanel value="1">
-          @let productNames = slot.productNames;
+          @let productNames = currentSlot.productNames;
           @if (productNames) {
             <div [style]="{ 'min-width': '35rem', 'min-height': '7rem' }">
               @if (productNames.length === 0) {
@@ -261,7 +262,7 @@
                         <div [id]="'ws_slot_detail_product_' + i + '_name'" class="text-md max-w-30rem text-responsive">
                           {{ productName }}
                         </div>
-                        @if (slot.undeployed) {
+                        @if (currentSlot.undeployed) {
                           <div
                             [id]="'ws_slot_detail_product_' + i + '_undeployed'"
                             class="danger-action-text text-md pi pi-ban"
@@ -271,7 +272,7 @@
                             tooltipEvent="hover"
                           ></div>
                         }
-                        @if (slot.deprecated) {
+                        @if (currentSlot.deprecated) {
                           <div
                             [id]="'ws_slot_detail_product_' + i + '_deprecated'"
                             class="danger-action-text text-md pi pi-exclamation-circle"
