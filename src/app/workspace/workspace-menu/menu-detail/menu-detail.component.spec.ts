@@ -134,7 +134,7 @@ describe('MenuDetailComponent', () => {
 
   const msgServiceSpy = jasmine.createSpyObj<PortalMessageService>('PortalMessageService', ['success', 'error'])
   const wProductApiServiceSpy = {
-    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of({}))
+    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of([]))
   }
   const menuApiServiceSpy = {
     getMenuItemById: jasmine.createSpy('getMenuItemById').and.returnValue(of(mockMenuItems)),
@@ -202,7 +202,7 @@ describe('MenuDetailComponent', () => {
     menuApiServiceSpy.updateMenuItem.calls.reset()
     translateServiceSpy.get.calls.reset()
     // to spy data: refill with neutral data
-    wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of({}))
+    wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([]))
   })
 
   beforeEach(() => {

@@ -179,7 +179,7 @@ describe('WorkspaceSlotsComponent', () => {
 
   const msgServiceSpy = jasmine.createSpyObj<PortalMessageService>('PortalMessageService', ['success', 'error'])
   const wProductServiceSpy = {
-    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of({}))
+    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of([]))
   }
   const slotServiceSpy = {
     getSlotsForWorkspace: jasmine.createSpy('getSlotsForWorkspace').and.returnValue(of({}))
@@ -239,7 +239,7 @@ describe('WorkspaceSlotsComponent', () => {
     msgServiceSpy.success.calls.reset()
     msgServiceSpy.error.calls.reset()
     // to spy data: refill with neutral data
-    wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of({}))
+    wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of([]))
     slotServiceSpy.getSlotsForWorkspace.and.returnValue(of({}))
     productServiceSpy.searchAvailableProducts.and.returnValue(of({}))
   })

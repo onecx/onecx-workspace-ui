@@ -87,7 +87,7 @@ describe('WorkspacePropsComponent', () => {
     imageServiceSpy.getImage.and.returnValue(of({}))
     imageServiceSpy.deleteImage.and.returnValue(of({}))
     imageServiceSpy.uploadImage.and.returnValue(of({}))
-    wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of({}))
+    wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of([]))
   }
   // getPermissions() is the branch the *ocxIfPermission directive uses (it prefers it over
   // hasPermission). Grant WORKSPACE#EDIT so the template is shown without the
