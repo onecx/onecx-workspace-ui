@@ -178,8 +178,6 @@ export class OneCXUserAvatarMenuComponent implements ocxRemoteComponent, ocxRemo
     )
   }
 
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }

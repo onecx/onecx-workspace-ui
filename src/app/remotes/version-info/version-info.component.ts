@@ -32,8 +32,6 @@ export class OneCXVersionInfoComponent implements ocxRemoteComponent, ocxRemoteW
   private readonly appState = inject(AppStateService)
   public readonly config = inject(ConfigurationService)
 
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(rcConfig: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(rcConfig)
   }

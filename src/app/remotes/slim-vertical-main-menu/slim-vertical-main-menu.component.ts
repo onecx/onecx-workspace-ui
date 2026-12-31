@@ -89,8 +89,6 @@ export class OneCXSlimVerticalMainMenuComponent implements ocxRemoteWebcomponent
     this.userService.lang$.subscribe((lang) => this.translateService.use(lang))
   }
 
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(rcConfig: RemoteComponentConfig) {
     this.remoteComponentConfig.next(rcConfig)
     this.menuItemApiService.configuration = new Configuration({

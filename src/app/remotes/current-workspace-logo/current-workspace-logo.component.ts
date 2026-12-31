@@ -6,7 +6,9 @@ import {
   inject,
   Input,
   Output,
-  input
+  input,
+  effect,
+  untracked
 } from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -42,21 +44,11 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   readonly imageId = input<string>()
   readonly imageUrl = input<string>()
   readonly imageStyleClass = input<string>()
-  readonly useDefaultLogo = input(
-    false // used if logo loading failed
-  ) // used if logo loading failed
+  readonly useDefaultLogo = input(false)
   readonly logPrefix = input<string>()
   readonly logEnabled = input(false)
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
-  @Input()
-  get imageType(): RefType {
-    return this.imageType$.value
-  }
-  set imageType(value: RefType) {
-    this.imageType$.next(value)
-    this.updateImageUrl()
-  }
+  readonly imageType = input.required<RefType>()
+
   // TODO: Skipped for migration because:
   //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
@@ -71,9 +63,11 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   public defaultImageUrl: string | undefined = undefined
   public logoUrl: Partial<Record<RefType, string | undefined>> = {}
 
-  private readonly imageType$ = new BehaviorSubject<RefType>(RefType.Logo)
-
   constructor() {
+    effect(() => {
+      this.imageType()
+      untracked(() => this.updateImageUrl())
+    })
     this.appState.currentWorkspace$
       .asObservable()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -108,7 +102,7 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   }
 
   updateImageUrl(): void {
-    this.imageUrl$.next(this.getImageUrl(this.workspaceName, 'url', this.imageType))
+    this.imageUrl$.next(this.getImageUrl(this.workspaceName, 'url', this.imageType()))
   }
 
   ocxInitRemoteComponent(rcConfig: RemoteComponentConfig) {
@@ -131,7 +125,7 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
 
   // try next prio level depending on previous used URL
   public onImageLoadError(usedUrl: string): void {
-    const currentImageType = this.imageType$.value
+    const currentImageType = this.imageType()
 
     this.log('onImageLoadError using => ' + usedUrl)
     if (usedUrl === this.logoUrl[currentImageType]) {

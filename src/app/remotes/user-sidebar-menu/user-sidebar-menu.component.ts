@@ -152,9 +152,6 @@ export class OneCXUserSidebarMenuComponent implements ocxRemoteComponent, ocxRem
       takeUntilDestroyed(this.destroyRef)
     )
   }
-
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }

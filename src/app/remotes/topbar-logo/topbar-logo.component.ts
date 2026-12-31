@@ -68,8 +68,6 @@ export class OneCXTopbarLogoComponent implements ocxRemoteComponent, ocxRemoteWe
   ) // used if logo loading failed
   readonly logPrefix = input<string>()
   readonly logEnabled = input(false)
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }

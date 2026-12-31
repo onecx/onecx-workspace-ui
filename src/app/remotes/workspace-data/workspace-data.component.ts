@@ -61,10 +61,6 @@ export class OneCXWorkspaceDataComponent implements ocxRemoteComponent, ocxRemot
   // log
   readonly logPrefix = input<string>()
   readonly logEnabled = input(false)
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(rcConfig: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(rcConfig)
   }

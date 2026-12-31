@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { TestBed } from '@angular/core/testing'
+import { fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { TranslateService } from '@ngx-translate/core'
 import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs'
 
@@ -53,8 +53,10 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
   function setUp(inputs: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(OneCXCurrentWorkspaceLogoComponent)
     const component = fixture.componentInstance
+    // imageType is a required input: default it unless a test overrides it
+    const allInputs = { imageType: RefType.Logo, ...inputs }
     // input signals must be set before the first change detection
-    Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value))
+    Object.entries(allInputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value))
     // WorkspaceAPIService is providedIn 'any' - the component holds its own instance, so the
     // root-level provider is shadowed: point its BFF call at the shared spy instead
     ;(component as unknown as { workspaceApi: { getWorkspaceByName: unknown } }).workspaceApi.getWorkspaceByName =
@@ -186,10 +188,9 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
       })
 
       it('should maintain imageType context throughout fallback sequence', () => {
-        const { component } = setUp()
+        const { component } = setUp({ imageType: RefType.LogoSmall })
 
         component.workspaceName = workspace1.workspaceName
-        component.imageType = RefType.LogoSmall
         component.logoUrl[RefType.LogoSmall] = 'http://external/logo-small.png'
 
         const imageUrlSpy = spyOn(component.imageUrl$, 'next')
@@ -212,36 +213,44 @@ describe('OneCXCurrentWorkspaceLogoComponent', () => {
     })
   })
 
-  describe('imageType property', () => {
-    it('should trigger URL recalculation when imageType changes', () => {
-      const { component } = setUp()
+  describe('imageType input', () => {
+    it('should trigger URL recalculation when imageType changes', fakeAsync(() => {
+      const { fixture, component } = setUp()
       component.workspaceName = workspace1.workspaceName
       const imageUrlSpy = spyOn(component.imageUrl$, 'next')
 
-      component.imageType = RefType.LogoSmall
+      fixture.componentRef.setInput('imageType', RefType.LogoSmall)
+      // the effect() reacting to the input runs in the change detection cycle
+      fixture.detectChanges()
+      tick()
 
       expect(imageUrlSpy).toHaveBeenCalled()
-    })
+    }))
 
-    it('should invoke updateImageUrl method through setter', () => {
-      const { component } = setUp()
+    it('should invoke updateImageUrl method when imageType changes', fakeAsync(() => {
+      const { fixture, component } = setUp()
       component.workspaceName = workspace1.workspaceName
       const updateSpy = spyOn(component, 'updateImageUrl')
 
-      component.imageType = RefType.LogoSmall
+      fixture.componentRef.setInput('imageType', RefType.LogoSmall)
+      // the effect() reacting to the input runs in the change detection cycle
+      fixture.detectChanges()
+      tick()
 
       expect(updateSpy).toHaveBeenCalledTimes(1)
-    })
+    }))
 
-    it('should support switching between logo variants', () => {
-      const { component } = setUp()
+    it('should support switching between logo variants', fakeAsync(() => {
+      const { fixture, component } = setUp()
 
-      component.imageType = RefType.LogoSmall
-      expect(component.imageType).toBe(RefType.LogoSmall)
+      fixture.componentRef.setInput('imageType', RefType.LogoSmall)
+      fixture.detectChanges()
+      expect(component.imageType()).toBe(RefType.LogoSmall)
 
-      component.imageType = RefType.Logo
-      expect(component.imageType).toBe(RefType.Logo)
-    })
+      fixture.componentRef.setInput('imageType', RefType.Logo)
+      fixture.detectChanges()
+      expect(component.imageType()).toBe(RefType.Logo)
+    }))
   })
 
   describe('image URL resolving strategy', () => {
