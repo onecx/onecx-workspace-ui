@@ -206,6 +206,8 @@ describe('MenuComponent', () => {
 
     fixture = TestBed.createComponent(MenuComponent)
     component = fixture.componentInstance
+    // name is a required input read in ngOnInit: set it before the first change detection
+    fixture.componentRef.setInput('name', 'workspace-name')
     component.workspace = workspace
     fixture.detectChanges()
   })
@@ -215,14 +217,19 @@ describe('MenuComponent', () => {
       expect(component).toBeTruthy()
     })
 
-    it('should not load data on init when no workspace name is given', () => {
-      expect(component.workspaceName).toBeUndefined()
-      expect(workspaceApiSpy.getWorkspaceByName).not.toHaveBeenCalled()
+    it('should not load data when the name input is empty', () => {
+      // name is now a required input: ngOnInit only loads data for a truthy name
+      spyOn(component, 'loadAllData')
+      fixture.componentRef.setInput('name', '')
+
+      component.ngOnInit()
+
+      expect(component.loadAllData).not.toHaveBeenCalled()
     })
 
     it('should load data on init when a workspace name is given', () => {
       spyOn(component, 'loadAllData')
-      component.name = 'workspace-name'
+      fixture.componentRef.setInput('name', 'workspace-name')
 
       component.ngOnInit()
 
@@ -254,6 +261,7 @@ describe('MenuComponent', () => {
       mockUserService.hasPermission.and.returnValue(Promise.reject(new Error('perm failed')))
 
       const newFixture = TestBed.createComponent(MenuComponent)
+      newFixture.componentRef.setInput('name', 'workspace-name')
       newFixture.componentInstance.workspace = workspace
       newFixture.detectChanges()
       await new Promise((resolve) => setTimeout(resolve, 0))
@@ -277,6 +285,7 @@ describe('MenuComponent', () => {
       workspaceServiceSpy.getUrl.calls.reset()
 
       const newFixture = TestBed.createComponent(MenuComponent)
+      newFixture.componentRef.setInput('name', 'workspace-name')
       newFixture.componentInstance.workspace = workspace
       newFixture.detectChanges()
 

@@ -81,8 +81,8 @@ describe('MenuDeleteComponent', () => {
 
   describe('deletion', () => {
     it('should delete menu item', () => {
-      menuApiServiceSpy.deleteMenuItemById({ menuItemId: 'id' })
-      component.menuItemOrg = menuItemOrg
+      fixture.componentRef.setInput('menuItemOrg', menuItemOrg)
+      fixture.detectChanges()
 
       component.onMenuDelete()
 
@@ -90,7 +90,8 @@ describe('MenuDeleteComponent', () => {
     })
 
     it('should fall back to empty menu item id when no menuItemOrg is set', () => {
-      component.menuItemOrg = undefined
+      fixture.componentRef.setInput('menuItemOrg', undefined)
+      fixture.detectChanges()
 
       component.onMenuDelete()
 
@@ -102,7 +103,8 @@ describe('MenuDeleteComponent', () => {
       const errorResponse = { status: 400, statusText: 'Error on deleting a menu item' }
       menuApiServiceSpy.deleteMenuItemById.and.returnValue(throwError(() => errorResponse))
       spyOn(console, 'error')
-      component.menuItemOrg = menuItemOrg
+      fixture.componentRef.setInput('menuItemOrg', menuItemOrg)
+      fixture.detectChanges()
 
       component.onMenuDelete()
 

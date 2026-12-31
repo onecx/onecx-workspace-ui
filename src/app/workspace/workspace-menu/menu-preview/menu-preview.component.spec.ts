@@ -36,7 +36,13 @@ describe('MenuPreviewComponent', () => {
   function initTestComponent(): void {
     fixture = TestBed.createComponent(MenuPreviewComponent)
     component = fixture.componentInstance
+    fixture.componentRef.setInput('menuItems', [])
     fixture.detectChanges()
+  }
+
+  /** set input signals after the fixture was created (no re-render needed for logic-only tests) */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
   }
   // PrimeNG tags the "between nodes" drop-zone element with this class; used to simulate originalEvent.target
   function dropTarget(isBetweenNodes: boolean): HTMLElement {
@@ -115,8 +121,8 @@ describe('MenuPreviewComponent', () => {
   describe('ngOnChanges', () => {
     it('should set menuNodes onChanges if workspaceDetail & changes correct: langExists false', () => {
       stateServiceSpy.getState.and.returnValue(state)
-      component.displayDialog = true
-      component.menuItems = items
+      setInput('displayDialog', true)
+      setInput('menuItems', items)
 
       component.ngOnChanges({})
 
@@ -125,8 +131,8 @@ describe('MenuPreviewComponent', () => {
 
     it('should set menuNodes onChanges if workspaceDetail & changes correct: langExists true', () => {
       stateServiceSpy.getState.and.returnValue(state)
-      component.displayDialog = true
-      component.menuItems = items
+      setInput('displayDialog', true)
+      setInput('menuItems', items)
       component.languagesPreviewValue = 'lang'
 
       component.ngOnChanges({})
@@ -142,7 +148,7 @@ describe('MenuPreviewComponent', () => {
         { id: 'item2', modificationCount: 1, children: [] }
       ]
 
-      component.menuItems = [...items]
+      setInput('menuItems', [...items])
 
       menuApiService.updateMenuItemParent.and.returnValue(of({}))
       spyOn(component.reorderEmitter, 'emit')
@@ -176,7 +182,7 @@ describe('MenuPreviewComponent', () => {
       ]
       const parentItem: WorkspaceMenuItem = { id: 'parentItem', modificationCount: 1, children: [] }
 
-      component.menuItems = [...items]
+      setInput('menuItems', [...items])
       const event: TreeNodeDropEvent = {
         originalEvent: { target: dropTarget(true) } as unknown as DragEvent,
         index: 1,
@@ -206,7 +212,7 @@ describe('MenuPreviewComponent', () => {
         { id: 'item2', modificationCount: 1, children: [] }
       ]
 
-      component.menuItems = [...items]
+      setInput('menuItems', [...items])
       const errorResponse = { status: 400, statusText: 'Error on change parent' }
       const event = {
         dragNode: { key: 'draggedNodeId', parent: { key: 'oldParentNodeId' }, data: items[0] },
@@ -233,7 +239,7 @@ describe('MenuPreviewComponent', () => {
       { id: 'parentItem', modificationCount: 1 } // <-- keine children definiert
     ]
 
-    component.menuItems = [...items]
+    setInput('menuItems', [...items])
 
     menuApiService.updateMenuItemParent.and.returnValue(of(items[0]))
     spyOn(component.reorderEmitter, 'emit')
@@ -269,7 +275,7 @@ describe('MenuPreviewComponent', () => {
       { id: 'item2', modificationCount: 1, children: [] }
     ]
 
-    component.menuItems = [...items]
+    setInput('menuItems', [...items])
 
     menuApiService.updateMenuItemParent.and.returnValue(of(items[0]))
     spyOn(component.reorderEmitter, 'emit')
@@ -374,7 +380,7 @@ describe('MenuPreviewComponent', () => {
 
   it('should set languagePreviewValue and mapToTree onLanguagePreviewChange', () => {
     const lang = 'de'
-    component.menuItems = items
+    setInput('menuItems', items)
     const mockExpansionState: Map<string, boolean> = new Map<string, boolean>()
     stateServiceSpy.getState.and.returnValue({
       treeExpansionState: mockExpansionState,

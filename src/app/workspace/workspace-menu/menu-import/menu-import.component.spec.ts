@@ -64,6 +64,8 @@ describe('MenuImportComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MenuImportComponent)
     component = fixture.componentInstance
+    // workspaceName is a required input: set it before the first change detection
+    fixture.componentRef.setInput('workspaceName', 'wsName')
     fixture.detectChanges()
   })
 
@@ -144,7 +146,6 @@ describe('MenuImportComponent', () => {
     menuApiServiceSpy.importMenuByWorkspaceName.and.returnValue(of({}))
     spyOn(component.importEmitter, 'emit')
     spyOn(component, 'onClose')
-    component.workspaceName = 'wsName'
     component['menuItemStructure'] = menuSnapshot
 
     component.onImportMenuConfirmation()
@@ -159,7 +160,6 @@ describe('MenuImportComponent', () => {
     menuApiServiceSpy.importMenuByWorkspaceName.and.returnValue(throwError(() => errorResponse))
     spyOn(component.importEmitter, 'emit')
     spyOn(console, 'error')
-    component.workspaceName = 'wsName'
     component['menuItemStructure'] = menuSnapshot
 
     component.onImportMenuConfirmation()
