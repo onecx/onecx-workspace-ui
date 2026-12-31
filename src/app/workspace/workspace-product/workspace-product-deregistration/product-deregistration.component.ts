@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -21,8 +21,8 @@ import { TooltipModule } from 'primeng/tooltip'
 })
 export class ProductDeregistrationComponent {
   public readonly visible = input(false)
-  @Output() public closeDialog = new EventEmitter<void>()
-  @Output() public confirm = new EventEmitter<void>()
+  public readonly closeDialog = output<void>()
+  public readonly confirm = output<void>()
 
   public onClose(): void {
     this.closeDialog.emit()

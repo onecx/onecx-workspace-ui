@@ -2,8 +2,6 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  EventEmitter,
-  Output,
   OnDestroy,
   OnChanges,
   SimpleChanges,
@@ -12,7 +10,8 @@ import {
   viewChild,
   signal,
   computed,
-  input
+  input,
+  output
 } from '@angular/core'
 import { AsyncPipe, KeyValuePipe } from '@angular/common'
 import {
@@ -219,7 +218,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef)
 
   readonly workspace = input.required<Workspace | undefined>()
-  @Output() changed = new EventEmitter()
+  readonly changed = output()
 
   private readonly destroy$ = new Subject()
   // dialog

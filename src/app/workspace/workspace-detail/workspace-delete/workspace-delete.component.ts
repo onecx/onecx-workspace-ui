@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -18,8 +18,8 @@ import { Workspace } from 'src/app/shared/generated'
 export class WorkspaceDeleteComponent {
   readonly workspace = input<Workspace>()
   readonly workspaceDeleteVisible = input(false)
-  @Output() workspaceDeleteVisibleChange = new EventEmitter<boolean>()
-  @Output() confirmDelete = new EventEmitter<void>()
+  readonly workspaceDeleteVisibleChange = output<boolean>()
+  readonly confirmDelete = output<void>()
 
   public onClose() {
     this.workspaceDeleteVisibleChange.emit(false)

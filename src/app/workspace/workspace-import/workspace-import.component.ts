@@ -1,13 +1,12 @@
 import {
   Component,
   OnInit,
-  Output,
-  EventEmitter,
   inject,
   OnChanges,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  input
+  input,
+  output
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -76,7 +75,7 @@ export class WorkspaceImportComponent implements OnInit, OnChanges {
 
   readonly displayDialog = input(false)
   readonly resetDialog = input(true) // provoke the onChange
-  @Output() toggleImportDialogEvent = new EventEmitter<boolean>()
+  readonly toggleImportDialogEvent = output<boolean>()
 
   public themeCheckboxEnabled = false
   public isFormValid = true

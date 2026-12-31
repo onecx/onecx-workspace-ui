@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output, OnInit, ChangeDetectionStrategy, input } from '@angular/core'
+import { Component, inject, OnInit, ChangeDetectionStrategy, input, output } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -32,8 +32,8 @@ export class ConfirmComponent implements OnInit {
   public readonly importWorkspace = input<ImportWorkspace>()
   public readonly importResponse = input<object>()
 
-  @Output() public isLoading = new EventEmitter<boolean>(true)
-  @Output() public isFormValide = new EventEmitter<boolean>()
+  public readonly isLoading = output<boolean>()
+  public readonly isFormValide = output<boolean>()
 
   private workspaces: WorkspaceAbstract[] | undefined = undefined
   public workspaceNameExists = false

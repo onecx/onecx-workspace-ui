@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output, OnChanges, ChangeDetectionStrategy, input } from '@angular/core'
+import { Component, inject, OnChanges, ChangeDetectionStrategy, input, output } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -50,7 +50,7 @@ export class WorkspaceRoleDetailComponent implements OnChanges {
   readonly roles = input<Role[]>([])
   readonly changeMode = input<ChangeMode>('VIEW')
   readonly displayDialog = input(false)
-  @Output() dataChanged: EventEmitter<boolean> = new EventEmitter()
+  readonly dataChanged = output<boolean>()
 
   public dateFormat = 'M/d/yy, hh:mm:ss a'
   public formGroupRole: FormGroup

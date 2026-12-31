@@ -2,13 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  EventEmitter,
   inject,
   Input,
-  Output,
   input,
   effect,
-  untracked
+  untracked,
+  output
 } from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -49,13 +48,10 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   readonly logEnabled = input(false)
   readonly imageType = input.required<RefType>()
 
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }
-  // output
-  @Output() imageLoadingFailed = new EventEmitter<boolean>()
+  readonly imageLoadingFailed = output<boolean>()
 
   private readonly appState = inject(AppStateService)
   public workspaceName: string | undefined

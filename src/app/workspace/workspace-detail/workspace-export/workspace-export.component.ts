@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import FileSaver from 'file-saver'
@@ -26,7 +26,7 @@ export class WorkspaceExportComponent {
 
   readonly workspace = input.required<Workspace>()
   readonly workspaceExportVisible = input(false)
-  @Output() workspaceExportVisibleChange = new EventEmitter<boolean>()
+  readonly workspaceExportVisibleChange = output<boolean>()
 
   public exportMenu = true
 

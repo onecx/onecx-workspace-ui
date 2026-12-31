@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  inject,
-  OnInit,
-  Output
-} from '@angular/core'
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, output } from '@angular/core'
 import { HttpHeaders } from '@angular/common/http'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -24,7 +16,7 @@ export class ChooseFileComponent implements OnInit {
   private readonly translate = inject(TranslateService)
   private readonly cdr = inject(ChangeDetectorRef)
 
-  @Output() public importFileSelected = new EventEmitter<any>()
+  public readonly importFileSelected = output<any>()
 
   importWorkspace = null
 

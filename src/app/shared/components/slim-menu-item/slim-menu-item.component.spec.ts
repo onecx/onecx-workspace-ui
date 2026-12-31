@@ -35,8 +35,8 @@ describe('SlimMenuItemComponent', () => {
   })
 
   it('should have id', waitForAsync(async () => {
-    component.id = 'test_id'
-    component.item = {} as any
+    fixture.componentRef.setInput('id', 'test_id')
+    fixture.componentRef.setInput('item', {} as any)
     fixture.detectChanges()
 
     const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -45,7 +45,7 @@ describe('SlimMenuItemComponent', () => {
   }))
 
   it('should not display if item is undefined', waitForAsync(async () => {
-    component.item = undefined
+    fixture.componentRef.setInput('item', undefined)
     fixture.detectChanges()
 
     const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -54,9 +54,9 @@ describe('SlimMenuItemComponent', () => {
   }))
 
   it('should have active style when active is true', waitForAsync(async () => {
-    component.item = {
+    fixture.componentRef.setInput('item', {
       active: true
-    }
+    })
     fixture.detectChanges()
 
     const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -65,10 +65,10 @@ describe('SlimMenuItemComponent', () => {
   }))
 
   it('should have slim plus style when activeMode is SLIM_PLUS', waitForAsync(async () => {
-    component.activeMode = SlimMenuMode.SLIM_PLUS
-    component.item = {
+    fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM_PLUS)
+    fixture.componentRef.setInput('item', {
       active: false
-    }
+    })
     fixture.detectChanges()
 
     const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -78,15 +78,15 @@ describe('SlimMenuItemComponent', () => {
 
   describe('click()', () => {
     it('should click the anchor when an anchor is present', waitForAsync(async () => {
-      component.item = {
+      fixture.componentRef.setInput('item', {
         routerLink: '/route1',
         label: 'Menu Item 1',
         icon: 'pi pi-home',
         active: false,
         type: ItemType.ROUTER_LINK
-      }
-      component.activeMode = SlimMenuMode.SLIM
-      component.index = 0
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM)
+      fixture.componentRef.setInput('index', 0)
       fixture.detectChanges()
 
       const router = TestBed.inject(Router)
@@ -100,15 +100,15 @@ describe('SlimMenuItemComponent', () => {
 
     it('should click the button when no anchor is present', waitForAsync(async () => {
       const command = jasmine.createSpy('command')
-      component.item = {
+      fixture.componentRef.setInput('item', {
         command,
         label: 'Action Item',
         icon: 'pi pi-cog',
         active: false,
         type: ItemType.ACTION
-      }
-      component.activeMode = SlimMenuMode.SLIM
-      component.index = 0
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM)
+      fixture.componentRef.setInput('index', 0)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -120,15 +120,15 @@ describe('SlimMenuItemComponent', () => {
 
   describe('ROUTER_LINK', () => {
     it('should display anchor with icon only in SLIM mode', waitForAsync(async () => {
-      component.item = {
+      fixture.componentRef.setInput('item', {
         routerLink: '/route1',
         label: 'Menu Item 1',
         icon: 'pi pi-home',
         active: false,
         type: ItemType.ROUTER_LINK
-      }
-      component.activeMode = SlimMenuMode.SLIM
-      component.index = 0
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM)
+      fixture.componentRef.setInput('index', 0)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -144,15 +144,15 @@ describe('SlimMenuItemComponent', () => {
     }))
 
     it('should display anchor with icon and label in SLIM_PLUS mode', waitForAsync(async () => {
-      component.item = {
+      fixture.componentRef.setInput('item', {
         routerLink: '/route2',
         label: 'Menu Item 2',
         icon: 'pi pi-user',
         active: false,
         type: ItemType.ROUTER_LINK
-      }
-      component.activeMode = SlimMenuMode.SLIM_PLUS
-      component.index = 1
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM_PLUS)
+      fixture.componentRef.setInput('index', 1)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -170,15 +170,15 @@ describe('SlimMenuItemComponent', () => {
 
   describe('URL', () => {
     it('should display anchor with icon only in SLIM mode', waitForAsync(async () => {
-      component.item = {
+      fixture.componentRef.setInput('item', {
         url: 'https://example.com',
         label: 'External Link',
         icon: 'pi pi-external-link',
         active: false,
         type: ItemType.URL
-      }
-      component.activeMode = SlimMenuMode.SLIM
-      component.index = 2
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM)
+      fixture.componentRef.setInput('index', 2)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -194,15 +194,15 @@ describe('SlimMenuItemComponent', () => {
     }))
 
     it('should display anchor with icon and label in SLIM_PLUS mode', waitForAsync(async () => {
-      component.item = {
+      fixture.componentRef.setInput('item', {
         url: 'https://example.org',
         label: 'Another Link',
         icon: 'pi pi-globe',
         active: false,
         type: ItemType.URL
-      }
-      component.activeMode = SlimMenuMode.SLIM_PLUS
-      component.index = 3
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM_PLUS)
+      fixture.componentRef.setInput('index', 3)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -224,15 +224,15 @@ describe('SlimMenuItemComponent', () => {
         console.log('Slim menu action executed')
       }
       spyOn(console, 'log')
-      component.item = {
+      fixture.componentRef.setInput('item', {
         command: command,
         label: 'Action Item',
         icon: 'pi pi-cog',
         active: false,
         type: ItemType.ACTION
-      }
-      component.activeMode = SlimMenuMode.SLIM
-      component.index = 4
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM)
+      fixture.componentRef.setInput('index', 4)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
@@ -254,15 +254,15 @@ describe('SlimMenuItemComponent', () => {
         console.log('Slim menu another action executed')
       }
       spyOn(console, 'log')
-      component.item = {
+      fixture.componentRef.setInput('item', {
         command: command,
         label: 'Action Plus',
         icon: 'pi pi-wrench',
         active: false,
         type: ItemType.ACTION
-      }
-      component.activeMode = SlimMenuMode.SLIM_PLUS
-      component.index = 5
+      })
+      fixture.componentRef.setInput('activeMode', SlimMenuMode.SLIM_PLUS)
+      fixture.componentRef.setInput('index', 5)
       fixture.detectChanges()
 
       const slimItem = await TestbedHarnessEnvironment.harnessForFixture(fixture, SlimMenuItemHarness)
