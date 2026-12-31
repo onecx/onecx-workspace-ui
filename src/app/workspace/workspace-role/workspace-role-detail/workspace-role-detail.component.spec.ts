@@ -35,7 +35,7 @@ describe('WorkspaceRoleDetailComponent', () => {
   function initializeComponent(): void {
     fixture = TestBed.createComponent(WorkspaceRoleDetailComponent)
     component = fixture.componentInstance
-    component.workspace = workspace
+    fixture.componentRef.setInput('workspace', workspace)
     fixture.detectChanges()
   }
 
@@ -96,8 +96,8 @@ describe('WorkspaceRoleDetailComponent', () => {
   })
 
   it('fill formGroup fields with role values and disable it in VIEW mode', () => {
-    component.changeMode = 'VIEW'
-    component.role = wRole
+    fixture.componentRef.setInput('changeMode', 'VIEW')
+    fixture.componentRef.setInput('role', wRole)
 
     component.ngOnChanges()
 
@@ -107,8 +107,8 @@ describe('WorkspaceRoleDetailComponent', () => {
   })
 
   it('fill formGroup fields with role values and disable it in EDIT mode', () => {
-    component.changeMode = 'EDIT'
-    component.role = wRole
+    fixture.componentRef.setInput('changeMode', 'EDIT')
+    fixture.componentRef.setInput('role', wRole)
 
     component.ngOnChanges()
 
@@ -142,14 +142,14 @@ describe('WorkspaceRoleDetailComponent', () => {
         name: { value: 'role name' }
       }
     } as any
-    component.roles = [wRole]
-    component.changeMode = 'CREATE'
-    component.role = {
+    fixture.componentRef.setInput('roles', [wRole])
+    fixture.componentRef.setInput('changeMode', 'CREATE')
+    fixture.componentRef.setInput('role', {
       name: 'role name',
       isWorkspaceRole: false,
       isIamRole: false,
       origin: ['WORKSPACE']
-    }
+    })
 
     component.onSaveRole()
 
@@ -165,16 +165,16 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'role description' }
       }
     } as any
-    component.roles = [wRole]
-    component.changeMode = 'EDIT'
-    component.role = {
+    fixture.componentRef.setInput('roles', [wRole])
+    fixture.componentRef.setInput('changeMode', 'EDIT')
+    fixture.componentRef.setInput('role', {
       id: 'role id 2',
       name: 'role name',
       description: 'role descr',
       isWorkspaceRole: false,
       isIamRole: false,
       origin: ['WORKSPACE']
-    }
+    })
 
     component.onSaveRole()
 
@@ -189,8 +189,8 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'new description' }
       }
     } as any
-    component.roles = []
-    component.changeMode = 'CREATE'
+    fixture.componentRef.setInput('roles', [])
+    fixture.componentRef.setInput('changeMode', 'CREATE')
 
     component.onSaveRole()
 
@@ -206,14 +206,14 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'new description' }
       }
     } as any
-    component.roles = []
-    component.changeMode = 'CREATE'
-    component.workspace = {
+    fixture.componentRef.setInput('roles', [])
+    fixture.componentRef.setInput('changeMode', 'CREATE')
+    fixture.componentRef.setInput('workspace', {
       name: 'name',
       displayName: 'name',
       theme: 'theme',
       baseUrl: '/some/base/url'
-    }
+    })
 
     component.onSaveRole()
 
@@ -232,8 +232,8 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'new description' }
       }
     } as any
-    component.roles = []
-    component.changeMode = 'CREATE'
+    fixture.componentRef.setInput('roles', [])
+    fixture.componentRef.setInput('changeMode', 'CREATE')
 
     component.onSaveRole()
 
@@ -250,9 +250,9 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'updated description' }
       }
     } as any
-    component.roles = [wRole]
-    component.role = { ...wRole, id: 'role id' }
-    component.changeMode = 'EDIT'
+    fixture.componentRef.setInput('roles', [wRole])
+    fixture.componentRef.setInput('role', { ...wRole, id: 'role id' })
+    fixture.componentRef.setInput('changeMode', 'EDIT')
 
     component.onSaveRole()
 
@@ -268,16 +268,16 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'updated description' }
       }
     } as any
-    component.roles = [wRole]
-    component.role = { ...wRole, id: 'role id' }
-    component.changeMode = 'EDIT'
-    component.role = {
+    fixture.componentRef.setInput('roles', [wRole])
+    fixture.componentRef.setInput('role', { ...wRole, id: 'role id' })
+    fixture.componentRef.setInput('changeMode', 'EDIT')
+    fixture.componentRef.setInput('role', {
       name: 'name',
       description: 'role descr',
       isWorkspaceRole: false,
       isIamRole: false,
       origin: ['WORKSPACE']
-    }
+    })
 
     component.onSaveRole()
 
@@ -296,9 +296,9 @@ describe('WorkspaceRoleDetailComponent', () => {
         description: { value: 'updated description' }
       }
     } as any
-    component.roles = [wRole]
-    component.role = { ...wRole, id: 'role id' }
-    component.changeMode = 'EDIT'
+    fixture.componentRef.setInput('roles', [wRole])
+    fixture.componentRef.setInput('role', { ...wRole, id: 'role id' })
+    fixture.componentRef.setInput('changeMode', 'EDIT')
 
     component.onSaveRole()
 

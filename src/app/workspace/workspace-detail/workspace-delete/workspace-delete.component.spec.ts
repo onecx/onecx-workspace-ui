@@ -9,6 +9,10 @@ import { WorkspaceDeleteComponent } from './workspace-delete.component'
 describe('WorkspaceDeleteComponent', () => {
   let component: WorkspaceDeleteComponent
   let fixture: ComponentFixture<WorkspaceDeleteComponent>
+  /** set an input signal after the fixture was created */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
+  }
 
   const workspace: Workspace = {
     name: 'name',
@@ -36,7 +40,7 @@ describe('WorkspaceDeleteComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WorkspaceDeleteComponent)
     component = fixture.componentInstance
-    component.workspace = workspace
+    setInput('workspace', workspace)
     fixture.detectChanges()
   })
 

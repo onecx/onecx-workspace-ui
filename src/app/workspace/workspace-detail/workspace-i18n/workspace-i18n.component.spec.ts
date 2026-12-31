@@ -50,13 +50,17 @@ function makeChanges(partial: Partial<{ workspaceI18nVisible: boolean; propertyN
 describe('WorkspaceI18nComponent', () => {
   let component: WorkspaceI18nComponent
   let fixture: ComponentFixture<WorkspaceI18nComponent>
+  /** set an input signal after the fixture was created */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
+  }
 
   function initTestComponent(): void {
     fixture = TestBed.createComponent(WorkspaceI18nComponent)
     component = fixture.componentInstance
-    component.workspace = { ...workspace, i18n: { displayName: { de: 'WS Anzeigename', en: 'WS Display Name' } } }
-    component.propertyName = 'displayName'
-    component.workspaceI18nVisible = true
+    setInput('workspace', { ...workspace, i18n: { displayName: { de: 'WS Anzeigename', en: 'WS Display Name' } } })
+    setInput('propertyName', 'displayName')
+    setInput('workspaceI18nVisible', true)
     fixture.detectChanges()
     component.ngOnChanges(makeChanges({ workspaceI18nVisible: true }))
   }
@@ -107,8 +111,8 @@ describe('WorkspaceI18nComponent', () => {
     it('should have an empty form before dialog is opened', () => {
       fixture = TestBed.createComponent(WorkspaceI18nComponent)
       component = fixture.componentInstance
-      component.workspace = { ...workspace }
-      component.workspaceI18nVisible = false
+      setInput('workspace', { ...workspace })
+      setInput('workspaceI18nVisible', false)
       fixture.detectChanges()
 
       expect(component.translationsForm).toHaveSize(0)
@@ -129,7 +133,7 @@ describe('WorkspaceI18nComponent', () => {
     })
 
     it('should NOT init form when dialog is not visible', () => {
-      component.workspaceI18nVisible = false
+      setInput('workspaceI18nVisible', false)
       component.translationsForm.clear()
 
       component.ngOnChanges(makeChanges({ workspaceI18nVisible: false }))
@@ -138,7 +142,7 @@ describe('WorkspaceI18nComponent', () => {
     })
 
     it('should NOT init form when propertyName is not set', () => {
-      component.propertyName = undefined
+      setInput('propertyName', undefined)
       component.translationsForm.clear()
 
       component.ngOnChanges(makeChanges({ workspaceI18nVisible: true }))
@@ -147,7 +151,7 @@ describe('WorkspaceI18nComponent', () => {
     })
 
     it('should init with empty form when workspace has no i18n data for the property', () => {
-      component.workspace = { ...workspace, i18n: {} }
+      setInput('workspace', { ...workspace, i18n: {} })
 
       component.ngOnChanges(makeChanges({ workspaceI18nVisible: true }))
 
@@ -155,7 +159,7 @@ describe('WorkspaceI18nComponent', () => {
     })
 
     it('should init with empty form when workspace has no i18n at all', () => {
-      component.workspace = { ...workspace, i18n: undefined }
+      setInput('workspace', { ...workspace, i18n: undefined })
 
       component.ngOnChanges(makeChanges({ workspaceI18nVisible: true }))
 
@@ -214,7 +218,7 @@ describe('WorkspaceI18nComponent', () => {
     })
 
     it('should return all languages when no translations exist', () => {
-      component.workspace = { ...workspace, i18n: {} }
+      setInput('workspace', { ...workspace, i18n: {} })
       component.ngOnChanges(makeChanges({ workspaceI18nVisible: true }))
 
       expect(component.availableLanguages).toHaveSize(component.allLanguages.length)
@@ -344,19 +348,31 @@ describe('WorkspaceI18nComponent', () => {
       expect(component.workspaceI18nVisibleChange.emit).toHaveBeenCalledWith(false)
     })
 
+    it('should emit the updated server workspace on successful save', () => {
+      const serverWorkspace = { ...workspace, i18n: { displayName: { de: 'Neu' } }, modificationCount: 7 }
+      apiServiceSpy.updateWorkspace.and.returnValue(of(serverWorkspace))
+      spyOn(component.workspaceUpdated, 'emit')
+
+      component.onSave()
+
+      expect(component.workspaceUpdated.emit).toHaveBeenCalledWith(serverWorkspace)
+    })
+
     it('should create i18n object on workspace if it does not exist', () => {
-      component.workspace = { ...workspace, i18n: undefined }
+      setInput('workspace', { ...workspace, i18n: undefined })
       component.ngOnChanges(makeChanges({ workspaceI18nVisible: true }))
       component.newLanguage = 'fr'
       component.newValue = 'Nom'
       component.onAddLanguage()
-      const updatedWorkspace = { ...component.workspace, i18n: { displayName: { fr: 'Nom' } } }
+      const updatedWorkspace = { ...component.workspace(), i18n: { displayName: { fr: 'Nom' } } }
       apiServiceSpy.updateWorkspace.and.returnValue(of(updatedWorkspace))
 
       component.onSave()
 
-      expect(component.workspace.i18n).toBeTruthy()
-      expect(component.workspace).toBe(updatedWorkspace)
+      expect(component.workspace().i18n).toBeTruthy()
+      expect(apiServiceSpy.updateWorkspace).toHaveBeenCalledWith(
+        jasmine.objectContaining({ updateWorkspaceRequest: jasmine.objectContaining({ resource: updatedWorkspace }) })
+      )
       expect(apiServiceSpy.updateWorkspace).toHaveBeenCalled()
     })
 
@@ -369,7 +385,7 @@ describe('WorkspaceI18nComponent', () => {
     })
 
     it('should do nothing when propertyName is undefined', () => {
-      component.propertyName = undefined
+      setInput('propertyName', undefined)
 
       component.onSave()
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output, OnInit, ChangeDetectionStrategy } from '@angular/core'
+import { Component, EventEmitter, inject, Output, OnInit, ChangeDetectionStrategy, input } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -29,8 +29,8 @@ import { ImportWorkspace } from '../workspace-import.component'
 export class ConfirmComponent implements OnInit {
   private readonly workspaceApi = inject(WorkspaceAPIService)
 
-  @Input() public importWorkspace: ImportWorkspace | undefined
-  @Input() public importResponse: object | undefined
+  public readonly importWorkspace = input<ImportWorkspace>()
+  public readonly importResponse = input<object>()
 
   @Output() public isLoading = new EventEmitter<boolean>(true)
   @Output() public isFormValide = new EventEmitter<boolean>()
@@ -47,12 +47,13 @@ export class ConfirmComponent implements OnInit {
   public mandatory?: boolean
 
   public ngOnInit(): void {
-    if (this.importWorkspace) {
-      this.workspaceName = this.importWorkspace?.name
-      this.displayName = this.importWorkspace?.displayName
-      this.themeName = this.importWorkspace?.theme
-      this.mandatory = this.importWorkspace?.mandatory
-      this.baseUrl = this.importWorkspace?.baseUrl
+    const importWorkspace = this.importWorkspace()
+    if (importWorkspace) {
+      this.workspaceName = importWorkspace?.name
+      this.displayName = importWorkspace?.displayName
+      this.themeName = importWorkspace?.theme
+      this.mandatory = importWorkspace?.mandatory
+      this.baseUrl = importWorkspace?.baseUrl
       this.baseUrlIsMissing = this.baseUrl === undefined || this.baseUrl.length === 0
       this.fetchWorkspace()
     }

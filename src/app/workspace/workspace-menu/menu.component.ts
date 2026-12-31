@@ -3,10 +3,10 @@ import {
   inject,
   OnInit,
   OnDestroy,
-  Input,
   ChangeDetectionStrategy,
   DestroyRef,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  input
 } from '@angular/core'
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop'
 import { AsyncPipe, Location } from '@angular/common'
@@ -113,7 +113,9 @@ export class MenuComponent implements OnInit, OnDestroy {
   private readonly user = inject(UserService)
   private readonly cdr = inject(ChangeDetectorRef)
 
-  @Input() public name!: string // workspace name inherited from parent component (path parameter)
+  public readonly name = input.required<
+    string // workspace name inherited from parent component (path parameter)
+  >() // workspace name inherited from parent component (path parameter)
   public Object = Object
   public Utils = Utils
   private readonly destroy$ = new Subject()
@@ -136,7 +138,7 @@ export class MenuComponent implements OnInit, OnDestroy {
   public loadingRoles = false
   public exceptionKey: string | undefined = undefined
   public changeMode: ChangeMode = 'VIEW'
-  public displayDetailDialog = false
+  public displayDialog = false
   public displayDeleteDialog = false
   public displayMenuImport = false
   public displayMenuPreview = false
@@ -222,11 +224,11 @@ export class MenuComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
-    this.workspaceName = this.name
+    this.workspaceName = this.name()
     this.prepareTreeTableSwitchItems()
     this.prepareTreeNodeLabelSwitch()
     this.prepareActionButtons()
-    if (this.name) {
+    if (this.name()) {
       this.loadAllData()
     }
   }
@@ -403,7 +405,7 @@ export class MenuComponent implements OnInit, OnDestroy {
   // change visibility of menu item by click in tree
   public onToggleDisable(ev: any, item: WorkspaceMenuItem): void {
     ev.stopPropagation()
-    this.displayDetailDialog = false // prevent detail dialog activation
+    this.displayDialog = false // prevent detail dialog activation
     this.displayDeleteDialog = false
     this.menuApi
       .updateMenuItem({
@@ -504,12 +506,12 @@ export class MenuComponent implements OnInit, OnDestroy {
     if (item.id === undefined) return
     this.changeMode = this.myPermissions.includes('MENU#EDIT') ? 'EDIT' : 'VIEW'
     this.menuItem = item
-    this.displayDetailDialog = true
+    this.displayDialog = true
   }
   public onCreateMenu(parent?: WorkspaceMenuItem): void {
     this.changeMode = 'CREATE'
     this.menuItem = parent
-    this.displayDetailDialog = true
+    this.displayDialog = true
   }
   public onDeleteMenu($event: MouseEvent, item: WorkspaceMenuItem): void {
     $event.stopPropagation()
@@ -524,11 +526,11 @@ export class MenuComponent implements OnInit, OnDestroy {
         this.removeTreeNode(this.menuNodes, this.menuItem?.key)
         this.menuNodes = [...this.menuNodes] // refresh UI
       }
-      if (this.displayDetailDialog) {
+      if (this.displayDialog) {
         this.loadMenu(true)
       }
     }
-    this.displayDetailDialog = false
+    this.displayDialog = false
     this.displayDeleteDialog = false
     this.menuItem = undefined
   }

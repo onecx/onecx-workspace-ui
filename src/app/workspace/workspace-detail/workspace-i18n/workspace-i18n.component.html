@@ -1,7 +1,7 @@
-@if (workspaceI18nVisible) {
+@if (workspaceI18nVisible()) {
   <p-dialog
     [visible]="true"
-    (visibleChange)="workspaceI18nVisible = false"
+    (visibleChange)="onClose()"
     [header]="'DIALOG.I18N.HEADER' | translate"
     [modal]="true"
     [closable]="true"
@@ -19,7 +19,8 @@
           id="ws_detail_i18n_property_name"
           class="w-full text-responsive"
           readonly
-          [value]="propertyKey ? (propertyKey | translate) : ''"
+          disabled
+          [value]="propertyKey() ? (propertyKey() | translate) : ''"
           [attr.aria-label]="'DIALOG.I18N.PROPERTY_NAME' | translate"
           [pTooltip]="'DIALOG.I18N.PROPERTY_NAME' | translate"
           tooltipPosition="top"
@@ -36,7 +37,7 @@
           id="ws_detail_i18n_property_value"
           class="w-full text-responsive"
           readonly
-          [value]="getPropertyValue(workspace, propertyName)"
+          [value]="getPropertyValue(workspace(), propertyName())"
           [attr.aria-label]="'DIALOG.I18N.PROPERTY_VALUE' | translate"
           [pTooltip]="'DIALOG.I18N.PROPERTY_VALUE' | translate"
           tooltipPosition="top"

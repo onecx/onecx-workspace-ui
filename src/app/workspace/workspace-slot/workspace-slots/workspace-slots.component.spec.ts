@@ -8,6 +8,8 @@ import { RowListGridData } from '@onecx/angular-accelerator'
 import { PortalMessageService, UserService, WorkspaceService } from '@onecx/angular-integration-interface'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
+
 import {
   ProductAPIService,
   Workspace,
@@ -171,15 +173,41 @@ describe('WorkspaceSlotsComponent', () => {
   let component: WorkspaceSlotsComponent
   let fixture: ComponentFixture<WorkspaceSlotsComponent>
 
-  function initializeComponent(): void {
+  // The error-path tests below trigger intentional console.error logs in the component.
+  // spyOn(console, 'error') does NOT keep them out of the karma console: the logs are
+  // re-emitted through the original console.error after the spec ended (the component's
+  // async loadData chain settles late). Replace console.error for the whole suite and
+  // assert against the captured calls instead.
+  let consoleErrors: unknown[][] = []
+  const realConsoleError = console.error
+  beforeAll(() => {
+    console.error = (...args: unknown[]) => consoleErrors.push(args)
+  })
+  afterAll(() => {
+    console.error = realConsoleError
+  })
+
+  /** true if the captured console errors contain [key, err] */
+  function hasConsoleError(key: string, err: unknown): boolean {
+    return consoleErrors.some((a) => a[0] === key && a[1] === err)
+  }
+
+  /** true if any captured console error contains an Error instance */
+  function hasConsoleErrorInstance(): boolean {
+    return consoleErrors.some((a) => a.some((arg) => arg instanceof Error))
+  }
+
+  function initializeComponent(workspaceValue: Workspace | undefined = workspace): void {
     fixture = TestBed.createComponent(WorkspaceSlotsComponent)
     component = fixture.componentInstance
+    // workspace is a required input read in ngOnChanges: set it before the first change detection
+    fixture.componentRef.setInput('workspace', workspaceValue)
     fixture.detectChanges()
   }
 
   const msgServiceSpy = jasmine.createSpyObj<PortalMessageService>('PortalMessageService', ['success', 'error'])
   const wProductServiceSpy = {
-    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of({}))
+    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of([]))
   }
   const slotServiceSpy = {
     getSlotsForWorkspace: jasmine.createSpy('getSlotsForWorkspace').and.returnValue(of({}))
@@ -203,6 +231,7 @@ describe('WorkspaceSlotsComponent', () => {
         provideTranslateTestingService({}),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTestNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
@@ -228,6 +257,7 @@ describe('WorkspaceSlotsComponent', () => {
   }))
 
   beforeEach(() => {
+    consoleErrors = []
     // used by the endpoint check in the component's field initializer
     workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(true))
     initializeComponent()
@@ -239,7 +269,7 @@ describe('WorkspaceSlotsComponent', () => {
     msgServiceSpy.success.calls.reset()
     msgServiceSpy.error.calls.reset()
     // to spy data: refill with neutral data
-    wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of({}))
+    wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of([]))
     slotServiceSpy.getSlotsForWorkspace.and.returnValue(of({}))
     productServiceSpy.searchAvailableProducts.and.returnValue(of({}))
   })
@@ -262,13 +292,12 @@ describe('WorkspaceSlotsComponent', () => {
     })
 
     it('should log error when checking hasEditPermission rejects', fakeAsync(() => {
-      spyOn(console, 'error')
       mockUserService.hasPermission.and.returnValue(Promise.reject(new Error('perm failed')))
 
       component.ngOnInit()
       tick()
 
-      expect(console.error).toHaveBeenCalled()
+      expect(hasConsoleErrorInstance()).toBeTrue()
 
       // restore neutral behaviour for subsequent tests
       mockUserService.hasPermission.and.callFake((permission) => ['WORKSPACE_SLOT#EDIT'].includes(permission))
@@ -277,7 +306,6 @@ describe('WorkspaceSlotsComponent', () => {
 
   describe('on changes', () => {
     it('should load data onChanges', () => {
-      component.workspace = workspace
       spyOn(component, 'loadData')
 
       component.ngOnChanges({
@@ -293,7 +321,9 @@ describe('WorkspaceSlotsComponent', () => {
     })
 
     it('should not load data when workspace is undefined', () => {
-      component.workspace = undefined
+      // workspace is a required input: simulate the undefined case by re-setting it
+      // after the outer beforeEach already initialised the fixture with a workspace
+      fixture.componentRef.setInput('workspace', undefined)
       spyOn(component, 'loadData')
 
       component.ngOnChanges({
@@ -309,7 +339,6 @@ describe('WorkspaceSlotsComponent', () => {
     })
 
     it('should not load data when changes do not include workspace', () => {
-      component.workspace = workspace
       spyOn(component, 'loadData')
 
       component.ngOnChanges({})
@@ -327,10 +356,6 @@ describe('WorkspaceSlotsComponent', () => {
   })
 
   describe('loadData', () => {
-    beforeEach(() => {
-      component.workspace = workspace
-    })
-
     it('should load data - all successfull', fakeAsync(() => {
       wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of(wProducts))
       slotServiceSpy.getSlotsForWorkspace.and.returnValue(of({ slots: wSlots }))
@@ -349,12 +374,11 @@ describe('WorkspaceSlotsComponent', () => {
       wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(throwError(() => errorResponse))
       slotServiceSpy.getSlotsForWorkspace.and.returnValue(of({ slots: wSlots }))
       productServiceSpy.searchAvailableProducts.and.returnValue(of({ stream: psProducts }))
-      spyOn(console, 'error')
 
       component.loadData()
       tick()
 
-      expect(console.error).toHaveBeenCalledWith('getProductsByWorkspaceId', errorResponse)
+      expect(hasConsoleError('getProductsByWorkspaceId', errorResponse)).toBeTrue()
       expect(component.exceptionKey()).toBe('EXCEPTIONS.HTTP_STATUS_' + errorResponse.status + '.PRODUCTS')
       // the inner error is caught, the overall load still succeeds
       expect(component.data().length).toBeGreaterThan(0)
@@ -365,12 +389,11 @@ describe('WorkspaceSlotsComponent', () => {
       wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of(wProducts))
       slotServiceSpy.getSlotsForWorkspace.and.returnValue(throwError(() => errorResponse))
       productServiceSpy.searchAvailableProducts.and.returnValue(of({ stream: psProducts }))
-      spyOn(console, 'error')
 
       component.loadData()
       tick()
 
-      expect(console.error).toHaveBeenCalledWith('getSlotsForWorkspace', errorResponse)
+      expect(hasConsoleError('getSlotsForWorkspace', errorResponse)).toBeTrue()
       expect(component.exceptionKey()).toBe('EXCEPTIONS.HTTP_STATUS_' + errorResponse.status + '.SLOTS')
       // the inner error is caught, the overall load still succeeds
       expect(component.data().length).toBeGreaterThan(0)
@@ -381,13 +404,12 @@ describe('WorkspaceSlotsComponent', () => {
       wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of(wProducts))
       slotServiceSpy.getSlotsForWorkspace.and.returnValue(of({ slots: wSlots }))
       productServiceSpy.searchAvailableProducts.and.returnValue(throwError(() => errorResponse))
-      spyOn(console, 'error')
 
       component.loadData()
       tick()
 
       // this error is not caught locally: it fails the overall forkJoin
-      expect(console.error).toHaveBeenCalledWith('loadSlots', errorResponse)
+      expect(hasConsoleError('loadSlots', errorResponse)).toBeTrue()
       expect(component.exceptionKey()).toBe('EXCEPTIONS.HTTP_STATUS_0.SLOTS')
       expect(component.data()).toEqual([])
     }))
@@ -602,13 +624,12 @@ describe('WorkspaceSlotsComponent', () => {
     }))
 
     it('should log error when loadSlots rejects', fakeAsync(() => {
-      spyOn(console, 'error')
       spyOn(component as any, 'loadSlots').and.returnValue(Promise.reject(new Error('boom')))
 
       component.loadData()
       tick()
 
-      expect(console.error).toHaveBeenCalledWith(jasmine.any(Error))
+      expect(hasConsoleErrorInstance()).toBeTrue()
     }))
 
     it('should not set changes when slot component is found and has no state issues', fakeAsync(() => {
@@ -934,10 +955,6 @@ describe('WorkspaceSlotsComponent', () => {
   })
 
   describe('getProductEndpointUrl', () => {
-    beforeEach(() => {
-      component.workspace = workspace
-    })
-
     it('should productEndpointExist - exist', (done) => {
       workspaceServiceSpy.getUrl.and.returnValue(of('/url'))
 
@@ -955,10 +972,8 @@ describe('WorkspaceSlotsComponent', () => {
     })
 
     it('should productEndpointExist - not exist', (done) => {
-      spyOn(console, 'error')
       workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(false))
       initializeComponent()
-      component.workspace = workspace
       const eu$ = component.getProductEndpointUrl$()
 
       eu$.subscribe({

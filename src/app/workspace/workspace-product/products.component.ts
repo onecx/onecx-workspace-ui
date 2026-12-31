@@ -3,7 +3,6 @@ import {
   Component,
   inject,
   EventEmitter,
-  Input,
   Output,
   OnDestroy,
   OnChanges,
@@ -12,7 +11,8 @@ import {
   OnInit,
   viewChild,
   signal,
-  computed
+  computed,
+  input
 } from '@angular/core'
 import { AsyncPipe, KeyValuePipe } from '@angular/common'
 import {
@@ -218,7 +218,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   private readonly fb = inject(FormBuilder)
   private readonly cdr = inject(ChangeDetectorRef)
 
-  @Input() workspace!: Workspace | undefined
+  readonly workspace = input.required<Workspace | undefined>()
   @Output() changed = new EventEmitter()
 
   private readonly destroy$ = new Subject()
@@ -286,7 +286,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (this.workspace && changes['workspace']) {
+    if (this.workspace() && changes['workspace']) {
       this.loadData()
     }
   }
@@ -323,9 +323,10 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
   }
   private searchWProducts(): void {
     this.wpLoading = true
-    if (this.workspace?.id)
+    const workspace = this.workspace()
+    if (workspace?.id)
       this.wProducts$ = this.wProductApi
-        .getProductsByWorkspaceId({ id: this.workspace?.id })
+        .getProductsByWorkspaceId({ id: workspace?.id })
         .pipe(
           map((products) => {
             this.wProducts = []
@@ -351,8 +352,9 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
         .pipe(takeUntil(this.destroy$))
   }
   private searchWSlots(): void {
-    if (this.workspace?.id)
-      this.wSlots$ = this.slotApi.getSlotsForWorkspace({ id: this.workspace?.id }).pipe(
+    const workspace = this.workspace()
+    if (workspace?.id)
+      this.wSlots$ = this.slotApi.getSlotsForWorkspace({ id: workspace?.id }).pipe(
         map((response) => response.slots ?? []),
         catchError((err) => {
           this.exceptionKey = 'EXCEPTIONS.HTTP_STATUS_' + Utils.mapping_error_status(err.status) + '.PRODUCTS'
@@ -512,7 +514,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
    */
   private getWProduct(wProduct: ExtendedProduct): void {
     this.wProductApi
-      .getProductById({ id: this.workspace?.id, productId: wProduct.id } as GetProductByIdRequestParams)
+      .getProductById({ id: this.workspace()?.id, productId: wProduct.id } as GetProductByIdRequestParams)
       .subscribe({
         next: (data) => {
           const item = data as ExtendedProduct
@@ -648,7 +650,8 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
    * UI Event: SAVE
    */
   public onProductSave(): void {
-    if (this.workspace?.id && this.formGroup.valid && this.displayedDetailItem?.id) {
+    const workspace = this.workspace()
+    if (workspace?.id && this.formGroup.valid && this.displayedDetailItem?.id) {
       const changedProduct = { ...this.displayedDetailItem }
       changedProduct.displayName = this.formGroup.controls['displayName'].value
       changedProduct.baseUrl = this.formGroup.controls['baseUrl'].value
@@ -662,7 +665,7 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
       })
       this.wProductApi
         .updateProductById({
-          id: this.workspace?.id,
+          id: workspace?.id,
           productId: this.displayedDetailItem.id,
           updateProductRequest: {
             modificationCount: changedProduct.modificationCount,
@@ -763,10 +766,11 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
       // register modules only (ignore undeployed modules)
       const mfes =
         p.microfrontends?.filter((m: Microfrontend) => m.type === MicrofrontendType.Module && !m.undeployed) ?? []
-      if (this.workspace) {
+      const workspace = this.workspace()
+      if (workspace) {
         this.wProductApi
           .createProductInWorkspace({
-            id: this.workspace.id!,
+            id: workspace.id!,
             createProductRequest: {
               productName: p.productName,
               baseUrl: p.baseUrl,
@@ -830,9 +834,10 @@ export class WorkspaceProductComponent implements OnInit, OnChanges, OnDestroy {
     const itemCount = this.deregisterItems.length
     let successCounter = 0
     let errorCounter = 0
+    const workspace = this.workspace()
     for (const p of this.deregisterItems)
-      if (this.workspace?.id && p.id) {
-        this.wProductApi.deleteProductById({ id: this.workspace.id, productId: p.id }).subscribe({
+      if (workspace?.id && p.id) {
+        this.wProductApi.deleteProductById({ id: workspace.id, productId: p.id }).subscribe({
           next: () => {
             successCounter++
             // remove a non-existing product of adjust bucket

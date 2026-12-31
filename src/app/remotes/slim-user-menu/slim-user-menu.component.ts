@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, inject, Input } from '@angular/core'
-import { AsyncPipe, Location, NgClass } from '@angular/common'
+import { AsyncPipe, Location } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import {
@@ -44,7 +44,6 @@ import { SlimMenuItemComponent } from 'src/app/shared/components/slim-menu-item/
   standalone: true,
   imports: [
     AsyncPipe,
-    NgClass,
     AccordionModule,
     RippleModule,
     TooltipModule,

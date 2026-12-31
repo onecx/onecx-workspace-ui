@@ -339,16 +339,41 @@
         Displaying of some meta data: origin (workspace/products store), logo, state
       -->
       <ng-template #header>
-        <header class="w-full flex flex-row flex-wrap gap-2 justify-content-between align-items-center">
+        <header class="min-w-0 flex flex-row flex-nowrap gap-2 justify-content-between align-items-center">
           <!-- TITLEs -->
-          <div class="p-2 flex flex-column cursor-default">
-            <div class="font-semibold text-primary text-xl max-w-13rem lg:max-w-15rem text-responsive">
+          <div class="min-w-0 p-2 flex flex-column cursor-default">
+            <div
+              class="font-semibold text-primary text-xl text-responsive"
+              [attr.aria-label]="'PRODUCT.HEADER.DISPLAY_NAME' | translate"
+              [pTooltip]="'PRODUCT.HEADER.DISPLAY_NAME' | translate"
+              tooltipPosition="top"
+              tooltipEvent="hover"
+              role="note"
+            >
               {{ displayedDetailItem.displayName }}
             </div>
             <div class="flex flex-row column-gap-3">
               <div class="flex flex-column" role="note">
-                <div class="text-sm max-w-15rem text-responsive">{{ displayedDetailItem.productName }}</div>
-                <div class="text-sm max-w-15rem text-responsive">{{ displayedDetailItem.version }}</div>
+                <div
+                  class="text-sm max-w-15rem text-responsive"
+                  [attr.aria-label]="'PRODUCT.HEADER.PRODUCT_NAME' | translate"
+                  [pTooltip]="'PRODUCT.HEADER.PRODUCT_NAME' | translate"
+                  tooltipPosition="top"
+                  tooltipEvent="hover"
+                  role="note"
+                >
+                  {{ displayedDetailItem.productName }}
+                </div>
+                <div
+                  class="text-sm max-w-15rem text-responsive"
+                  [attr.aria-label]="'PRODUCT.HEADER.VERSION' | translate"
+                  [pTooltip]="'PRODUCT.HEADER.VERSION' | translate"
+                  tooltipPosition="top"
+                  tooltipEvent="hover"
+                  role="note"
+                >
+                  {{ displayedDetailItem.version }}
+                </div>
               </div>
               @if (displayedDetailItem.undeployed) {
                 <div
@@ -373,7 +398,7 @@
               }
             </div>
           </div>
-          <div class="flex flex-row column-gap-3">
+          <div class="flex-shrink-0 flex flex-row column-gap-3">
             <!-- IMAGE -->
             <div class="hidden xl:flex align-items-center">
               <div class="h-2rem md:h-3rem md:h-4rem" aria-hidden="true">
@@ -427,7 +452,7 @@
         </header>
       </ng-template>
 
-      <!-- 
+      <!--
         Product Config: Displaying and Editing
       -->
       <section

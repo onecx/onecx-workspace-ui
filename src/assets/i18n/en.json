@@ -514,7 +514,6 @@
       "WS_PRODUCTS.TOOLTIP": "List of registered Applications",
       "ITEM_VIEW.TITLE": "Display only titles",
       "ITEM_VIEW.TITLE_AND_PATH": "Display titles and paths",
-      "NUMBER_OF": "Number of Applications",
       "DEREGISTER": "Deregister Applications",
       "REGISTER_ONE": "Application registered",
       "REGISTER_ALL": "All Applications registered",
@@ -604,6 +603,11 @@
     "DESCRIPTION": "Description",
     "BASE_URL": "Application Base Path",
     "BASE_URL.TOOLTIP": "Base path for all Modules in the Application. Must be unique for all Applications in the Workspace.",
+    "HEADER": {
+      "DISPLAY_NAME": "Display name of the Application",
+      "PRODUCT_NAME": "Name of the Application (unique)",
+      "VERSION": "Version of the Application"
+    },
     "MFE": {
       "APP_ID": "UI Service ID",
       "APP_ID.TOOLTIP": "Unique ID of the specific UI service to be used.",

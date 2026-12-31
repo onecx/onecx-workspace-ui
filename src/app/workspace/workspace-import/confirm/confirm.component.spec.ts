@@ -73,7 +73,7 @@ describe('ConfirmComponent', () => {
 
     it('should call fetchWorkspace on init when a workspace is imported', () => {
       stubSearchWorkspaces(workspaces)
-      component.importWorkspace = { ...impWorkspace }
+      fixture.componentRef.setInput('importWorkspace', { ...impWorkspace })
       spyOn<any>(component, 'fetchWorkspace')
 
       component.ngOnInit()
@@ -83,7 +83,7 @@ describe('ConfirmComponent', () => {
 
     it('should reflect missing baseUrl on init', () => {
       stubSearchWorkspaces([])
-      component.importWorkspace = { ...impWorkspace, baseUrl: undefined }
+      fixture.componentRef.setInput('importWorkspace', { ...impWorkspace, baseUrl: undefined })
 
       component.ngOnInit()
 
@@ -94,7 +94,7 @@ describe('ConfirmComponent', () => {
     it('should set workspaceNameExists to true in checkWorkspaceUniqueness onInit', () => {
       stubSearchWorkspaces(workspaces)
 
-      component.importWorkspace = { ...impWorkspace, name: workspaces[0].name }
+      fixture.componentRef.setInput('importWorkspace', { ...impWorkspace, name: workspaces[0].name })
 
       component.ngOnInit()
 
@@ -103,7 +103,7 @@ describe('ConfirmComponent', () => {
 
     it('should set baseUrlExists to true in checkWorkspaceUniqueness onInit', () => {
       stubSearchWorkspaces(workspaces)
-      component.importWorkspace = { ...impWorkspace, baseUrl: workspaces[0].baseUrl }
+      fixture.componentRef.setInput('importWorkspace', { ...impWorkspace, baseUrl: workspaces[0].baseUrl })
 
       component.ngOnInit()
 

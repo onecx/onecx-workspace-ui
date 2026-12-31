@@ -35,10 +35,35 @@ describe('WorkspaceRolesComponent', () => {
   let component: WorkspaceRolesComponent
   let fixture: ComponentFixture<WorkspaceRolesComponent>
 
+  // The error-path tests below trigger intentional console.error logs in the component.
+  // spyOn(console, 'error') does NOT keep them out of the karma console: the logs are
+  // re-emitted through the original console.error after the spec ended (the component's
+  // async chains settle late). Replace console.error for the whole suite and assert
+  // against the captured calls instead.
+  let consoleErrors: unknown[][] = []
+  const realConsoleError = console.error
+  beforeAll(() => {
+    console.error = (...args: unknown[]) => consoleErrors.push(args)
+  })
+  afterAll(() => {
+    console.error = realConsoleError
+  })
+
+  /** true if the captured console errors contain [key, err] */
+  function hasConsoleError(key: string, err: unknown): boolean {
+    return consoleErrors.some((a) => a[0] === key && a[1] === err)
+  }
+
+  /** true if any captured console error contains an Error instance */
+  function hasConsoleErrorInstance(): boolean {
+    return consoleErrors.some((a) => a.some((arg) => arg instanceof Error))
+  }
+
   function initTestComponent(): void {
     fixture = TestBed.createComponent(WorkspaceRolesComponent)
     component = fixture.componentInstance
-    component.workspace = workspace
+    // workspace is a required input read in ngOnChanges: set it before the first change detection
+    fixture.componentRef.setInput('workspace', workspace)
     fixture.detectChanges()
   }
 
@@ -52,7 +77,11 @@ describe('WorkspaceRolesComponent', () => {
     searchAvailableRoles: jasmine.createSpy('searchAvailableRoles').and.returnValue(of({}))
   }
   const slotServiceSpy = {
-    isSomeComponentDefinedForSlot: jasmine.createSpy('isSomeComponentDefinedForSlot').and.returnValue(of(true))
+    isSomeComponentDefinedForSlot: jasmine.createSpy('isSomeComponentDefinedForSlot').and.returnValue(of(true)),
+    // <ocx-slot>'s ngOnInit calls getComponentsForSlot on the SLOT_SERVICE token;
+    // without it the rendered slot component throws "not a function"
+    getComponentsForSlot: jasmine.createSpy('getComponentsForSlot').and.returnValue(of([])),
+    init: jasmine.createSpy('init').and.returnValue(Promise.resolve())
   }
   const workspaceServiceSpy = jasmine.createSpyObj<WorkspaceService>('WorkspaceService', ['doesUrlExistFor', 'getUrl'])
   const mockUserService = {
@@ -95,6 +124,13 @@ describe('WorkspaceRolesComponent', () => {
     workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(true))
     initTestComponent()
 
+    // the fixture's first detectChanges fires ngOnChanges from the workspace input
+    // binding, which loads the roles; reset the flags so the per-test ngOnChanges
+    // (workspace change) triggers the load again
+    component.wRolesLoaded.set(false)
+    component.iamRolesLoaded.set(false)
+    consoleErrors = []
+
     // to spy data: reset
     slotServiceSpy.isSomeComponentDefinedForSlot.calls.reset()
     wRoleServiceSpy.searchWorkspaceRoles.calls.reset()
@@ -114,13 +150,12 @@ describe('WorkspaceRolesComponent', () => {
     })
 
     it('should log error when checking permissions rejects', fakeAsync(() => {
-      spyOn(console, 'error')
       mockUserService.hasPermission.and.returnValue(Promise.reject(new Error('perm failed')))
 
       component.ngOnInit()
       tick()
 
-      expect(console.error).toHaveBeenCalled()
+      expect(hasConsoleErrorInstance()).toBeTrue()
 
       // restore neutral behaviour for subsequent tests
       mockUserService.hasPermission.and.callFake((permission) =>
@@ -186,11 +221,10 @@ describe('WorkspaceRolesComponent', () => {
       wRoleServiceSpy.searchWorkspaceRoles.and.returnValue(throwError(() => errorResponse))
       const changes = { ['workspace']: { previousValue: 'ws0', currentValue: 'ws1', firstChange: true } }
       component.quickFilterValue = 'WORKSPACE'
-      spyOn(console, 'error')
 
       component.ngOnChanges(changes as unknown as SimpleChanges)
 
-      expect(console.error).toHaveBeenCalledWith('searchWorkspaceRoles', errorResponse)
+      expect(hasConsoleError('searchWorkspaceRoles', errorResponse)).toBeTrue()
       expect(component.exceptionKey()).toEqual('EXCEPTIONS.HTTP_STATUS_' + errorResponse.status + '.WS_ROLES')
     })
   })
@@ -316,12 +350,12 @@ describe('WorkspaceRolesComponent', () => {
     it('should create a role onAddRole', () => {
       wRoleServiceSpy.createWorkspaceRole.and.returnValue(of({ id: 'newRoleId' }))
       const mockEvent = new MouseEvent('click')
-      component.workspace = {
+      fixture.componentRef.setInput('workspace', {
         name: 'name',
         displayName: 'name',
         theme: 'theme',
         baseUrl: '/some/base/url'
-      }
+      })
 
       component.onAddRole(mockEvent, wRole)
 
@@ -332,12 +366,11 @@ describe('WorkspaceRolesComponent', () => {
       const errorResponse = { status: 400, statusText: 'Error on creating a workspace role' }
       wRoleServiceSpy.createWorkspaceRole.and.returnValue(throwError(() => errorResponse))
       const mockEvent = new MouseEvent('click')
-      spyOn(console, 'error')
 
       component.onAddRole(mockEvent, wRole)
 
       expect(msgServiceSpy.error).toHaveBeenCalledWith({ summaryKey: 'ACTIONS.CREATE.ROLE_NOK' })
-      expect(console.error).toHaveBeenCalledWith('createWorkspaceRole', errorResponse)
+      expect(hasConsoleError('createWorkspaceRole', errorResponse)).toBeTrue()
     })
 
     it('should set properties for creating a new role', () => {
@@ -596,10 +629,6 @@ describe('WorkspaceRolesComponent', () => {
   })
 
   describe('getPermisionEndpointUrl', () => {
-    beforeEach(() => {
-      component.workspace = workspace
-    })
-
     it('should permissionEndpointExist - exist', (done) => {
       workspaceServiceSpy.getUrl.and.returnValue(of('/url'))
 
@@ -617,7 +646,6 @@ describe('WorkspaceRolesComponent', () => {
     })
 
     it('should permissionEndpointExist - not exist', (done) => {
-      spyOn(console, 'error')
       workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(false))
       initTestComponent()
       const errorResponse = { status: 400, statusText: 'Error on check endpoint' }

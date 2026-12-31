@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, Input, OnChanges } from '@angular/core'
+import { ChangeDetectionStrategy, Component, OnChanges, input } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -31,9 +31,9 @@ export type WorkspaceInternFormControls = {
   templateUrl: './workspace-intern.component.html'
 })
 export class WorkspaceInternComponent implements OnChanges {
-  @Input() workspace: Workspace | undefined
-  @Input() editMode = false
-  @Input() dateFormat = 'M/d/yy, hh:mm:ss a'
+  readonly workspace = input<Workspace>()
+  readonly editMode = input(false)
+  readonly dateFormat = input('M/d/yy, hh:mm:ss a')
 
   public formGroup = new FormGroup<WorkspaceInternFormControls>({
     operator: new FormControl<boolean | null>(false),
@@ -44,24 +44,24 @@ export class WorkspaceInternComponent implements OnChanges {
   public ngOnChanges(): void {
     this.setFormData()
     this.formGroup.disable()
-    if (this.editMode) {
+    if (this.editMode()) {
       this.formGroup.controls['mandatory'].enable()
       this.formGroup.controls['disabled'].enable()
     }
   }
 
   private setFormData(): void {
-    if (this.workspace) {
-      this.formGroup.get('operator')?.setValue(this.workspace.operator ?? false)
-      this.formGroup.get('mandatory')?.setValue(this.workspace.mandatory ?? false)
-      this.formGroup.get('disabled')?.setValue(this.workspace.disabled ?? false)
+    const workspace = this.workspace()
+    if (workspace) {
+      this.formGroup.get('operator')?.setValue(workspace.operator ?? false)
+      this.formGroup.get('mandatory')?.setValue(workspace.mandatory ?? false)
+      this.formGroup.get('disabled')?.setValue(workspace.disabled ?? false)
     }
   }
 
   // returns the form values to be merged into the workspace, the input stays untouched
   public onSave(): Partial<Workspace> | undefined {
-    if (!this.workspace || !this.formGroup.valid) return undefined
-    this.editMode = false
+    if (!this.workspace() || !this.formGroup.valid) return undefined
     return {
       mandatory: this.formGroup.get('mandatory')?.value ?? false,
       disabled: this.formGroup.get('disabled')?.value ?? false

@@ -119,7 +119,7 @@
             class="h-full"
             icon="pi pi-lock"
             [disabled]="!permissionEndpointExist()"
-            [routerLink]="getPermisionEndpointUrl$(workspace?.name!) | async"
+            [routerLink]="getPermisionEndpointUrl$(workspace()?.name!) | async"
             [ariaLabel]="'ACTIONS.NAVIGATION.GOTO_WORKSPACE_PERMISSIONS' | translate"
             [pTooltip]="'ACTIONS.NAVIGATION.GOTO_WORKSPACE_PERMISSIONS' | translate"
             tooltipPosition="top"
@@ -258,11 +258,11 @@
 </div>
 
 <app-workspace-role-detail
-  [workspace]="workspace"
+  [workspace]="workspace()"
   [roles]="convertToRoles(rows)"
   [role]="role"
   [changeMode]="changeMode"
-  [displayDetailDialog]="showRoleDetailDialog"
+  [displayDialog]="showRoleDetailDialog"
   (dataChanged)="onRoleChanged($event)"
 ></app-workspace-role-detail>
 

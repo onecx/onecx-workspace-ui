@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core'
+import { Component, inject, OnInit, Output, EventEmitter, ChangeDetectionStrategy, input } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
@@ -53,7 +53,7 @@ import { Theme, ImportWorkspace } from '../workspace-import.component'
 export class PreviewComponent implements OnInit {
   private readonly slotService = inject(SlotService)
 
-  @Input() public importWorkspace: ImportWorkspace | undefined
+  public readonly importWorkspace = input<ImportWorkspace>()
   @Output() public isFormValide = new EventEmitter<boolean>()
 
   public formGroup: FormGroup
@@ -88,14 +88,15 @@ export class PreviewComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    if (this.importWorkspace) {
+    const importWorkspace = this.importWorkspace()
+    if (importWorkspace) {
       // extras
-      this.importTheme = this.importWorkspace.themeObject ?? {}
-      this.menuItems = this.mapToTreeNodes(this.importWorkspace.menuItems)
-      this.workspaceRoles = this.extractRoleNames(this.importWorkspace.roles)
-      this.workspaceProducts = this.extractProductNames(this.importWorkspace.products)
+      this.importTheme = importWorkspace.themeObject ?? {}
+      this.menuItems = this.mapToTreeNodes(importWorkspace.menuItems)
+      this.workspaceRoles = this.extractRoleNames(importWorkspace.roles)
+      this.workspaceProducts = this.extractProductNames(importWorkspace.products)
       //
-      this.fillForm(this.importWorkspace)
+      this.fillForm(importWorkspace)
       this.onModelChange()
     }
   }
@@ -114,12 +115,13 @@ export class PreviewComponent implements OnInit {
 
   // fired on each keyup/paste event => update workspace
   public onModelChange(): void {
-    if (this.importWorkspace) {
-      this.importWorkspace.displayName = this.formGroup.controls['displayName'].value
-      this.importWorkspace.name = this.formGroup.controls['name'].value
-      this.importWorkspace.theme = this.formGroup.controls['theme'].value
-      this.importWorkspace.baseUrl = this.formGroup.controls['baseUrl'].value
-      this.importWorkspace.mandatory = this.formGroup.controls['mandatory'].value
+    const importWorkspace = this.importWorkspace()
+    if (importWorkspace) {
+      importWorkspace.displayName = this.formGroup.controls['displayName'].value
+      importWorkspace.name = this.formGroup.controls['name'].value
+      importWorkspace.theme = this.formGroup.controls['theme'].value
+      importWorkspace.baseUrl = this.formGroup.controls['baseUrl'].value
+      importWorkspace.mandatory = this.formGroup.controls['mandatory'].value
     }
     this.isFormValide.emit(this.formGroup.valid)
   }

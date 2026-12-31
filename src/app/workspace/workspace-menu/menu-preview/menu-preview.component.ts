@@ -3,10 +3,10 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   Output,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
@@ -55,8 +55,8 @@ export class MenuPreviewComponent implements OnChanges {
   private readonly msgService = inject(PortalMessageService)
   private readonly menuApi = inject(MenuItemAPIService)
 
-  @Input() public menuItems!: WorkspaceMenuItem[]
-  @Input() public displayDialog = false
+  public readonly menuItems = input.required<WorkspaceMenuItem[]>()
+  public readonly displayDialog = input(false)
   @Output() public hideDialog = new EventEmitter()
   @Output() public reorderEmitter = new EventEmitter<boolean>()
 
@@ -80,8 +80,8 @@ export class MenuPreviewComponent implements OnChanges {
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (changes['menuItems'] || this.displayDialog) {
-      this.menuNodes = this.mapToTree(this.menuItems, this.languagesPreviewValue)
+    if (changes['menuItems'] || this.displayDialog()) {
+      this.menuNodes = this.mapToTree(this.menuItems(), this.languagesPreviewValue)
       // add dummy-node to root-level
       this.menuNodes.push({
         key: '__DUMMY__',
@@ -206,7 +206,7 @@ export class MenuPreviewComponent implements OnChanges {
       const menuItem = event.dragNode.data as WorkspaceMenuItem
       let targetPos = event.index ?? 0
 
-      const siblings = this.menuItems
+      const siblings = this.menuItems()
       const dragIndex = siblings.findIndex((item) => item.id === menuItem.id)
 
       let targetItem = event.dropNode.data as WorkspaceMenuItem
@@ -254,11 +254,11 @@ export class MenuPreviewComponent implements OnChanges {
       // set parent if existing
       if (dropNode.parent) {
         parentItemId = dropNode.parent.data.id
-        const parent = this.menuItems.find((item) => item.id === parentItemId)
+        const parent = this.menuItems().find((item) => item.id === parentItemId)
         targetPos = parent?.children?.length ?? 0
       } else {
         parentItemId = undefined
-        targetPos = this.menuItems.length
+        targetPos = this.menuItems().length
       }
     }
     return targetPos
@@ -280,7 +280,7 @@ export class MenuPreviewComponent implements OnChanges {
 
   public onLanguagesPreviewChange(lang: string) {
     this.languagesPreviewValue = lang
-    this.menuNodes = this.mapToTree(this.menuItems, this.languagesPreviewValue)
+    this.menuNodes = this.mapToTree(this.menuItems(), this.languagesPreviewValue)
   }
 
   public onClose() {

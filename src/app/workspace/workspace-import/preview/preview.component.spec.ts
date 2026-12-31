@@ -58,7 +58,8 @@ describe('PreviewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(PreviewComponent)
     component = fixture.componentInstance
-    component.importWorkspace = importWorkspace
+    // importWorkspace is an input read in ngOnInit: set it before the first change detection
+    fixture.componentRef.setInput('importWorkspace', importWorkspace)
     fixture.detectChanges()
   })
 
@@ -96,7 +97,7 @@ describe('PreviewComponent', () => {
 
       component.onModelChange()
 
-      expect(component.importWorkspace?.displayName).toEqual(newWorkspaceName)
+      expect(component.importWorkspace()?.displayName).toEqual(newWorkspaceName)
     })
 
     it('should toggle the mandatory checkbox and update the workspace', () => {
@@ -108,13 +109,14 @@ describe('PreviewComponent', () => {
       fixture.detectChanges()
 
       expect(component.formGroup.controls['mandatory'].value).toBeTrue()
-      expect(component.importWorkspace?.mandatory).toBeTrue()
+      const importWorkspaceValue = component.importWorkspace()
+      expect(importWorkspaceValue?.mandatory).toBeTrue()
 
       input.click()
       fixture.detectChanges()
 
       expect(component.formGroup.controls['mandatory'].value).toBeFalse()
-      expect(component.importWorkspace?.mandatory).toBeFalse()
+      expect(importWorkspaceValue?.mandatory).toBeFalse()
     })
   })
 
@@ -154,7 +156,7 @@ describe('PreviewComponent', () => {
     })
 
     it('should use a dummy theme (more a theroretical case)', () => {
-      component.importWorkspace = { ...importWorkspace, themeObject: undefined }
+      fixture.componentRef.setInput('importWorkspace', { ...importWorkspace, themeObject: undefined })
 
       component.ngOnInit()
 
@@ -177,7 +179,7 @@ describe('PreviewComponent', () => {
         homePage: '/welcome',
         menuItems: []
       }
-      component.importWorkspace = importWorkspace2
+      fixture.componentRef.setInput('importWorkspace', importWorkspace2)
       component.ngOnInit()
 
       expect(component).toBeTruthy()

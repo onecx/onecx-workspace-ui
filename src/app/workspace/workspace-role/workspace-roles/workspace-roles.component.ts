@@ -2,14 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  Input,
   SimpleChanges,
   OnChanges,
   OnDestroy,
   OnInit,
   inject,
   signal,
-  DestroyRef
+  DestroyRef,
+  input
 } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
@@ -91,7 +91,7 @@ export class WorkspaceRolesComponent implements OnInit, OnChanges, OnDestroy {
   private readonly translate = inject(TranslateService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() workspace!: Workspace | undefined
+  readonly workspace = input.required<Workspace | undefined>()
 
   // data
   private readonly dataSubject$ = new BehaviorSubject<RowListGridData[]>([])
@@ -158,7 +158,7 @@ export class WorkspaceRolesComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (this.workspace && changes['workspace']) {
+    if (this.workspace() && changes['workspace']) {
       this.prepareWorkspaceRoleSearch()
       this.searchRoles()
     }
@@ -208,7 +208,7 @@ export class WorkspaceRolesComponent implements OnInit, OnChanges, OnDestroy {
    */
   private prepareWorkspaceRoleSearch(): void {
     this.wRoles$ = this.wRoleApi
-      .searchWorkspaceRoles({ workspaceRoleSearchCriteria: { workspaceId: this.workspace?.id, pageSize: 1000 } })
+      .searchWorkspaceRoles({ workspaceRoleSearchCriteria: { workspaceId: this.workspace()?.id, pageSize: 1000 } })
       .pipe(
         map((result) => result.stream ?? []),
         catchError((err) => {
@@ -300,7 +300,7 @@ export class WorkspaceRolesComponent implements OnInit, OnChanges, OnDestroy {
     this.wRoleApi
       .createWorkspaceRole({
         createWorkspaceRoleRequest: {
-          workspaceId: this.workspace?.id ?? '',
+          workspaceId: this.workspace()?.id ?? '',
           name: role.name,
           description: role.description
         }

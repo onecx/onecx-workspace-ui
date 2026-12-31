@@ -1,9 +1,10 @@
-@if (displayDetailDialog && role) {
+@let currentRole = role();
+@if (displayDialog() && currentRole) {
   <p-dialog
     #dialog
     [visible]="true"
     (visibleChange)="onClose()"
-    [header]="'DIALOG.ROLE.HEADER.' + changeMode | translate"
+    [header]="'DIALOG.ROLE.HEADER.' + changeMode() | translate"
     [modal]="true"
     [closable]="true"
     [resizable]="false"
@@ -24,7 +25,7 @@
         >
           {{ 'DIALOG.MENU.TABS.DETAILS' | translate }}
         </p-tab>
-        @if (role.isWorkspaceRole) {
+        @if (currentRole.isWorkspaceRole) {
           <p-tab
             value="1"
             id="ws_role_detail_tab_intern"
@@ -84,7 +85,7 @@
                     id="ws_role_detail_intern_item_creation_date"
                     class="w-full sm:w-13rem text-responsive"
                     [disabled]="true"
-                    [value]="role ? (role.creationDate | date: dateFormat) : ''"
+                    [value]="currentRole ? (currentRole.creationDate | date: dateFormat) : ''"
                     [attr.aria-label]="'INTERNAL.CREATION_DATE' | translate"
                     [pTooltip]="'INTERNAL.TOOLTIPS.CREATION_DATE' | translate"
                     tooltipPosition="top"
@@ -100,7 +101,7 @@
                     type="text"
                     id="ws_role_detail_intern_item_creation-user"
                     class="w-full text-responsive"
-                    [value]="role.creationUser"
+                    [value]="currentRole.creationUser"
                     [disabled]="true"
                     [attr.aria-label]="'INTERNAL.CREATION_USER' | translate"
                     [pTooltip]="'INTERNAL.TOOLTIPS.CREATION_USER' | translate"
@@ -121,7 +122,7 @@
                     id="ws_role_detail_intern_item_modification_date"
                     class="w-full sm:w-13rem text-responsive"
                     [disabled]="true"
-                    [value]="role ? (role.modificationDate | date: dateFormat) : ''"
+                    [value]="currentRole ? (currentRole.modificationDate | date: dateFormat) : ''"
                     [attr.aria-label]="'INTERNAL.MODIFICATION_DATE' | translate"
                     [pTooltip]="'INTERNAL.TOOLTIPS.MODIFICATION_DATE' | translate"
                     tooltipPosition="top"
@@ -137,7 +138,7 @@
                     type="text"
                     id="ws_role_detail_intern_item_modification-user"
                     class="w-full text-responsive"
-                    [value]="role.modificationUser"
+                    [value]="currentRole.modificationUser"
                     [disabled]="true"
                     [attr.aria-label]="'INTERNAL.MODIFICATION_USER' | translate"
                     [pTooltip]="'INTERNAL.TOOLTIPS.MODIFICATION_USER' | translate"
@@ -155,19 +156,19 @@
       </p-tabpanels>
     </p-tabs>
 
-    @if (changeMode !== 'CREATE') {
+    @if (changeMode() !== 'CREATE') {
       <div class="mt-2">
-        @if (role.isIamRole && !role.isWorkspaceRole) {
+        @if (currentRole.isIamRole && !currentRole.isWorkspaceRole) {
           <p-message id="ws_role_create_info_inw" class="w-fit" severity="info">{{
             'DIALOG.ROLE.ORIGIN.IAM.VIEW' | translate
           }}</p-message>
         }
-        @if (!role.isIamRole && role.isWorkspaceRole) {
+        @if (!currentRole.isIamRole && currentRole.isWorkspaceRole) {
           <p-message id="ws_role_create_info_niw" class="w-fit" severity="info">{{
             'DIALOG.ROLE.ORIGIN.WORKSPACE.EDIT' | translate
           }}</p-message>
         }
-        @if (role.isIamRole && role.isWorkspaceRole) {
+        @if (currentRole.isIamRole && currentRole.isWorkspaceRole) {
           <p-message id="ws_role_create_info_iw" class="w-fit" severity="info">{{
             'DIALOG.ROLE.ORIGIN.IAM.WORKSPACE.EDIT' | translate
           }}</p-message>
@@ -177,7 +178,7 @@
 
     <ng-template #footer>
       <div class="flex flex-wrap column-gap-2 row-gap-1 justify-content-end">
-        @if (changeMode === 'VIEW') {
+        @if (changeMode() === 'VIEW') {
           <p-button
             id="ws_role_create_button_close"
             icon="pi pi-times"

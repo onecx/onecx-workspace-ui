@@ -603,6 +603,11 @@
     "DESCRIPTION": "Beschreibung",
     "BASE_URL": "Application Base Path",
     "BASE_URL.TOOLTIP": "Basispfad für alle Module der Applikation. Muss eindeutig sein über alle Applikationen im Workspace.",
+    "HEADER": {
+      "DISPLAY_NAME": "Anzeigename der Applikation",
+      "PRODUCT_NAME": "Name der Applikation (eindeutig)",
+      "VERSION": "Version der Applikation"
+    },
     "MFE": {
       "APP_ID": "UI Service ID",
       "APP_ID.TOOLTIP": "Eindeutige ID des spezifischen UI-Dienstes, der verwendet werden soll.",

@@ -53,6 +53,6 @@ describe('ProductDeregistrationComponent', () => {
   })
 
   it('should default to not visible', () => {
-    expect(component.visible).toBeFalse()
+    expect(component.visible()).toBeFalse()
   })
 })

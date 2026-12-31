@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -21,8 +21,8 @@ export class MenuDeleteComponent {
   private readonly menuApi = inject(MenuItemAPIService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() public menuItemOrg: WorkspaceMenuItem | undefined
-  @Input() public displayDialog = false
+  public readonly menuItemOrg = input<WorkspaceMenuItem>()
+  public readonly displayDialog = input(false)
   @Output() public displayDialogChange = new EventEmitter<boolean>()
   @Output() public dataChanged = new EventEmitter<boolean>()
 
@@ -37,8 +37,7 @@ export class MenuDeleteComponent {
    * DELETE
    */
   public onMenuDelete(): void {
-    this.displayDialog = false
-    this.menuApi.deleteMenuItemById({ menuItemId: this.menuItemOrg?.id ?? '' }).subscribe({
+    this.menuApi.deleteMenuItemById({ menuItemId: this.menuItemOrg()?.id ?? '' }).subscribe({
       next: () => {
         this.msgService.success({ summaryKey: 'ACTIONS.DELETE.MENU.MESSAGE.OK' })
         this.dataChanged.emit(true)

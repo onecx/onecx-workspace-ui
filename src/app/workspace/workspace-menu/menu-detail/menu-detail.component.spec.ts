@@ -134,7 +134,7 @@ describe('MenuDetailComponent', () => {
 
   const msgServiceSpy = jasmine.createSpyObj<PortalMessageService>('PortalMessageService', ['success', 'error'])
   const wProductApiServiceSpy = {
-    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of({}))
+    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of([]))
   }
   const menuApiServiceSpy = {
     getMenuItemById: jasmine.createSpy('getMenuItemById').and.returnValue(of(mockMenuItems)),
@@ -149,12 +149,17 @@ describe('MenuDetailComponent', () => {
     snapshot: mockActivatedRouteSnapshot as ActivatedRouteSnapshot
   }
 
-  function initTestComponent(displayDetailDialog = false): void {
+  function initTestComponent(displayDialog = false): void {
     fixture = TestBed.createComponent(MenuDetailComponent)
     component = fixture.componentInstance
-    component.workspaceId = 'workspaceId'
-    component.displayDetailDialog = displayDetailDialog
+    fixture.componentRef.setInput('workspaceId', 'workspaceId')
+    fixture.componentRef.setInput('displayDialog', displayDialog)
     fixture.detectChanges()
+  }
+
+  /** set input signals after the fixture was created (no re-render needed for logic-only tests) */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
   }
 
   beforeEach(async () => {
@@ -196,6 +201,8 @@ describe('MenuDetailComponent', () => {
     menuApiServiceSpy.createMenuItemForWorkspace.calls.reset()
     menuApiServiceSpy.updateMenuItem.calls.reset()
     translateServiceSpy.get.calls.reset()
+    // to spy data: refill with neutral data
+    wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([]))
   })
 
   beforeEach(() => {
@@ -209,10 +216,10 @@ describe('MenuDetailComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should init menuItem and set menuItemForm in create mode onChanges', () => {
-      component.changeMode = 'CREATE'
+      setInput('changeMode', 'CREATE')
       spyOn(component.menuItemForm, 'reset')
-      component.menuItemOrg = { id: 'menuItemId' }
-      component.displayDetailDialog = true
+      setInput('menuItemOrg', { id: 'menuItemId' })
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
 
@@ -222,9 +229,9 @@ describe('MenuDetailComponent', () => {
     })
 
     it('should init menuItem and set menuItemForm in create mode onChanges - no parent', () => {
-      component.changeMode = 'CREATE'
-      component.menuItemOrg = undefined
-      component.displayDetailDialog = true
+      setInput('changeMode', 'CREATE')
+      setInput('menuItemOrg', undefined)
+      setInput('displayDialog', true)
       spyOn(component, 'getMaxChildrenPosition')
 
       component.ngOnChanges()
@@ -256,9 +263,9 @@ describe('MenuDetailComponent', () => {
       const menuItem = { ...mockMenuItems[0], url: '/' }
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(menuItem))
       wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([product]))
-      component.changeMode = 'VIEW'
-      component.menuItemOrg = { id: menuItem.id }
-      component.displayDetailDialog = true
+      setInput('changeMode', 'VIEW')
+      setInput('menuItemOrg', { id: menuItem.id })
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
       await fixture.whenStable()
@@ -267,10 +274,10 @@ describe('MenuDetailComponent', () => {
     })
 
     it('should prepare mfe paths for menu items - empty product path', () => {
-      component.changeMode = 'VIEW'
-      component.workspaceId = 'wId'
-      component.displayDetailDialog = true
-      component.menuItems = mockMenuItems
+      setInput('changeMode', 'VIEW')
+      setInput('workspaceId', 'wId')
+      setInput('displayDialog', true)
+      setInput('menuItems', mockMenuItems)
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
       const mfe: Microfrontend = { id: 'id', appId: 'appId', basePath: '/mfePath' }
       const prod: Product = {
@@ -283,14 +290,14 @@ describe('MenuDetailComponent', () => {
 
       component.ngOnChanges()
 
-      expect(component.menuItems).toHaveSize(5)
+      expect(component.menuItems()).toHaveSize(5)
     })
 
     it('should prepare mfe paths for menu items - empty mfe path', () => {
-      component.changeMode = 'VIEW'
-      component.workspaceId = 'wId'
-      component.displayDetailDialog = true
-      component.menuItems = mockMenuItems
+      setInput('changeMode', 'VIEW')
+      setInput('workspaceId', 'wId')
+      setInput('displayDialog', true)
+      setInput('menuItems', mockMenuItems)
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
       const mfe: Microfrontend = { id: 'id', appId: 'appId', basePath: undefined }
       const prod: Product = {
@@ -303,14 +310,14 @@ describe('MenuDetailComponent', () => {
 
       component.ngOnChanges()
 
-      expect(component.menuItems?.length).toEqual(5)
+      expect(component.menuItems()?.length).toEqual(5)
     })
 
     it('should call getMenuItem in view mode onChanges and fetch undefined menuItem', () => {
       menuApiServiceSpy.getMenuItemById.and.returnValue(of(undefined))
-      component.changeMode = 'VIEW'
-      component.menuItemOrg = { id: 'menuItemId' }
-      component.displayDetailDialog = true
+      setInput('changeMode', 'VIEW')
+      setInput('menuItemOrg', { id: 'menuItemId' })
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
 
@@ -320,9 +327,9 @@ describe('MenuDetailComponent', () => {
     it('should call getMenuItem in view mode onChanges and catch error if api call fails', async () => {
       const errorResponse = { status: 400, statusText: 'Error on getting menu items' }
       menuApiServiceSpy.getMenuItemById.and.returnValue(throwError(() => errorResponse))
-      component.changeMode = 'VIEW'
-      component.menuItemOrg = { id: 'menuItemId' }
-      component.displayDetailDialog = true
+      setInput('changeMode', 'VIEW')
+      setInput('menuItemOrg', { id: 'menuItemId' })
+      setInput('displayDialog', true)
       spyOn(console, 'error')
 
       component.ngOnChanges()
@@ -336,8 +343,8 @@ describe('MenuDetailComponent', () => {
       const error = new Error('getMenuItem failed')
       spyOn(component as any, 'getMenuItem').and.returnValue(Promise.reject(error))
       const consoleErrorSpy = spyOn(console, 'error')
-      component.changeMode = 'VIEW'
-      component.displayDetailDialog = true
+      setInput('changeMode', 'VIEW')
+      setInput('displayDialog', true)
 
       component.ngOnChanges()
       await Promise.resolve()
@@ -357,10 +364,10 @@ describe('MenuDetailComponent', () => {
       it('should loadMfeUrls: with product display name', async () => {
         menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
         wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of([product]))
-        component.changeMode = 'VIEW'
-        component.menuItemOrg = { id: 'menuItemId' }
-        component.workspaceId = 'workspaceId'
-        component.displayDetailDialog = true
+        setInput('changeMode', 'VIEW')
+        setInput('menuItemOrg', { id: 'menuItemId' })
+        setInput('workspaceId', 'workspaceId')
+        setInput('displayDialog', true)
 
         component.ngOnChanges()
         await fixture.whenStable()
@@ -376,10 +383,10 @@ describe('MenuDetailComponent', () => {
         const errorResponse = { status: 400, statusText: 'Error on getting workspace products' }
         menuApiServiceSpy.getMenuItemById.and.returnValue(of(mockMenuItems[0]))
         wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(throwError(() => errorResponse))
-        component.changeMode = 'VIEW'
-        component.workspaceId = 'workspaceId'
-        component.menuItemOrg = { id: 'menuItemId' }
-        component.displayDetailDialog = true
+        setInput('changeMode', 'VIEW')
+        setInput('workspaceId', 'workspaceId')
+        setInput('menuItemOrg', { id: 'menuItemId' })
+        setInput('displayDialog', true)
         spyOn(console, 'error')
 
         component.ngOnChanges()
@@ -531,7 +538,7 @@ describe('MenuDetailComponent', () => {
         description: new FormControl('description')
       })
       component.menuItem = mockMenuItems[0]
-      component.changeMode = 'CREATE'
+      setInput('changeMode', 'CREATE')
       component.languagesDisplayed = [{ label: 'English', value: 'en', data: 'data' }]
 
       component.onMenuSave()
@@ -544,7 +551,7 @@ describe('MenuDetailComponent', () => {
       menuApiServiceSpy.createMenuItemForWorkspace.and.returnValue(throwError(() => errorResponse))
       component.menuItemForm = form
       component.menuItem = mockMenuItems[0]
-      component.changeMode = 'CREATE'
+      setInput('changeMode', 'CREATE')
       spyOn(console, 'error')
 
       component.onMenuSave()
@@ -559,9 +566,9 @@ describe('MenuDetailComponent', () => {
       menuApiServiceSpy.updateMenuItem.and.returnValue(of(mockMenuItems))
       component.menuItemForm = form
       component.menuItem = mockMenuItems[0]
-      component.menuItems = mockMenuItems
-      component.menuItemOrg = { id: 'id' }
-      component.changeMode = 'EDIT'
+      setInput('menuItems', mockMenuItems)
+      setInput('menuItemOrg', { id: 'id' })
+      setInput('changeMode', 'EDIT')
 
       component.onMenuSave()
 
@@ -574,8 +581,8 @@ describe('MenuDetailComponent', () => {
       spyOn(console, 'error')
       component.menuItemForm = form
       component.menuItem = mockMenuItems[0]
-      component.changeMode = 'EDIT'
-      component.menuItemOrg = { id: 'menuItemId' }
+      setInput('changeMode', 'EDIT')
+      setInput('menuItemOrg', { id: 'menuItemId' })
 
       component.onMenuSave()
 
@@ -744,7 +751,7 @@ describe('MenuDetailComponent', () => {
   describe('Closing dialog', () => {
     it('should emit false when onCloseDialog is called', () => {
       spyOn(component.dataChanged, 'emit')
-      component.menuItemOrg = mockMenuItems[0]
+      setInput('menuItemOrg', mockMenuItems[0])
 
       component.onCloseDialog()
 

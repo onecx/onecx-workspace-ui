@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, OnChanges } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnChanges, input } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -20,8 +20,8 @@ import { Workspace } from 'src/app/shared/generated'
 export class WorkspaceContactComponent implements OnChanges {
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() workspace: Workspace | undefined = undefined
-  @Input() editMode = false
+  readonly workspace = input<Workspace>()
+  readonly editMode = input(false)
 
   public contactForm: FormGroup
 
@@ -39,7 +39,7 @@ export class WorkspaceContactComponent implements OnChanges {
 
   public ngOnChanges(): void {
     this.fillForm()
-    if (this.editMode) {
+    if (this.editMode()) {
       this.contactForm.enable()
     } else {
       this.contactForm.disable()
@@ -47,12 +47,13 @@ export class WorkspaceContactComponent implements OnChanges {
   }
 
   private fillForm(): void {
-    if (this.workspace) {
+    const workspace = this.workspace()
+    if (workspace) {
       for (const key of Object.keys(this.contactForm.controls)) {
-        if (['street', 'streetNo', 'city', 'postalCode', 'country'].includes(key) && this.workspace?.address) {
-          this.contactForm.controls[key].setValue((this.workspace?.address as any)[key])
-        } else if ((this.workspace as any)[key]) {
-          this.contactForm.controls[key].setValue((this.workspace as any)[key])
+        if (['street', 'streetNo', 'city', 'postalCode', 'country'].includes(key) && workspace?.address) {
+          this.contactForm.controls[key].setValue((workspace?.address as any)[key])
+        } else if ((workspace as any)[key]) {
+          this.contactForm.controls[key].setValue((workspace as any)[key])
         }
       }
     }
@@ -60,7 +61,7 @@ export class WorkspaceContactComponent implements OnChanges {
 
   // returns the form values to be merged into the workspace, the input stays untouched
   public onSave(): Partial<Workspace> | undefined {
-    if (!this.workspace) return undefined
+    if (!this.workspace()) return undefined
     if (this.contactForm.valid) return this.getFormData()
     this.msgService.error({ summaryKey: 'VALIDATION.FORM_INVALID' })
     return undefined

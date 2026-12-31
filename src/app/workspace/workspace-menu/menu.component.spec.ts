@@ -206,6 +206,8 @@ describe('MenuComponent', () => {
 
     fixture = TestBed.createComponent(MenuComponent)
     component = fixture.componentInstance
+    // name is a required input read in ngOnInit: set it before the first change detection
+    fixture.componentRef.setInput('name', 'workspace-name')
     component.workspace = workspace
     fixture.detectChanges()
   })
@@ -215,14 +217,19 @@ describe('MenuComponent', () => {
       expect(component).toBeTruthy()
     })
 
-    it('should not load data on init when no workspace name is given', () => {
-      expect(component.workspaceName).toBeUndefined()
-      expect(workspaceApiSpy.getWorkspaceByName).not.toHaveBeenCalled()
+    it('should not load data when the name input is empty', () => {
+      // name is now a required input: ngOnInit only loads data for a truthy name
+      spyOn(component, 'loadAllData')
+      fixture.componentRef.setInput('name', '')
+
+      component.ngOnInit()
+
+      expect(component.loadAllData).not.toHaveBeenCalled()
     })
 
     it('should load data on init when a workspace name is given', () => {
       spyOn(component, 'loadAllData')
-      component.name = 'workspace-name'
+      fixture.componentRef.setInput('name', 'workspace-name')
 
       component.ngOnInit()
 
@@ -254,6 +261,7 @@ describe('MenuComponent', () => {
       mockUserService.hasPermission.and.returnValue(Promise.reject(new Error('perm failed')))
 
       const newFixture = TestBed.createComponent(MenuComponent)
+      newFixture.componentRef.setInput('name', 'workspace-name')
       newFixture.componentInstance.workspace = workspace
       newFixture.detectChanges()
       await new Promise((resolve) => setTimeout(resolve, 0))
@@ -277,6 +285,7 @@ describe('MenuComponent', () => {
       workspaceServiceSpy.getUrl.calls.reset()
 
       const newFixture = TestBed.createComponent(MenuComponent)
+      newFixture.componentRef.setInput('name', 'workspace-name')
       newFixture.componentInstance.workspace = workspace
       newFixture.detectChanges()
 
@@ -450,7 +459,7 @@ describe('MenuComponent', () => {
       component.onToggleDisable(event, mockMenuItems[0])
 
       expect(event.stopPropagation).toHaveBeenCalled()
-      expect(component.displayDetailDialog).toBe(false)
+      expect(component.displayDialog).toBe(false)
       expect(component.displayDeleteDialog).toBe(false)
       expect(mockMenuItems[0].disabled).toBe(true)
       expect(mockMenuItems[0].modificationCount).toBe(updatedItem.modificationCount)
@@ -614,7 +623,7 @@ describe('MenuComponent', () => {
    * CREATE + EDIT + DELETE
    */
 
-  it('should displayDetailDialog and change mode onGoToDetails: edit permission', async () => {
+  it('should displayDialog and change mode onGoToDetails: edit permission', async () => {
     const event: MouseEvent = new MouseEvent('type')
     const item = {
       id: 'id1'
@@ -624,12 +633,12 @@ describe('MenuComponent', () => {
 
     component.onGotoDetails(event, item)
 
-    expect(component.displayDetailDialog).toBeTrue()
+    expect(component.displayDialog).toBeTrue()
     expect(component.changeMode).toBe('EDIT')
     expect(component.menuItem).toBe(item)
   })
 
-  it('should displayDetailDialog and change mode onGoToDetails: no edit permission', () => {
+  it('should displayDialog and change mode onGoToDetails: no edit permission', () => {
     const event: MouseEvent = new MouseEvent('type')
     const item = {
       id: 'id1'
@@ -638,11 +647,11 @@ describe('MenuComponent', () => {
 
     component.onGotoDetails(event, item)
 
-    expect(component.displayDetailDialog).toBeTrue()
+    expect(component.displayDialog).toBeTrue()
     expect(component.changeMode).toBe('VIEW')
   })
 
-  it('should not displayDetailDialog: no item id', () => {
+  it('should not displayDialog: no item id', () => {
     const event: MouseEvent = new MouseEvent('type')
     const item = {
       name: 'name'
@@ -650,7 +659,7 @@ describe('MenuComponent', () => {
 
     component.onGotoDetails(event, item)
 
-    expect(component.displayDetailDialog).toBeFalse()
+    expect(component.displayDialog).toBeFalse()
   })
 
   describe('create menu item', () => {
@@ -660,7 +669,7 @@ describe('MenuComponent', () => {
 
       expect(component.changeMode).toEqual('CREATE')
       expect(component.menuItem).toEqual(mockParent)
-      expect(component.displayDetailDialog).toBeTrue()
+      expect(component.displayDialog).toBeTrue()
     })
 
     it('should handle onCreateMenu correctly: without parent', () => {
@@ -668,7 +677,7 @@ describe('MenuComponent', () => {
 
       expect(component.changeMode).toEqual('CREATE')
       expect(component.menuItem).toBeUndefined()
-      expect(component.displayDetailDialog).toBeTrue()
+      expect(component.displayDialog).toBeTrue()
     })
   })
 
@@ -712,7 +721,7 @@ describe('MenuComponent', () => {
 
     it('should loadMenu if detail displayed onMenuItemChanged', () => {
       component.displayDeleteDialog = false
-      component.displayDetailDialog = true
+      component.displayDialog = true
       spyOn(component, 'loadMenu')
 
       component.onMenuItemChanged(true)
@@ -723,7 +732,7 @@ describe('MenuComponent', () => {
     it('should set correct values if nothing changed onMenuItemChanged', () => {
       component.onMenuItemChanged(false)
 
-      expect(component.displayDetailDialog).toBeFalse()
+      expect(component.displayDialog).toBeFalse()
       expect(component.displayDeleteDialog).toBeFalse()
       expect(component.menuItem).toBeUndefined()
     })

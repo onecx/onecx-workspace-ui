@@ -1,12 +1,12 @@
 import {
   Component,
   EventEmitter,
-  Input,
   Output,
   OnChanges,
   inject,
   OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  input
 } from '@angular/core'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -55,12 +55,12 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
   private readonly translate = inject(TranslateService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() slot: ExtendedSlot | undefined // displayed slot
-  @Input() workspace_id!: string // only id is needed for API calls
-  @Input() psComponentsOrg: ExtendedComponent[] = [] // all PS components
-  @Input() wProductNames: string[] = [] // names of all products registered in workspace
-  @Input() changeMode: ChangeMode = 'VIEW'
-  @Input() displayDialog = false
+  readonly slot = input<ExtendedSlot>() // displayed slot
+  readonly workspace_id = input.required<string>() // only id is needed for API calls
+  readonly psComponentsOrg = input<ExtendedComponent[]>([]) // all PS components
+  readonly wProductNames = input<string[]>([]) // names of all products registered in workspace
+  readonly changeMode = input<ChangeMode>('VIEW')
+  readonly displayDialog = input(false)
   @Output() detailClosed: EventEmitter<boolean> = new EventEmitter()
 
   public dateFormat: string
@@ -89,15 +89,16 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
     }
   }
   public ngOnChanges(): void {
-    if (this.displayDialog && this.slot) {
-      this.slotOrg = { ...this.slot } // to be able to restore and compare
+    const slot = this.slot()
+    if (this.displayDialog() && slot) {
+      this.slotOrg = { ...slot } // to be able to restore and compare
       this.wComponentsOrg = []
       this.psComponents = []
-      if (this.slot.psComponents) this.wComponentsOrg = [...this.slot.psComponents]
+      if (slot.psComponents) this.wComponentsOrg = [...slot.psComponents]
       this.collectPsComponents()
-      if (this.slot.psSlots) this.slot.psSlots.sort(this.sortProducts)
-      if (this.slot.productNames) this.slot.productNames.sort((a, b) => a.toUpperCase().localeCompare(b.toUpperCase()))
-      this.selectedTabIndex = this.slot.productNames?.length === 0 ? '1' : '0'
+      if (slot.psSlots) slot.psSlots.sort(this.sortProducts)
+      if (slot.productNames) slot.productNames.sort((a, b) => a.toUpperCase().localeCompare(b.toUpperCase()))
+      this.selectedTabIndex = slot.productNames?.length === 0 ? '1' : '0'
       // init filter values and filtered component lists
       this.sourceFilterValue = undefined
       this.targetFilterValue = undefined
@@ -109,13 +110,13 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
 
   // Collect available but not yet registered components from product store
   private collectPsComponents() {
-    for (const psComp of this.psComponentsOrg)
+    for (const psComp of this.psComponentsOrg())
       if (
         !this.wComponentsOrg.some(
           (wc) => wc.productName === psComp.productName && wc.appId === psComp.appId && wc.name === psComp.name
         )
       )
-        if (this.wProductNames.includes(psComp.productName))
+        if (this.wProductNames().includes(psComp.productName))
           // registered products only
           this.psComponents.push(psComp)
     if (this.psComponents) this.psComponents.sort(this.sortComponents)
@@ -133,8 +134,9 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
   }
 
   public onClose(): void {
-    if (this.slot) {
-      this.detailClosed.emit(this.slotOrg?.modificationCount !== this.slot?.modificationCount)
+    const slot = this.slot()
+    if (slot) {
+      this.detailClosed.emit(this.slotOrg?.modificationCount !== slot?.modificationCount)
     }
   }
 
@@ -244,14 +246,15 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
    * @param reorder - indicates if the components have been reordered
    */
   public onSaveSlot(reorder: boolean) {
-    if (this.slot) {
+    const slot = this.slot()
+    if (slot) {
       if (reorder && this.filteredWComponents.length < 2) return
       this.slotApi
         .addOrUpdateSlot({
-          id: this.workspace_id,
+          id: this.workspace_id(),
           updateSlotRequest: {
-            modificationCount: this.slot.modificationCount,
-            name: this.slot.name,
+            modificationCount: slot.modificationCount,
+            name: slot.name,
             components: this.filteredWComponents.map((ec) => {
               return { productName: ec.productName, appId: ec.appId, name: ec.name }
             })
@@ -259,18 +262,19 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
         })
         .subscribe({
           next: (data) => {
-            if (this.slot)
+            const slotValue = this.slot()
+            if (slotValue)
               if (data) {
-                this.slot.modificationCount = data.modificationCount
-                this.slot.modificationDate = data.modificationDate
-                this.slot.components = data.components
+                slotValue.modificationCount = data.modificationCount
+                slotValue.modificationDate = data.modificationDate
+                slotValue.components = data.components
               } else {
-                this.slot = {
-                  ...this.slot,
+                // reset the displayed slot: inputs are read-only, so mutate a copy in place
+                Object.assign(slotValue, {
                   id: undefined,
                   modificationCount: undefined,
                   modificationDate: undefined
-                }
+                })
               }
             if (this.deregisterItems.length > 0) this.psComponents.sort(this.sortComponents)
             this.wComponentsOrg = [...this.filteredWComponents]

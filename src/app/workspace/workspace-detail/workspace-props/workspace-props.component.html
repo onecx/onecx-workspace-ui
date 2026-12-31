@@ -20,7 +20,7 @@
     <p-button
       id="ws_detail_props_item_display_name_i18n"
       icon="pi pi-language"
-      [class]="displayNameInput.value && !editMode ? 'cursor-pointer' : 'p-disabled'"
+      [class]="displayNameInput.value && !editMode() ? 'cursor-pointer' : 'p-disabled'"
       (onClick)="openI18nDialog('displayName', 'WORKSPACE.DISPLAY_NAME')"
       [ariaLabel]="'DIALOG.I18N.TOOLTIP' | translate"
       [pTooltip]="'DIALOG.I18N.TOOLTIP' | translate"
@@ -87,7 +87,7 @@
             tabindex="0"
             id="ws_detail_props_item_theme_link"
             class="flex-grow-0 bg-primary no-underline p-inputgroupaddon pseudo-button pi pi-link"
-            [class]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
+            [class]="!editMode() && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
             [routerLink]="getThemeEndpointUrl$(wsThemeName.value) | async"
             [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
             [pTooltip]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
@@ -123,7 +123,7 @@
           id="ws_detail_props_item_theme_link2"
           class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
           [routerLink]="getThemeEndpointUrl$(wsThemeNameReadonly.value) | async"
-          [class]="!editMode && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
+          [class]="!editMode() && inputBaseUrl.value && themeEndpointExist() ? 'cursor-pointer' : 'p-disabled'"
           [attr.aria-label]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
           [pTooltip]="'ACTIONS.NAVIGATION.GOTO_THEME' | translate"
           tooltipPosition="right"
@@ -159,7 +159,7 @@
         tabindex="0"
         id="ws_detail_props_item_base_url_link"
         class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
-        [class]="!editMode && inputBaseUrl.value ? 'cursor-pointer' : 'p-disabled'"
+        [class]="!editMode() && inputBaseUrl.value ? 'cursor-pointer' : 'p-disabled'"
         target="_blank"
         [href]="Utils.prepareUrlPath(getLocation().deploymentPath, inputBaseUrl.value)"
         (click)="$event.stopPropagation()"
@@ -203,7 +203,7 @@
         tabindex="0"
         id="ws_detail_props_item_home_page_link"
         class="bg-primary p-inputgroupaddon no-underline pseudo-button pi pi-link"
-        [class]="!editMode && !workspace?.disabled && wsHomePage.value ? 'cursor-pointer' : 'p-disabled'"
+        [class]="!editMode() && !workspace()?.disabled && wsHomePage.value ? 'cursor-pointer' : 'p-disabled'"
         target="_blank"
         [href]="prepareProductUrl(wsHomePage.value)"
         (click)="$event.stopPropagation()"
@@ -251,7 +251,7 @@
           id="ws_detail_props_item_rssFeedUrl_link"
           icon="pi pi-copy"
           [class]="inputRssFeedUrl.value ? 'cursor-pointer' : 'p-disabled'"
-          (onClick)="Utils.copyToClipboard(workspace?.rssFeedUrl)"
+          (onClick)="Utils.copyToClipboard(workspace()?.rssFeedUrl)"
           [ariaLabel]="'ACTIONS.COPY.CLIPBOARD' | translate"
           [pTooltip]="'ACTIONS.COPY.CLIPBOARD' | translate"
           tooltipPosition="right"
@@ -282,9 +282,9 @@
       <app-image
         id="ws_detail_props_form_logo_image"
         class="h-full w-full flex justify-content-center align-items-center"
-        [useDefault]="!editMode"
+        [useDefault]="!editMode()"
         [item]="{
-          name: workspace?.name,
+          name: workspace()?.name,
           refType: RefType.Logo,
           imageType: 'workspace',
           basePath: imageBasePath,
@@ -298,7 +298,7 @@
       *ocxIfPermission="'WORKSPACE#EDIT'"
       id="ws_detail_props_item_remove_logo"
       icon="pi pi-trash"
-      [disabled]="editMode || !(bffUrl[RefType.Logo] && !propsForm.controls['logoUrl'].value)"
+      [disabled]="editMode() || !(bffUrl[RefType.Logo] && !propsForm.controls['logoUrl'].value)"
       (onClick)="onRemoveImage(RefType.Logo)"
       [ariaLabel]="'IMAGE.TOOLTIPS.REMOVE' | translate"
       [pTooltip]="'IMAGE.TOOLTIPS.REMOVE' | translate"
@@ -309,7 +309,7 @@
       *ocxIfPermission="'WORKSPACE#EDIT'"
       id="ws_detail_props_item_upload_logo"
       icon="pi pi-upload"
-      [disabled]="editMode || propsForm.controls['logoUrl'].value"
+      [disabled]="editMode() || propsForm.controls['logoUrl'].value"
       (onClick)="fileUploadLogo.click()"
       [ariaLabel]="'IMAGE.TOOLTIPS.UPLOAD' | translate"
       [pTooltip]="'IMAGE.TOOLTIPS.UPLOAD' | translate"
@@ -340,7 +340,7 @@
           <p-button
             id="ws_detail_props_item_logo_url_remove"
             icon="pi pi-trash"
-            [class]="editMode && LogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
+            [class]="editMode() && LogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
             (onClick)="onRemoveImageUrl(RefType.Logo)"
             [ariaLabel]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
             [pTooltip]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
@@ -379,9 +379,9 @@
       <app-image
         id="ws_detail_props_form_logo_small_image"
         class="h-full w-full flex justify-content-center align-items-center"
-        [useDefault]="!editMode"
+        [useDefault]="!editMode()"
         [item]="{
-          name: workspace?.name,
+          name: workspace()?.name,
           refType: RefType.LogoSmall,
           imageType: 'workspace',
           basePath: imageBasePath,
@@ -395,7 +395,7 @@
       *ocxIfPermission="'WORKSPACE#EDIT'"
       id="ws_detail_props_item_remove_logo_small"
       icon="pi pi-trash"
-      [disabled]="editMode || !(bffUrl[RefType.LogoSmall] && !propsForm.controls['smallLogoUrl'].value)"
+      [disabled]="editMode() || !(bffUrl[RefType.LogoSmall] && !propsForm.controls['smallLogoUrl'].value)"
       (onClick)="onRemoveImage(RefType.LogoSmall)"
       [ariaLabel]="'IMAGE.TOOLTIPS.REMOVE' | translate"
       [pTooltip]="'IMAGE.TOOLTIPS.REMOVE' | translate"
@@ -406,7 +406,7 @@
       *ocxIfPermission="'WORKSPACE#EDIT'"
       id="ws_detail_props_item_upload_logo_small"
       icon="pi pi-upload"
-      [disabled]="editMode || propsForm.controls['smallLogoUrl'].value"
+      [disabled]="editMode() || propsForm.controls['smallLogoUrl'].value"
       (onClick)="fileUploadLogoSmall.click()"
       [ariaLabel]="'IMAGE.TOOLTIPS.UPLOAD' | translate"
       [pTooltip]="'IMAGE.TOOLTIPS.UPLOAD' | translate"
@@ -437,7 +437,7 @@
           <p-button
             id="ws_detail_props_item_logo_small_url_remove"
             icon="pi pi-trash"
-            [class]="editMode && SmallLogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
+            [class]="editMode() && SmallLogoUrlInput.value ? 'cursor-pointer' : 'p-disabled'"
             (onClick)="onRemoveImageUrl(RefType.LogoSmall)"
             [ariaLabel]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
             [pTooltip]="'IMAGE.TOOLTIPS.REMOVE.URL' | translate"
@@ -472,7 +472,7 @@
       <p-button
         id="ws_detail_props_item_footer_label_i18n"
         icon="pi pi-language"
-        [class]="footerLabelInput.value && !editMode ? 'cursor-pointer' : 'p-disabled'"
+        [class]="footerLabelInput.value && !editMode() ? 'cursor-pointer' : 'p-disabled'"
         (onClick)="openI18nDialog('footerLabel', 'WORKSPACE.FOOTER_LABEL')"
         [ariaLabel]="'DIALOG.I18N.TOOLTIP' | translate"
         [pTooltip]="'DIALOG.I18N.TOOLTIP' | translate"
@@ -502,7 +502,7 @@
 
 <app-workspace-i18n
   [(workspaceI18nVisible)]="displayI18nDialog"
-  [workspace]="workspace!"
+  [workspace]="workspace()!"
   [propertyName]="i18nPropertyName"
   [propertyKey]="i18nPropertyKey"
 ></app-workspace-i18n>

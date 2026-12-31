@@ -1,9 +1,9 @@
-@if (displayDetailDialog) {
+@if (displayDialog()) {
   <p-dialog
     #dialog
-    [header]="'DIALOG.MENU.HEADER.' + changeMode | translate"
+    [header]="'DIALOG.MENU.HEADER.' + changeMode() | translate"
     [visible]="true"
-    (visibleChange)="displayDetailDialogChange.emit($event)"
+    (visibleChange)="displayDialogChange.emit($event)"
     [modal]="true"
     [closable]="true"
     [draggable]="true"
@@ -35,7 +35,7 @@
         >
           {{ 'DIALOG.MENU.TABS.I18N.LABEL' | translate }}
         </p-tab>
-        @if (changeMode !== 'CREATE') {
+        @if (changeMode() !== 'CREATE') {
           <p-tab
             value="2"
             id="ws_menu_detail_tab_intern"
@@ -136,7 +136,7 @@
                     inputId="ws_menu_detail_field_parent_id"
                     class="w-full input-field-correction"
                     formControlName="parentItemId"
-                    [options]="parentItems"
+                    [options]="parentItems()"
                     [showClear]="true"
                     scrollHeight="150px"
                     [ariaLabel]="'MENU_ITEM.PARENT_ID' | translate"
@@ -369,7 +369,7 @@
           }
         </p-tabpanel>
 
-        @if (changeMode !== 'CREATE') {
+        @if (changeMode() !== 'CREATE') {
           <p-tabpanel value="2">
             <app-menu-intern [menuItem]="menuItem" [dateFormat]="dateFormat"></app-menu-intern>
           </p-tabpanel>
@@ -379,7 +379,7 @@
 
     <ng-template #footer>
       <footer class="flex flex-wrap column-gap-2 row-gap-1 justify-content-end">
-        @if (changeMode === 'VIEW') {
+        @if (changeMode() === 'VIEW') {
           <p-button
             id="ws_menu_detail_action_close"
             icon="pi pi-times"

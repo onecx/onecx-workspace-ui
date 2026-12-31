@@ -1,5 +1,5 @@
 import { SimpleChanges } from '@angular/core'
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms'
@@ -16,6 +16,8 @@ import {
   WorkspaceService
 } from '@onecx/angular-integration-interface'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
+
+import { provideTestNoopAnimations } from 'src/app/shared/legacy-animations'
 
 import {
   Product,
@@ -196,7 +198,7 @@ describe('WorkspaceProductComponent', () => {
   let productFormGroup: FormGroup
 
   const wProductApiSpy = {
-    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of({})),
+    getProductsByWorkspaceId: jasmine.createSpy('getProductsByWorkspaceId').and.returnValue(of([])),
     getProductById: jasmine.createSpy('getProductById').and.returnValue(of({})),
     updateProductById: jasmine.createSpy('updateProductById').and.returnValue(of({})),
     createProductInWorkspace: jasmine.createSpy('createProductInWorkspace').and.returnValue(of({})),
@@ -228,6 +230,7 @@ describe('WorkspaceProductComponent', () => {
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')
         }),
+        provideTestNoopAnimations(),
         { provide: AppStateService, useValue: mockAppState },
         { provide: WorkspaceService, useValue: workspaceServiceSpy },
         { provide: UserService, useValue: mockUserService }
@@ -262,7 +265,8 @@ describe('WorkspaceProductComponent', () => {
       modules: fb.array([])
     })
     component = fixture.componentInstance
-    component.workspace = workspace
+    // workspace is a required input read in ngOnChanges: set it before the first change detection
+    fixture.componentRef.setInput('workspace', workspace)
     component.displayDetails = false
     component.displayedDetailItem = undefined
     component.wProducts = []
@@ -281,7 +285,7 @@ describe('WorkspaceProductComponent', () => {
     slotApiSpy.getSlotsForWorkspace.calls.reset()
     // to spy data: refill with neutral data
     wProductApiSpy.getProductById.and.returnValue(of({}))
-    wProductApiSpy.getProductsByWorkspaceId.and.returnValue(of({}))
+    wProductApiSpy.getProductsByWorkspaceId.and.returnValue(of([]))
     wProductApiSpy.updateProductById.and.returnValue(of({}))
     wProductApiSpy.createProductInWorkspace.and.returnValue(of({}))
     wProductApiSpy.deleteProductById.and.returnValue(of({}))
@@ -316,7 +320,7 @@ describe('WorkspaceProductComponent', () => {
 
       const newFixture = TestBed.createComponent(WorkspaceProductComponent)
       const newComponent = newFixture.componentInstance
-      newComponent.workspace = workspace
+      newFixture.componentRef.setInput('workspace', workspace)
       newComponent.displayDetails = false
       newComponent.displayedDetailItem = undefined
       newComponent.wProducts = []
@@ -335,48 +339,72 @@ describe('WorkspaceProductComponent', () => {
   })
 
   describe('load data', () => {
+    // The error-path tests below trigger intentional console.error logs in the component.
+    // spyOn(console, 'error') does NOT keep them out of the karma console: the logs are
+    // re-emitted through the original console.error after the spec ended (the component's
+    // async loadData chain settles late). Replace console.error for the whole suite and
+    // assert against the captured calls instead.
+    /** true if the captured console errors contain [key, err] */
+    function hasConsoleError(key: string, err: unknown): boolean {
+      return consoleErrors.some((a) => a[0] === key && a[1] === err)
+    }
+
+    let consoleErrors: unknown[][] = []
+    const realConsoleError = console.error
+    beforeAll(() => {
+      console.error = (...args: unknown[]) => consoleErrors.push(args)
+    })
+    afterAll(() => {
+      console.error = realConsoleError
+    })
+
     beforeEach(() => {
-      component.workspace = workspace
+      consoleErrors = []
       slotApiSpy.getSlotsForWorkspace.and.returnValue(of({ slots: [slot1, slot2] }))
-      wProductApiSpy.getProductsByWorkspaceId.and.returnValue(of([wProduct1, wProduct2]))
       productApiSpy.searchAvailableProducts.and.returnValue(of({ stream: [psProduct1] }))
+      wProductApiSpy.getProductsByWorkspaceId.and.returnValue(of([wProduct1, wProduct2]))
     })
 
     describe('with errors', () => {
-      it('getSlotsForWorkspace fails', () => {
+      // fakeAsync + tick(): loadData() leaves an async firstValueFrom chain running;
+      // without draining it inside the test, its straggling emissions log through the
+      // real console.error after jasmine has restored it (karma prints "ERROR: ...").
+      // The spy also keeps the intentional error logs out of the karma console.
+      it('getSlotsForWorkspace fails', fakeAsync(() => {
         const errorResponse = { status: 404, statusText: 'workspace slots not found' }
         slotApiSpy.getSlotsForWorkspace.and.returnValue(throwError(() => errorResponse))
-        spyOn(console, 'error')
 
         component.ngOnChanges(changes as unknown as SimpleChanges)
+        tick()
 
-        expect(console.error).toHaveBeenCalledWith('getSlotsForWorkspace', errorResponse)
-      })
+        expect(hasConsoleError('getSlotsForWorkspace', errorResponse)).toBeTrue()
+      }))
 
-      it('getProductsByWorkspaceId fails', () => {
+      it('getProductsByWorkspaceId fails', fakeAsync(() => {
         const errorResponse = { status: 404, statusText: 'workspace products not found' }
         wProductApiSpy.getProductsByWorkspaceId.and.returnValue(throwError(() => errorResponse))
-        spyOn(console, 'error')
 
         component.ngOnChanges(changes as unknown as SimpleChanges)
+        tick()
 
-        expect(console.error).toHaveBeenCalledWith('getProductsByWorkspaceId', errorResponse)
-      })
+        expect(hasConsoleError('getProductsByWorkspaceId', errorResponse)).toBeTrue()
+      }))
 
-      it('searchAvailableProducts fails', () => {
+      it('searchAvailableProducts fails', fakeAsync(() => {
         const errorResponse = { status: 404, statusText: 'product store products not found' }
         productApiSpy.searchAvailableProducts.and.returnValue(throwError(() => errorResponse))
-        spyOn(console, 'error')
 
         component.ngOnChanges(changes as unknown as SimpleChanges)
+        tick()
 
-        expect(console.error).toHaveBeenCalledWith('searchAvailableProducts', errorResponse)
-      })
+        expect(hasConsoleError('searchAvailableProducts', errorResponse)).toBeTrue()
+      }))
     })
 
     describe('with success', () => {
-      it('should loadData onChanges - successful', () => {
+      it('should loadData onChanges - successful', fakeAsync(() => {
         component.ngOnChanges(changes as unknown as SimpleChanges)
+        tick() // drain the async loadData chain
 
         const psOrg = component.psProductsOrg.get(psProduct1.productName!)
         expect(psOrg?.microfrontends).toEqual(product1Source.microfrontends)
@@ -385,23 +413,25 @@ describe('WorkspaceProductComponent', () => {
         expect(psOrg?.apps?.get('app2')).toEqual(product1Source.apps?.get('app2'))
 
         expect(component.wProducts[1]).toEqual(product1Target)
-      })
+      }))
 
-      it('should loadData onChanges - successful, but no slots', () => {
+      it('should loadData onChanges - successful, but no slots', fakeAsync(() => {
         slotApiSpy.getSlotsForWorkspace.and.returnValue(of({ slots: undefined }))
         component.ngOnChanges(changes as unknown as SimpleChanges)
+        tick() // drain the async loadData chain
 
         expect(component.psProductsOrg.get(psProduct1.productName!)).toEqual(product1Source)
         expect(component.wProducts[1]).toEqual(product1Target)
-      })
+      }))
 
-      it('should loadData onChanges: searchPsProducts call success: prod is now undeployed', () => {
+      it('should loadData onChanges: searchPsProducts call success: prod is now undeployed', fakeAsync(() => {
         productApiSpy.searchAvailableProducts.and.returnValue(of({ stream: [{ ...psProduct1, undeployed: true }] }))
 
         component.ngOnChanges(changes as unknown as SimpleChanges)
+        tick() // drain the async loadData chain
 
         expect(component.psProducts).toHaveSize(0) // prevent lading of undeployed products
-      })
+      }))
     })
 
     describe('picklist reloads', () => {
@@ -638,7 +668,6 @@ describe('WorkspaceProductComponent', () => {
 
   describe('Saving', () => {
     beforeEach(() => {
-      component.workspace = workspace
       // load data
       wProductApiSpy.getProductsByWorkspaceId.and.returnValue(of([wProduct1, wProduct2]))
       productApiSpy.searchAvailableProducts.and.returnValue(of({ stream: [psProduct1] }))
@@ -862,7 +891,7 @@ describe('WorkspaceProductComponent', () => {
     })
 
     it('should not call createProductInWorkspace onMoveToTarget without workspace', () => {
-      component.workspace = undefined
+      fixture.componentRef.setInput('workspace', undefined)
       const event: any = { items: [{ ...product1Source }] }
 
       component.onMoveToTarget(event)
@@ -1289,10 +1318,6 @@ describe('WorkspaceProductComponent', () => {
       component = fixture.componentInstance
       fixture.detectChanges()
     }
-
-    beforeEach(() => {
-      component.workspace = workspace
-    })
 
     it('should productEndpointExist - exist', (done) => {
       workspaceServiceSpy.getUrl.and.returnValue(of('/url'))
