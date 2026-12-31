@@ -283,7 +283,7 @@ describe('MenuDetailComponent', () => {
 
       component.ngOnChanges()
 
-      expect(component.menuItems).toHaveSize(5)
+      expect(component.menuItems()).toHaveSize(5)
     })
 
     it('should prepare mfe paths for menu items - empty mfe path', () => {
@@ -303,7 +303,7 @@ describe('MenuDetailComponent', () => {
 
       component.ngOnChanges()
 
-      expect(component.menuItems?.length).toEqual(5)
+      expect(component.menuItems()?.length).toEqual(5)
     })
 
     it('should call getMenuItem in view mode onChanges and fetch undefined menuItem', () => {

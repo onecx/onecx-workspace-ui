@@ -3,10 +3,10 @@ import {
   inject,
   OnInit,
   OnDestroy,
-  Input,
   ChangeDetectionStrategy,
   DestroyRef,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  input
 } from '@angular/core'
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop'
 import { AsyncPipe, Location } from '@angular/common'
@@ -113,7 +113,9 @@ export class MenuComponent implements OnInit, OnDestroy {
   private readonly user = inject(UserService)
   private readonly cdr = inject(ChangeDetectorRef)
 
-  @Input() public name!: string // workspace name inherited from parent component (path parameter)
+  public readonly name = input.required<
+    string // workspace name inherited from parent component (path parameter)
+  >() // workspace name inherited from parent component (path parameter)
   public Object = Object
   public Utils = Utils
   private readonly destroy$ = new Subject()
@@ -222,11 +224,11 @@ export class MenuComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
-    this.workspaceName = this.name
+    this.workspaceName = this.name()
     this.prepareTreeTableSwitchItems()
     this.prepareTreeNodeLabelSwitch()
     this.prepareActionButtons()
-    if (this.name) {
+    if (this.name()) {
       this.loadAllData()
     }
   }

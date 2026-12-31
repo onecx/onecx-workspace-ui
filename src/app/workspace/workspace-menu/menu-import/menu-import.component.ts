@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, OnInit, Output, input } from '@angular/core'
 import { HttpHeaders } from '@angular/common/http'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -24,8 +24,8 @@ export class MenuImportComponent implements OnInit {
   private readonly translate = inject(TranslateService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() workspaceName!: string
-  @Input() displayDialog = false
+  readonly workspaceName = input.required<string>()
+  readonly displayDialog = input(false)
   @Output() public hideDialog = new EventEmitter()
   @Output() public importEmitter = new EventEmitter()
 
@@ -72,10 +72,11 @@ export class MenuImportComponent implements OnInit {
 
   public onImportMenuConfirmation(): void {
     this.importEmitter.emit()
-    if (this.workspaceName && this.menuItemStructure) {
+    const workspaceName = this.workspaceName()
+    if (workspaceName && this.menuItemStructure) {
       this.menuApi
         .importMenuByWorkspaceName({
-          workspaceName: this.workspaceName,
+          workspaceName: workspaceName,
           menuSnapshot: this.menuItemStructure
         })
         .subscribe({

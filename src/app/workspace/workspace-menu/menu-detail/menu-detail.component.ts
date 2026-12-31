@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnChanges, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, OnChanges, Output, input } from '@angular/core'
 import { Location } from '@angular/common'
 import {
   DefaultValueAccessor,
@@ -89,13 +89,13 @@ export class MenuDetailComponent implements OnChanges {
   private readonly translate = inject(TranslateService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() public workspaceId: string | undefined
-  @Input() public menuItemOrg: WorkspaceMenuItem | undefined
-  @Input() public menuItems: WorkspaceMenuItem[] | undefined
-  @Input() public parentItems: SelectItem[] = []
-  @Input() changeMode: ChangeMode = 'VIEW'
-  @Input() displayDetailDialog = false
-  @Input() displayDeleteDialog = false
+  public readonly workspaceId = input<string>()
+  public readonly menuItemOrg = input<WorkspaceMenuItem>()
+  public readonly menuItems = input<WorkspaceMenuItem[]>()
+  public readonly parentItems = input<SelectItem[]>([])
+  readonly changeMode = input<ChangeMode>('VIEW')
+  readonly displayDetailDialog = input(false)
+  readonly displayDeleteDialog = input(false)
   @Output() displayDetailDialogChange: EventEmitter<boolean> = new EventEmitter()
   @Output() displayDeleteDialogChange: EventEmitter<boolean> = new EventEmitter()
   @Output() dataChanged: EventEmitter<boolean> = new EventEmitter()
@@ -154,17 +154,19 @@ export class MenuDetailComponent implements OnChanges {
   }
 
   public ngOnChanges(): void {
-    if (this.displayDetailDialog) {
+    if (this.displayDetailDialog()) {
       this.selectedTabIndex = '0'
       this.languagesDisplayed = []
       this.menuItemForm.reset()
       this.cleanupMfeUrls() // remove special entries
       this.loadMfeUrls() // load first time only
-      if (this.changeMode === 'VIEW') this.menuItemForm.disable()
-      if (this.changeMode === 'CREATE') {
+      const changeMode = this.changeMode()
+      if (changeMode === 'VIEW') this.menuItemForm.disable()
+      if (changeMode === 'CREATE') {
+        const menuItemOrg = this.menuItemOrg()
         this.menuItem = {
-          parentItemId: this.menuItemOrg?.id,
-          position: this.menuItemOrg ? this.getMaxChildrenPosition(this.menuItemOrg) : 0,
+          parentItemId: menuItemOrg?.id,
+          position: menuItemOrg ? this.getMaxChildrenPosition(menuItemOrg) : 0,
           disabled: false,
           external: false,
           target: Target.Self
@@ -180,8 +182,9 @@ export class MenuDetailComponent implements OnChanges {
   }
 
   private async getMenuItem() {
-    if (this.menuItemOrg?.id) {
-      const menuItem$ = this.menuApi.getMenuItemById({ menuItemId: this.menuItemOrg.id }).pipe(
+    const menuItemOrg = this.menuItemOrg()
+    if (menuItemOrg?.id) {
+      const menuItem$ = this.menuApi.getMenuItemById({ menuItemId: menuItemOrg.id }).pipe(
         catchError((err) => {
           this.msgService.error({ summaryKey: 'DIALOG.MENU.MENU_ITEM_NOT_FOUND' })
           console.error('getMenuItemById', err)
@@ -281,10 +284,11 @@ export class MenuDetailComponent implements OnChanges {
       this.getFormValues()
       this.getI18nValues()
     }
-    if (this.changeMode === 'CREATE') {
+    const changeMode = this.changeMode()
+    if (changeMode === 'CREATE') {
       this.menuApi
         .createMenuItemForWorkspace({
-          createMenuItem: { ...this.menuItem, id: undefined, workspaceId: this.workspaceId } as CreateMenuItem
+          createMenuItem: { ...this.menuItem, id: undefined, workspaceId: this.workspaceId() } as CreateMenuItem
         })
         .subscribe({
           next: () => {
@@ -297,10 +301,11 @@ export class MenuDetailComponent implements OnChanges {
           }
         })
     }
-    if (this.changeMode === 'EDIT' && this.menuItemOrg?.id) {
+    const menuItemOrg = this.menuItemOrg()
+    if (changeMode === 'EDIT' && menuItemOrg?.id) {
       this.menuApi
         .updateMenuItem({
-          menuItemId: this.menuItemOrg?.id,
+          menuItemId: menuItemOrg?.id,
           updateMenuItemRequest: this.menuItem as UpdateMenuItemRequest
         })
         .subscribe({
@@ -410,7 +415,7 @@ export class MenuDetailComponent implements OnChanges {
     this.mfeItems = [{ mfePath: '', product: 'MENU_ITEM.URL.EMPTY' }]
     firstValueFrom(
       this.wProductApi
-        .getProductsByWorkspaceId({ id: this.workspaceId! })
+        .getProductsByWorkspaceId({ id: this.workspaceId()! })
         .pipe(
           map((products) => {
             if (products?.length > 0) {
