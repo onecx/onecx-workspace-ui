@@ -1,13 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Output,
-  OnChanges,
-  inject,
-  OnInit,
-  ChangeDetectionStrategy,
-  input
-} from '@angular/core'
+import { Component, OnChanges, inject, OnInit, ChangeDetectionStrategy, input, output } from '@angular/core'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -61,7 +52,7 @@ export class WorkspaceSlotDetailComponent implements OnInit, OnChanges {
   readonly wProductNames = input<string[]>([]) // names of all products registered in workspace
   readonly changeMode = input<ChangeMode>('VIEW')
   readonly displayDialog = input(false)
-  @Output() detailClosed: EventEmitter<boolean> = new EventEmitter()
+  readonly detailClosed = output<boolean>()
 
   public dateFormat: string
   public slotOrg: ExtendedSlot | undefined // used for restore

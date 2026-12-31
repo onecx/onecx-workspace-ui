@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, Output, EventEmitter, ChangeDetectionStrategy, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, OnInit, input, output } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
@@ -54,7 +54,7 @@ export class PreviewComponent implements OnInit {
   private readonly slotService = inject(SlotService)
 
   public readonly importWorkspace = input<ImportWorkspace>()
-  @Output() public isFormValide = new EventEmitter<boolean>()
+  public readonly isFormValide = output<boolean>()
 
   public formGroup: FormGroup
   public importWorkspaceName!: string

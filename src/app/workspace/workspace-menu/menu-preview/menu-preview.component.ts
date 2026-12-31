@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  inject,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  input
-} from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnChanges, SimpleChanges, input, output } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -57,8 +48,8 @@ export class MenuPreviewComponent implements OnChanges {
 
   public readonly menuItems = input.required<WorkspaceMenuItem[]>()
   public readonly displayDialog = input(false)
-  @Output() public hideDialog = new EventEmitter()
-  @Output() public reorderEmitter = new EventEmitter<boolean>()
+  public readonly hideDialog = output()
+  public readonly reorderEmitter = output<boolean>()
 
   public menuNodes!: TreeNode<WorkspaceMenuItem>[]
   public treeExpanded = false

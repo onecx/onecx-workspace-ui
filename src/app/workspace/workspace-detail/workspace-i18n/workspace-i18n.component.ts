@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  inject,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  input
-} from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnChanges, SimpleChanges, input, output } from '@angular/core'
 import { FormArray, FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 
@@ -61,9 +52,9 @@ export class WorkspaceI18nComponent implements OnChanges {
   readonly workspaceI18nVisible = input(false)
   readonly propertyName = input<string>()
   readonly propertyKey = input<string>()
-  @Output() workspaceI18nVisibleChange = new EventEmitter<boolean>()
+  readonly workspaceI18nVisibleChange = output<boolean>()
   /** emits the updated server-side workspace after a successful save (input is read-only) */
-  @Output() workspaceUpdated = new EventEmitter<Workspace>()
+  readonly workspaceUpdated = output<Workspace>()
 
   private initialSnapshot = ''
   public translationsForm: FormArray

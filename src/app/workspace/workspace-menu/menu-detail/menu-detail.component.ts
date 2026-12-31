@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, OnChanges, Output, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnChanges, input, output } from '@angular/core'
 import { Location } from '@angular/common'
 import {
   DefaultValueAccessor,
@@ -96,9 +96,9 @@ export class MenuDetailComponent implements OnChanges {
   readonly changeMode = input<ChangeMode>('VIEW')
   readonly displayDialog = input(false)
   readonly displayDeleteDialog = input(false)
-  @Output() displayDialogChange: EventEmitter<boolean> = new EventEmitter()
-  @Output() displayDeleteDialogChange: EventEmitter<boolean> = new EventEmitter()
-  @Output() dataChanged: EventEmitter<boolean> = new EventEmitter()
+  readonly displayDialogChange = output<boolean>()
+  readonly displayDeleteDialogChange = output<boolean>()
+  readonly dataChanged = output<boolean>()
 
   private readonly destroy$ = new Subject()
   public menuItemForm: FormGroup

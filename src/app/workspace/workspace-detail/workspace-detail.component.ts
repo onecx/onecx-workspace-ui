@@ -245,7 +245,7 @@ export class WorkspaceDetailComponent implements OnInit, AfterViewInit {
   }
 
   // called by props component (this is the master of this url)
-  public onUpdateHeaderImageUrl(url: string) {
+  public onUpdateHeaderImageUrl(url: string | undefined) {
     this.currentLogoUrl = url
   }
 

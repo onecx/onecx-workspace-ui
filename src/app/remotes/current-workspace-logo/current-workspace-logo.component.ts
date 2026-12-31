@@ -49,12 +49,9 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   readonly logEnabled = input(false)
   readonly imageType = input.required<RefType>()
 
-  // TODO: Skipped for migration because:
-  //  Accessor inputs cannot be migrated as they are too complex.
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)
   }
-  // output
   @Output() imageLoadingFailed = new EventEmitter<boolean>()
 
   private readonly appState = inject(AppStateService)

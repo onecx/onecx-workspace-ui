@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, OnInit, inject, ChangeDetectionStrategy, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, OnInit, input, output } from '@angular/core'
 import { AsyncPipe } from '@angular/common'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -60,7 +60,7 @@ export class WorkspaceCreateComponent implements OnInit {
   private readonly productApi = inject(ProductAPIService)
 
   readonly displayDialog = input(false)
-  @Output() toggleCreationDialogEvent = new EventEmitter()
+  readonly toggleCreationDialogEvent = output()
 
   public RefType = RefType
   public productPaths$: Observable<string[]> = of([])

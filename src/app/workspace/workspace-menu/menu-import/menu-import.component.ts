@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, OnInit, Output, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnInit, input, output } from '@angular/core'
 import { HttpHeaders } from '@angular/common/http'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 
@@ -26,8 +26,8 @@ export class MenuImportComponent implements OnInit {
 
   readonly workspaceName = input.required<string>()
   readonly displayDialog = input(false)
-  @Output() public hideDialog = new EventEmitter()
-  @Output() public importEmitter = new EventEmitter()
+  public readonly hideDialog = output()
+  public readonly importEmitter = output()
 
   public menuImportError = false
   public httpHeaders!: HttpHeaders

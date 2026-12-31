@@ -1,18 +1,18 @@
 import {
+  ChangeDetectionStrategy,
   Component,
+  ChangeDetectorRef,
+  DestroyRef,
   EventEmitter,
   OnInit,
   OnChanges,
-  Output,
   SimpleChanges,
-  inject,
-  DestroyRef,
-  ChangeDetectionStrategy,
   Signal,
   computed,
-  signal,
-  ChangeDetectorRef,
-  input
+  inject,
+  input,
+  output,
+  signal
 } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { AsyncPipe, Location } from '@angular/common'
@@ -92,7 +92,7 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
   readonly workspace = input<Workspace>()
   readonly editMode = input(true)
   readonly isLoading = input(false)
-  @Output() headerImageUrl = new EventEmitter<string>() // send logo url to detail header
+  readonly headerImageUrl = output<string | undefined>() // send logo url to detail header
 
   public displayI18nDialog = false
   public i18nPropertyName: string | undefined = undefined

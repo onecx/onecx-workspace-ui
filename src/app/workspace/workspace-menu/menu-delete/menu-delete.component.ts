@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
 
 import { ButtonModule } from 'primeng/button'
@@ -23,8 +23,8 @@ export class MenuDeleteComponent {
 
   public readonly menuItemOrg = input<WorkspaceMenuItem>()
   public readonly displayDialog = input(false)
-  @Output() public displayDialogChange = new EventEmitter<boolean>()
-  @Output() public dataChanged = new EventEmitter<boolean>()
+  public readonly displayDialogChange = output<boolean>()
+  public readonly dataChanged = output<boolean>()
 
   /**
    * CLOSE
