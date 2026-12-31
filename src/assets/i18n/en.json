@@ -604,6 +604,11 @@
     "DESCRIPTION": "Description",
     "BASE_URL": "Application Base Path",
     "BASE_URL.TOOLTIP": "Base path for all Modules in the Application. Must be unique for all Applications in the Workspace.",
+    "HEADER": {
+      "DISPLAY_NAME": "Display name of the Application",
+      "PRODUCT_NAME": "Name of the Application (unique)",
+      "VERSION": "Version of the Application"
+    },
     "MFE": {
       "APP_ID": "UI Service ID",
       "APP_ID.TOOLTIP": "Unique ID of the specific UI service to be used.",
