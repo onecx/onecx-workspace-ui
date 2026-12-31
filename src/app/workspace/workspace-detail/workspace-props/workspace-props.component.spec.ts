@@ -54,8 +54,30 @@ const themesOrg: ExtendedTheme[] = [
 ]
 
 describe('WorkspacePropsComponent', () => {
+  // The error-path tests below trigger intentional console.error logs in the component.
+  // spyOn(console, 'error') does NOT keep them out of the karma console: the logs are
+  // re-emitted through the original console.error after the spec ended (the component's
+  // async chains settle late). Replace console.error for the whole suite and assert
+  // against the captured calls instead.
+  let consoleErrors: unknown[][] = []
+  const realConsoleError = console.error
+  beforeAll(() => {
+    console.error = (...args: unknown[]) => consoleErrors.push(args)
+  })
+  afterAll(() => {
+    console.error = realConsoleError
+  })
+
+  /** true if the captured console errors contain [key, err] */
+  function hasConsoleError(key: string, err: unknown): boolean {
+    return consoleErrors.some((a) => a[0] === key && a[1] === err)
+  }
   let component: WorkspacePropsComponent
   let fixture: ComponentFixture<WorkspacePropsComponent>
+  /** set an input signal after the fixture was created */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
+  }
 
   // WorkspaceService is providedIn 'root' so a root-level provider applies.
   const workspaceServiceSpy = jasmine.createSpyObj<WorkspaceService>('WorkspaceService', ['doesUrlExistFor', 'getUrl'])
@@ -68,7 +90,7 @@ describe('WorkspacePropsComponent', () => {
   function initTestComponent(): void {
     fixture = TestBed.createComponent(WorkspacePropsComponent)
     component = fixture.componentInstance
-    component.workspace = workspace
+    setInput('workspace', workspace)
     fixture.detectChanges()
 
     msgServiceSpy = {
@@ -135,6 +157,7 @@ describe('WorkspacePropsComponent', () => {
   })
 
   beforeEach(() => {
+    consoleErrors = []
     // used by the endpoint check in the component's field initializer
     workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(true))
     initTestComponent()
@@ -197,41 +220,41 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should NOT extend themes if workspace is using a known theme', () => {
-      component.workspace = { ...workspace, theme: 'theme1' } // copy: don't mutate the shared const
+      setInput('workspace', { ...workspace, theme: 'theme1' }) // copy: don't mutate the shared const
 
       component.checkAndExtendThemes(themesOrg)
 
       expect(themesOrg).toHaveSize(2)
-      component.workspace = workspace
+      setInput('workspace', workspace)
     })
 
     it('should extend themes if workspace is using an unknown theme name', () => {
-      component.workspace = { ...workspace, theme: 'unknown' } // copy: don't mutate the shared const
+      setInput('workspace', { ...workspace, theme: 'unknown' }) // copy: don't mutate the shared const
 
       component.checkAndExtendThemes(themesOrg)
 
       expect(themesOrg).toHaveSize(3)
-      component.workspace = workspace
+      setInput('workspace', workspace)
     })
 
     it('should return themes unchanged when there is no workspace theme', () => {
       const themes: ExtendedTheme[] = [{ name: 'theme1', displayName: 'Theme 1' }]
-      component.workspace = { ...workspace, theme: '' } // falsy theme => early return
+      setInput('workspace', { ...workspace, theme: '' }) // falsy theme => early return
 
       const result = component.checkAndExtendThemes(themes)
 
       expect(result).toBe(themes)
       // restore shared state (use a copy above so the fixture workspace const is untouched)
-      component.workspace = workspace
+      setInput('workspace', workspace)
     })
 
     it('should return a single theme when themes could not be retrieved', () => {
-      component.workspace = { ...workspace, theme: 'imported' }
+      setInput('workspace', { ...workspace, theme: 'imported' })
 
       const result = component.checkAndExtendThemes([])
 
       expect(result).toEqual([{ name: 'imported', displayName: 'imported' }])
-      component.workspace = workspace
+      setInput('workspace', workspace)
     })
   })
 
@@ -240,7 +263,7 @@ describe('WorkspacePropsComponent', () => {
       const products = [{ baseUrl: '/productBaseUrl-1' }, { baseUrl: '/productBaseUrl-2' }]
       wProductServiceSpy.getProductsByWorkspaceId.and.returnValue(of(products))
 
-      component.workspace = workspace
+      setInput('workspace', workspace)
       component.productPaths.set([])
       component.onOpenProductPaths()
 
@@ -267,7 +290,7 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should prevent loading product urls again', () => {
-      component.workspace = { ...workspace, homePage: undefined }
+      setInput('workspace', { ...workspace, homePage: undefined })
       component.productPaths.set(['/productBaseUrl-1', '/productBaseUrl-2'])
       wProductServiceSpy.getProductsByWorkspaceId.calls.reset()
 
@@ -277,7 +300,7 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should not load product urls when workspace is undefined', () => {
-      component.workspace = undefined
+      setInput('workspace', undefined)
       component.productPaths.set([])
       wProductServiceSpy.getProductsByWorkspaceId.calls.reset()
 
@@ -306,7 +329,7 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should return undefined if workspace or workspace.baseUrl is undefined', () => {
-      component.workspace = undefined
+      setInput('workspace', undefined)
 
       const result = component.prepareProductUrl('test/path')
 
@@ -316,7 +339,7 @@ describe('WorkspacePropsComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should disable propsForm in view mode', () => {
-      component.editMode = false
+      setInput('editMode', false)
 
       component.ngOnChanges(changes)
 
@@ -324,18 +347,18 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should enable propsForm in edit mode - with ext. logo URL', () => {
-      component.editMode = true
+      setInput('editMode', true)
 
       component.ngOnChanges(changes)
 
-      expect(component.workspace).toEqual(workspace)
+      expect(component.workspace()).toEqual(workspace)
       expect(component.propsForm.enabled).toBeTrue()
       expect(component.propsForm.value).toEqual(workspaceForm)
     })
 
     it('should enable propsForm in edit mode - without ext. logo URL', () => {
-      component.editMode = true
-      component.workspace = { ...workspace, logoUrl: undefined }
+      setInput('editMode', true)
+      setInput('workspace', { ...workspace, logoUrl: undefined })
 
       component.ngOnChanges(changes)
 
@@ -344,8 +367,8 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should reset propsForm when workspace is empty', () => {
-      component.editMode = true
-      component.workspace = undefined
+      setInput('editMode', true)
+      setInput('workspace', undefined)
 
       component.ngOnChanges(changes)
 
@@ -363,7 +386,7 @@ describe('WorkspacePropsComponent', () => {
 
     describe('Saving', () => {
       it('should return if no workspace to save', () => {
-        component.workspace = undefined
+        setInput('workspace', undefined)
 
         expect(component.onSave()).toBeUndefined()
       })
@@ -378,14 +401,15 @@ describe('WorkspacePropsComponent', () => {
 
       it('should return a copy with changes and leave the input workspace untouched', () => {
         const url = 'https://abc.de'
-        const original = component.workspace?.logoUrl
+        const workspaceValue = component.workspace()
+        const original = workspaceValue?.logoUrl
         component.propsForm.controls['logoUrl'].setValue(url)
 
         const result = component.onSave()
 
         expect(result?.logoUrl).toBe(url)
-        expect(result).not.toBe(component.workspace)
-        expect(component.workspace?.logoUrl).toBe(original)
+        expect(result).not.toBe(workspaceValue)
+        expect(workspaceValue?.logoUrl).toBe(original)
       })
 
       it('should detect changes on workspaces', () => {
@@ -542,18 +566,17 @@ describe('WorkspacePropsComponent', () => {
         imageServiceSpy.uploadImage.and.returnValue(throwError(() => errorResponse))
         const file = new File(['file content'], 'test.svg', { type: 'image/svg+xml' })
         const event = { target: { files: [file] } }
-        spyOn(console, 'error')
 
         component.onFileUpload(event as any, RefType.Logo)
 
         expect(msgServiceSpy.error).toHaveBeenCalledWith({ summaryKey: 'IMAGE.UPLOAD.NOK' })
-        expect(console.error).toHaveBeenCalledWith('uploadImage', errorResponse)
+        expect(hasConsoleError('uploadImage', errorResponse)).toBeTrue()
       })
     })
 
     describe('Remove image or URL', () => {
       it('should remove the real logo URL - successful', () => {
-        component.editMode = true
+        setInput('editMode', true)
         component.onRemoveImageUrl(RefType.Logo)
 
         expect(component.bffUrl[RefType.Logo]).toBe(basePathLogo)
@@ -566,7 +589,7 @@ describe('WorkspacePropsComponent', () => {
       it('should remove the used logo URL - successful', () => {
         //if (component.workspace) component.workspace.logoUrl = undefined // no real URL
         imageServiceSpy.deleteImage.and.returnValue(of({}))
-        component.editMode = false
+        setInput('editMode', false)
         component.bffUrl[RefType.Logo] = basePathLogo
 
         component.onRemoveImage(RefType.Logo)
@@ -577,20 +600,19 @@ describe('WorkspacePropsComponent', () => {
       it('should remove the log - failed', () => {
         const errorResponse = { status: 400, statusText: 'Error on image deletion' }
         imageServiceSpy.deleteImage.and.returnValue(throwError(() => errorResponse))
-        component.editMode = false
+        setInput('editMode', false)
         component.bffUrl[RefType.Logo] = basePathLogo
-        spyOn(console, 'error')
 
         component.onRemoveImage(RefType.Logo)
 
-        expect(console.error).toHaveBeenCalledWith('deleteImage', errorResponse)
+        expect(hasConsoleError('deleteImage', errorResponse)).toBeTrue()
       })
     })
   })
 
   describe('image URL version', () => {
     beforeEach(() => {
-      component.workspace = workspace
+      setInput('workspace', workspace)
     })
 
     it('should return the plain BFF URL when the image was not changed', () => {
@@ -598,7 +620,7 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should return an empty URL when there is no workspace', () => {
-      component.workspace = undefined
+      setInput('workspace', undefined)
 
       expect(component.getImageBffUrl(RefType.Logo)).toBe('')
     })
@@ -642,7 +664,7 @@ describe('WorkspacePropsComponent', () => {
 
   describe('getThemeEndpointUrl', () => {
     beforeEach(() => {
-      component.workspace = workspace
+      setInput('workspace', workspace)
     })
 
     it('should themeEndpointExist - exist', (done) => {
@@ -662,7 +684,6 @@ describe('WorkspacePropsComponent', () => {
     })
 
     it('should themeEndpointExist - not exist', (done) => {
-      spyOn(console, 'error')
       workspaceServiceSpy.doesUrlExistFor.and.returnValue(of(false))
       fixture = TestBed.createComponent(WorkspacePropsComponent)
       component = fixture.componentInstance

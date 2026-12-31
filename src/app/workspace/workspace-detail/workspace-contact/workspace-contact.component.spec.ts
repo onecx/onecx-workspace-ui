@@ -35,6 +35,10 @@ function createContactForm(): FormGroup {
 describe('WorkspaceContactComponent', () => {
   let component: WorkspaceContactComponent
   let fixture: ComponentFixture<WorkspaceContactComponent>
+  /** set an input signal after the fixture was created */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
+  }
 
   // PortalMessageService is providedIn 'any', so the component injects its own instance and a
   // root-level provider would be shadowed - spy on the actual instance the component holds.
@@ -78,10 +82,10 @@ describe('WorkspaceContactComponent', () => {
   })
 
   it('should disable contactForm if editMode false', () => {
-    component.editMode = false
+    setInput('editMode', false)
     component.contactForm = createContactForm()
-    component.workspace = workspace
-    component.workspace.address = {
+    setInput('workspace', workspace)
+    component.workspace()!.address = {
       country: 'detail country',
       city: 'detail city',
       postalCode: 'detail postalCode',
@@ -95,10 +99,10 @@ describe('WorkspaceContactComponent', () => {
   })
 
   it('should fillForm onChanges: no address', () => {
-    component.editMode = true
+    setInput('editMode', true)
     component.contactForm = createContactForm()
-    component.workspace = workspace
-    component.workspace.address = undefined
+    setInput('workspace', workspace)
+    component.workspace()!.address = undefined
 
     component.ngOnChanges()
 
@@ -107,8 +111,8 @@ describe('WorkspaceContactComponent', () => {
 
   it('should fillForm onChanges: address', () => {
     component.contactForm = createContactForm()
-    component.workspace = workspace
-    component.workspace.address = {
+    setInput('workspace', workspace)
+    component.workspace()!.address = {
       country: 'detail country',
       city: 'detail city',
       postalCode: 'detail postalCode',
@@ -125,7 +129,7 @@ describe('WorkspaceContactComponent', () => {
     // companyName / phoneNumber are read from the workspace itself (not from address), so a fresh
     // workspace carrying those top-level fields exercises the `else if (workspace[key])` branch.
     component.contactForm = createContactForm()
-    component.workspace = { ...workspace, companyName: 'Some Company', phoneNumber: '123456789' }
+    setInput('workspace', { ...workspace, companyName: 'Some Company', phoneNumber: '123456789' })
 
     component.ngOnChanges()
 
@@ -142,8 +146,8 @@ describe('WorkspaceContactComponent', () => {
       street: new FormControl('Some street'),
       streetNo: new FormControl('123')
     })
-    component.workspace = workspace
-    component.workspace.address = {
+    setInput('workspace', workspace)
+    component.workspace()!.address = {
       country: 'detail country',
       city: 'detail city',
       postalCode: 'detail postalCode',
@@ -153,28 +157,28 @@ describe('WorkspaceContactComponent', () => {
 
     component.onSave()
 
-    expect(component.editMode).toBeFalse()
+    expect(component.editMode()).toBeFalse()
   })
 
   it('should return workspace copy with address onSave: no address', () => {
-    component.workspace = { ...workspace, address: undefined }
+    setInput('workspace', { ...workspace, address: undefined })
 
     const result = component.onSave()
 
     expect(result?.address).toBeDefined()
-    expect(component.workspace.address).toBeUndefined()
+    expect(component.workspace()!.address).toBeUndefined()
   })
 
   it('should return undefined onSave when workspace is undefined', () => {
-    component.workspace = undefined
+    setInput('workspace', undefined)
 
     expect(component.onSave()).toBeUndefined()
   })
 
   it('should display error msg if form is invalid', () => {
-    component.editMode = true
-    component.workspace = workspace
-    component.workspace.address = {}
+    setInput('editMode', true)
+    setInput('workspace', workspace)
+    component.workspace()!.address = {}
 
     component.ngOnChanges()
 

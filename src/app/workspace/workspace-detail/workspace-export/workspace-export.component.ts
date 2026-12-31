@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import FileSaver from 'file-saver'
@@ -24,8 +24,8 @@ export class WorkspaceExportComponent {
   private readonly workspaceApi = inject(WorkspaceAPIService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() workspace!: Workspace
-  @Input() workspaceExportVisible = false
+  readonly workspace = input.required<Workspace>()
+  readonly workspaceExportVisible = input(false)
   @Output() workspaceExportVisibleChange = new EventEmitter<boolean>()
 
   public exportMenu = true
@@ -33,14 +33,14 @@ export class WorkspaceExportComponent {
   public onConfirmExportWorkspace() {
     this.workspaceApi
       .exportWorkspaces({
-        exportWorkspacesRequest: { includeMenus: this.exportMenu, names: [this.workspace.name] }
+        exportWorkspacesRequest: { includeMenus: this.exportMenu, names: [this.workspace().name] }
       })
       .subscribe({
         next: (snapshot) => {
           const workspaceJson = JSON.stringify(snapshot, null, 2)
           FileSaver.saveAs(
             new Blob([workspaceJson], { type: 'text/json' }),
-            `onecx-workspace_${this.workspace?.name}_${Utils.getCurrentDateTime()}.json`
+            `onecx-workspace_${this.workspace()?.name}_${Utils.getCurrentDateTime()}.json`
           )
         },
         error: (err) => {

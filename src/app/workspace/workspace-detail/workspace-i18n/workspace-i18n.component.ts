@@ -3,10 +3,10 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   Output,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core'
 import { FormArray, FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
@@ -57,11 +57,13 @@ export class WorkspaceI18nComponent implements OnChanges {
   private readonly workspaceApi = inject(WorkspaceAPIService)
   private readonly msgService = inject(PortalMessageService)
 
-  @Input() workspace!: Workspace
-  @Input() workspaceI18nVisible = false
-  @Input() propertyName: string | undefined = undefined
-  @Input() propertyKey: string | undefined = undefined
+  readonly workspace = input.required<Workspace>()
+  readonly workspaceI18nVisible = input(false)
+  readonly propertyName = input<string>()
+  readonly propertyKey = input<string>()
   @Output() workspaceI18nVisibleChange = new EventEmitter<boolean>()
+  /** emits the updated server-side workspace after a successful save (input is read-only) */
+  @Output() workspaceUpdated = new EventEmitter<Workspace>()
 
   private initialSnapshot = ''
   public translationsForm: FormArray
@@ -105,15 +107,15 @@ export class WorkspaceI18nComponent implements OnChanges {
   public ngOnChanges(changes: SimpleChanges): void {
     if (
       (changes['workspaceI18nVisible']?.currentValue === true || changes['propertyName']?.currentValue) &&
-      this.workspaceI18nVisible &&
-      this.propertyName
+      this.workspaceI18nVisible() &&
+      this.propertyName()
     ) {
       this.initForm()
     }
   }
 
   private initForm(): void {
-    const existing = this.workspace.i18n?.[this.propertyName!] ?? {}
+    const existing = this.workspace().i18n?.[this.propertyName()!] ?? {}
     this.translationsForm.clear()
     Object.entries(existing).forEach(([lang, val]) => {
       this.translationsForm.push(this.fb.group({ language: [lang], value: [val] }))
@@ -170,22 +172,25 @@ export class WorkspaceI18nComponent implements OnChanges {
   }
 
   public onSave(): void {
-    if (!this.propertyName) return
+    const propertyName = this.propertyName()
+    if (!propertyName) return
     const translations: { [key: string]: string } = {}
     this.translationsForm.controls.forEach((ctrl) => {
       const lang: string = ctrl.get('language')?.value
       const val: string = ctrl.get('value')?.value ?? ''
       if (lang) translations[lang] = val
     })
-    this.workspace.i18n = this.workspace.i18n ?? {}
-    this.workspace.i18n[this.propertyName] = translations
+    const workspace = this.workspace()
+    workspace.i18n = workspace.i18n ?? {}
+    workspace.i18n[propertyName] = translations
     this.workspaceApi
-      .updateWorkspace({ id: this.workspace.id!, updateWorkspaceRequest: { resource: this.workspace } })
+      .updateWorkspace({ id: workspace.id!, updateWorkspaceRequest: { resource: workspace } })
       .subscribe({
         next: (data) => {
           this.msgService.success({ summaryKey: 'ACTIONS.EDIT.MESSAGE.WORKSPACE.I18N.OK' })
           this.workspaceI18nVisibleChange.emit(false)
-          this.workspace = data // get current server-side settings (modification count, etc.)
+          // get current server-side settings (modification count, etc.) - the parent merges
+          this.workspaceUpdated.emit(data)
         },
         error: () => {
           this.msgService.error({ summaryKey: 'ACTIONS.EDIT.MESSAGE.WORKSPACE.I18N.NOK' })

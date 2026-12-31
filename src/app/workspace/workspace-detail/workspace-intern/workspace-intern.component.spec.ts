@@ -21,6 +21,10 @@ const workspace = {
 describe('WorkspaceInternComponent', () => {
   let component: WorkspaceInternComponent
   let fixture: ComponentFixture<WorkspaceInternComponent>
+  /** set an input signal after the fixture was created */
+  function setInput(name: string, value: unknown): void {
+    fixture.componentRef.setInput(name, value)
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -42,7 +46,7 @@ describe('WorkspaceInternComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WorkspaceInternComponent)
     component = fixture.componentInstance
-    component.workspace = workspace
+    setInput('workspace', workspace)
     fixture.detectChanges()
   })
 
@@ -52,7 +56,7 @@ describe('WorkspaceInternComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should disable form and filled', () => {
-      component.editMode = false
+      setInput('editMode', false)
 
       component.ngOnChanges()
 
@@ -61,7 +65,7 @@ describe('WorkspaceInternComponent', () => {
       expect(component.formGroup.controls['mandatory'].value).toBeFalse()
     })
     it('should enable form and filled', () => {
-      component.editMode = true
+      setInput('editMode', true)
 
       component.ngOnChanges()
 
@@ -71,7 +75,7 @@ describe('WorkspaceInternComponent', () => {
     })
     it('should not overwrite form values when workspace is undefined', () => {
       component.formGroup.get('operator')?.setValue(true)
-      component.workspace = undefined
+      setInput('workspace', undefined)
 
       component.ngOnChanges()
 
@@ -82,7 +86,7 @@ describe('WorkspaceInternComponent', () => {
       component.formGroup.get('operator')?.setValue(true)
       component.formGroup.get('mandatory')?.setValue(true)
       component.formGroup.get('disabled')?.setValue(true)
-      component.workspace = { id: 'id', name: 'name', displayName: 'name' }
+      setInput('workspace', { id: 'id', name: 'name', displayName: 'name' })
 
       component.ngOnChanges()
 
@@ -94,27 +98,32 @@ describe('WorkspaceInternComponent', () => {
 
   describe('save', () => {
     it('should return workspace copy filled from form', () => {
-      component.editMode = true
+      setInput('editMode', true)
       component.ngOnChanges()
       component.formGroup.setValue({
         operator: true,
         mandatory: true,
         disabled: true
       })
-      const original = { ...component.workspace }
+      const original = { ...component.workspace() }
 
       const result = component.onSave()
 
       expect(component.formGroup.valid).toBeTrue()
       expect(result?.mandatory).toBeTrue()
       expect(result?.disabled).toBeTrue()
-      expect(component.workspace?.mandatory).toBe(original.mandatory)
-      expect(component.workspace?.disabled).toBe(original.disabled)
-      expect(component.editMode).toBeFalse()
+      const workspaceValue = component.workspace()
+      expect(workspaceValue?.mandatory).toBe(original.mandatory)
+      expect(workspaceValue?.disabled).toBe(original.disabled)
+      // onSave returns the values for the parent to merge; the editMode input is
+      // read-only now and is re-bound by the parent after the save
     })
     it('should default null form values to false on save', () => {
-      // null control values exercise the `?? false` fallbacks in onSave
-      component.workspace = { id: 'id', name: 'name', displayName: 'name' }
+      // null control values exercise the `?? false` fallbacks in onSave;
+      // enable the controls first (ngOnChanges disables them when not in edit mode)
+      setInput('editMode', true)
+      setInput('workspace', { id: 'id', name: 'name', displayName: 'name' })
+      component.ngOnChanges()
       component.formGroup.setValue({ operator: null, mandatory: null, disabled: null })
 
       const result = component.onSave()
@@ -123,7 +132,7 @@ describe('WorkspaceInternComponent', () => {
       expect(result?.disabled).toBeFalse()
     })
     it('should return undefined when workspace is undefined', () => {
-      component.workspace = undefined
+      setInput('workspace', undefined)
 
       expect(component.onSave()).toBeUndefined()
     })

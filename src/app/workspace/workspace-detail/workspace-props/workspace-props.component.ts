@@ -1,7 +1,6 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnInit,
   OnChanges,
   Output,
@@ -12,7 +11,8 @@ import {
   Signal,
   computed,
   signal,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  input
 } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { AsyncPipe, Location } from '@angular/common'
@@ -89,9 +89,9 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
   private readonly wProductApi = inject(WorkspaceProductAPIService)
   private readonly cdr = inject(ChangeDetectorRef)
 
-  @Input() workspace: Workspace | undefined
-  @Input() editMode = true
-  @Input() isLoading = false
+  readonly workspace = input<Workspace>()
+  readonly editMode = input(true)
+  readonly isLoading = input(false)
   @Output() headerImageUrl = new EventEmitter<string>() // send logo url to detail header
 
   public displayI18nDialog = false
@@ -177,11 +177,12 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
   public ngOnChanges(changes: SimpleChanges): void {
     this.propsForm.disable()
 
-    if (this.workspace) {
-      if (changes['workspace']) this.fillForm(this.workspace)
-      if (this.editMode) this.propsForm.enable()
+    const workspace = this.workspace()
+    if (workspace) {
+      if (changes['workspace']) this.fillForm(workspace)
+      if (this.editMode()) this.propsForm.enable()
       // if a home page value exists then fill it into drop down list for displaying
-      if (this.workspace.homePage) this.productPaths.set([this.workspace.homePage])
+      if (workspace.homePage) this.productPaths.set([workspace.homePage])
     } else {
       this.propsForm.reset()
     }
@@ -190,8 +191,9 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
   private fillForm(workspace: Workspace): void {
     this.propsForm.patchValue(workspace)
     // initialize image variables: used URLs and if logo URLs exist
-    this.setBffImageUrl(this.workspace, RefType.Logo)
-    this.setBffImageUrl(this.workspace, RefType.LogoSmall)
+    const workspaceValue = this.workspace()
+    this.setBffImageUrl(workspaceValue, RefType.Logo)
+    this.setBffImageUrl(workspaceValue, RefType.LogoSmall)
   }
 
   /***************************************************************************
@@ -213,7 +215,7 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
 
   // the BFF URL is constant, so a version is appended after upload/remove to make app-image reload the image
   public getImageBffUrl(refType: RefType): string {
-    const url = Utils.bffImageUrl(this.imageBasePath, this.workspace?.name, refType)
+    const url = Utils.bffImageUrl(this.imageBasePath, this.workspace()?.name, refType)
     const version = this.imageVersion[refType]
     return url && version ? `${url}?v=${version}` : url
   }
@@ -234,11 +236,12 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
   }
   private proccessFile(file: File, refType: RefType): void {
     const regex = /^.*.(jpg|jpeg|png|svg)$/
+    const workspace = this.workspace()
     if (file.size > this.imageMaxSize)
       this.msgService.error({ summaryKey: 'IMAGE.CONSTRAINT.FAILED', detailKey: 'IMAGE.CONSTRAINT.SIZE' })
     else if (!regex.exec(file.name))
       this.msgService.error({ summaryKey: 'IMAGE.CONSTRAINT.FAILED', detailKey: 'IMAGE.CONSTRAINT.FILE_TYPE' })
-    else if (this.workspace) this.saveImage(this.workspace.name, file, refType) // store image
+    else if (workspace) this.saveImage(workspace.name, file, refType) // store image
   }
 
   // SAVE image
@@ -295,13 +298,14 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
     if (refType === RefType.LogoSmall && this.propsForm.get('smallLogoUrl')?.value) {
       this.propsForm.get('smallLogoUrl')?.setValue(null)
     }
-    this.bffUrl[refType] = Utils.bffImageUrl(this.imageBasePath, this.workspace?.name, refType)
+    this.bffUrl[refType] = Utils.bffImageUrl(this.imageBasePath, this.workspace()?.name, refType)
     this.cdr.markForCheck()
   }
   public onRemoveImage(refType: RefType) {
-    if (this.workspace?.name && this.bffUrl[refType]) {
+    const workspace = this.workspace()
+    if (workspace?.name && this.bffUrl[refType]) {
       // On VIEW mode: manage image is enabled
-      this.imageApi.deleteImage({ refId: this.workspace?.name, refType: refType }).subscribe({
+      this.imageApi.deleteImage({ refId: workspace?.name, refType: refType }).subscribe({
         next: () => {
           // reset - important to trigger the change in UI
           this.bffUrl[refType] = undefined
@@ -320,8 +324,9 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
 
   // called by workspace detail: returns the workspace with the changed form values, the input stays untouched
   public onSave(): Workspace | undefined {
-    if (!this.workspace) return undefined
-    if (this.propsForm.valid) return { ...this.workspace, ...this.getFormData() }
+    const workspace = this.workspace()
+    if (!workspace) return undefined
+    if (this.propsForm.valid) return { ...workspace, ...this.getFormData() }
     this.msgService.error({ summaryKey: 'VALIDATION.FORM_INVALID' })
     return undefined
   }
@@ -331,7 +336,7 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
     const changes: any = {}
     Object.keys(this.propsForm.controls).forEach((key) => {
       if (this.propsForm.value[key] !== undefined) {
-        if (this.propsForm.value[key] !== (this.workspace as any)[key]) {
+        if (this.propsForm.value[key] !== (this.workspace() as any)[key]) {
           changes[key] = this.propsForm.value[key]
         }
       }
@@ -344,17 +349,19 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
    */
 
   public prepareProductUrl(val: string): string | undefined {
-    if (this.workspace?.baseUrl) {
-      return val ? Location.joinWithSlash(this.workspace.baseUrl, val) : undefined
+    const workspace = this.workspace()
+    if (workspace?.baseUrl) {
+      return val ? Location.joinWithSlash(workspace.baseUrl, val) : undefined
     } else return undefined
   }
 
   public onOpenProductPaths(): void {
     // if paths already filled then prevent doing twice
-    if (this.productPaths().length > (this.workspace?.homePage ? 1 : 0)) return
-    if (this.workspace) {
+    if (this.productPaths().length > (this.workspace()?.homePage ? 1 : 0)) return
+    const workspace = this.workspace()
+    if (workspace) {
       this.wProductApi
-        .getProductsByWorkspaceId({ id: this.workspace.id! })
+        .getProductsByWorkspaceId({ id: workspace.id! })
         .pipe(
           map((val: any[]) => {
             const paths: string[] = []
@@ -371,12 +378,13 @@ export class WorkspacePropsComponent implements OnInit, OnChanges {
 
   // sometimes the theme is unknown, then add to the list
   public checkAndExtendThemes(themes: ExtendedTheme[]): ExtendedTheme[] {
-    if (!this.workspace?.theme) return themes
+    const workspace = this.workspace()
+    if (!workspace?.theme) return themes
     // create a mini
-    const currentTheme = { name: this.workspace?.theme, displayName: this.workspace?.theme } as ExtendedTheme
+    const currentTheme = { name: workspace?.theme, displayName: workspace?.theme } as ExtendedTheme
     // import case: imported theme might not be in the list (of current themes)
     if (themes.length === 0) return [currentTheme] // if themes could not be retrieved
-    if (!themes.some((t) => t.name === this.workspace?.theme)) themes.push(currentTheme)
+    if (!themes.some((t) => t.name === this.workspace()?.theme)) themes.push(currentTheme)
     return themes
   }
 
