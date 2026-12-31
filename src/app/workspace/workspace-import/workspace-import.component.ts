@@ -1,13 +1,13 @@
 import {
   Component,
   OnInit,
-  Input,
   Output,
   EventEmitter,
   inject,
   OnChanges,
   ChangeDetectionStrategy,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  input
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
@@ -74,8 +74,8 @@ export class WorkspaceImportComponent implements OnInit, OnChanges {
   private readonly msgService = inject(PortalMessageService)
   private readonly cdr = inject(ChangeDetectorRef)
 
-  @Input() displayDialog = false
-  @Input() resetDialog = true // provoke the onChange
+  readonly displayDialog = input(false)
+  readonly resetDialog = input(true) // provoke the onChange
   @Output() toggleImportDialogEvent = new EventEmitter<boolean>()
 
   public themeCheckboxEnabled = false
