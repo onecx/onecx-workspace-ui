@@ -43,10 +43,10 @@ export class OneCXCurrentWorkspaceLogoComponent implements ocxRemoteComponent, o
   readonly imageId = input<string>()
   readonly imageUrl = input<string>()
   readonly imageStyleClass = input<string>()
+  readonly imageType = input.required<RefType>()
   readonly useDefaultLogo = input(false)
   readonly logPrefix = input<string>()
   readonly logEnabled = input(false)
-  readonly imageType = input.required<RefType>()
 
   @Input() set ocxRemoteComponentConfig(config: RemoteComponentConfig) {
     this.ocxInitRemoteComponent(config)

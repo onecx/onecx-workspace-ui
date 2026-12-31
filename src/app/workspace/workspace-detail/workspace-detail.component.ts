@@ -5,7 +5,7 @@ import {
   Component,
   inject,
   OnInit,
-  ViewChild
+  viewChild
 } from '@angular/core'
 import { AsyncPipe, Location } from '@angular/common'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -74,9 +74,9 @@ export class WorkspaceDetailComponent implements OnInit, AfterViewInit {
   private readonly imageApi = inject(ImagesInternalAPIService)
   private readonly cd = inject(ChangeDetectorRef)
 
-  @ViewChild(WorkspacePropsComponent, { static: false }) workspacePropsComponent!: WorkspacePropsComponent
-  @ViewChild(WorkspaceContactComponent, { static: false }) workspaceContactComponent!: WorkspaceContactComponent
-  @ViewChild(WorkspaceInternComponent, { static: false }) workspaceInternComponent!: WorkspaceInternComponent
+  readonly workspacePropsComponent = viewChild.required(WorkspacePropsComponent)
+  readonly workspaceContactComponent = viewChild.required(WorkspaceContactComponent)
+  readonly workspaceInternComponent = viewChild.required(WorkspaceInternComponent)
 
   public actions$: Observable<Action[]> | undefined
   public editMode = false
@@ -137,9 +137,9 @@ export class WorkspaceDetailComponent implements OnInit, AfterViewInit {
 
   private onSaveWorkspace() {
     // get data from tabs
-    const workspaceContactData: Partial<Workspace> | undefined = this.workspaceContactComponent.onSave()
-    const workspaceInternData: Partial<Workspace> | undefined = this.workspaceInternComponent.onSave()
-    const workspacePropsData: Partial<Workspace> | undefined = this.workspacePropsComponent.onSave()
+    const workspaceContactData: Partial<Workspace> | undefined = this.workspaceContactComponent().onSave()
+    const workspaceInternData: Partial<Workspace> | undefined = this.workspaceInternComponent().onSave()
+    const workspacePropsData: Partial<Workspace> | undefined = this.workspacePropsComponent().onSave()
     // combine and save
     if (this.workspace?.name && workspacePropsData && workspaceContactData && workspaceInternData) {
       const workspaceData = {
