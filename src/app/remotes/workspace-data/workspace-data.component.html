@@ -1,8 +1,8 @@
 @let url = imageUrl$ | async;
 @if (url) {
   <img
-    [id]="imageId ?? 'ws_logo_' + workspaceName"
-    [class]="'border-round-sm ' + (imageStyleClass ?? '')"
+    [id]="imageId() ?? 'ws_logo_' + workspaceName()"
+    [class]="'border-round-sm ' + (imageStyleClass() ?? '')"
     alt="Workspace Logo"
     [ocxSrc]="url"
     aria-label="Workspace Logo"

@@ -40,9 +40,11 @@ describe('OneCXWorkspaceDataComponent', () => {
     getWorkspaceByName: jasmine.createSpy('getWorkspaceByName').and.returnValue(of({}))
   }
 
-  function setUp() {
+  function setUp(inputs: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(OneCXWorkspaceDataComponent)
     const component = fixture.componentInstance
+    // input signals must be set before the first change detection (ngOnChanges reads them)
+    Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value))
     fixture.detectChanges()
     return { fixture, component }
   }
@@ -111,10 +113,9 @@ describe('OneCXWorkspaceDataComponent', () => {
 
   describe('getting workspaces', () => {
     it('should get workspaces - successful with data', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({ dataType: 'workspaces' })
       const mockResponse: SearchWorkspacesResponse = { stream: workspaces }
       workspaceApiSpy.searchWorkspaces.and.returnValue(of(mockResponse))
-      component.dataType = 'workspaces'
 
       component.ngOnChanges()
 
@@ -130,10 +131,9 @@ describe('OneCXWorkspaceDataComponent', () => {
     })
 
     it('should get workspaces - successful without data', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({ dataType: 'workspaces' })
       const mockResponse: SearchWorkspacesResponse = { stream: [] }
       workspaceApiSpy.searchWorkspaces.and.returnValue(of(mockResponse))
-      component.dataType = 'workspaces'
 
       component.ngOnChanges()
 
@@ -149,10 +149,9 @@ describe('OneCXWorkspaceDataComponent', () => {
     })
 
     it('should get workspaces - successful without stream', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({ dataType: 'workspaces' })
       const mockResponse: SearchWorkspacesResponse = { stream: undefined }
       workspaceApiSpy.searchWorkspaces.and.returnValue(of(mockResponse))
-      component.dataType = 'workspaces'
 
       component.ngOnChanges()
 
@@ -168,10 +167,9 @@ describe('OneCXWorkspaceDataComponent', () => {
     })
 
     it('should get workspaces - failed', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({ dataType: 'workspaces' })
       const errorResponse = { status: 400, statusText: 'Error on getting workspaces' }
       workspaceApiSpy.searchWorkspaces.and.returnValue(throwError(() => errorResponse))
-      component.dataType = 'workspaces'
       spyOn(console, 'error')
 
       component.ngOnChanges()
@@ -189,8 +187,7 @@ describe('OneCXWorkspaceDataComponent', () => {
 
   describe('getting workspace', () => {
     it('should get workspace - rejected, missing name', () => {
-      const { component } = setUp()
-      component.dataType = 'workspace'
+      const { component } = setUp({ dataType: 'workspace' })
       workspaceApiSpy.getWorkspaceByName.and.returnValue(of())
 
       component.ngOnChanges()
@@ -199,10 +196,8 @@ describe('OneCXWorkspaceDataComponent', () => {
     })
 
     it('should get workspace - successful with data', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({ dataType: 'workspace', workspaceName: workspace1.name })
       workspaceApiSpy.getWorkspaceByName.and.returnValue(of({ resource: workspace1 }))
-      component.dataType = 'workspace'
-      component.workspaceName = workspace1.name
 
       component.ngOnChanges()
 
@@ -216,11 +211,9 @@ describe('OneCXWorkspaceDataComponent', () => {
     })
 
     it('should get workspace - failed', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({ dataType: 'workspace', workspaceName: workspace1.name })
       const errorResponse = { status: 400, statusText: 'Error on getting workspaces' }
       workspaceApiSpy.getWorkspaceByName.and.returnValue(throwError(() => errorResponse))
-      component.dataType = 'workspace'
-      component.workspaceName = workspace1.name
       spyOn(console, 'error')
 
       component.ngOnChanges()
@@ -237,12 +230,13 @@ describe('OneCXWorkspaceDataComponent', () => {
 
   describe('provide logo', () => {
     it('should load - initially', (done) => {
-      const { component } = setUp()
+      const { component } = setUp({
+        logEnabled: true,
+        logPrefix: 'get image url',
+        workspaceName: workspace1.name,
+        dataType: 'logo'
+      }) // log with prefix
       const infoSpy = spyOn(console, 'info')
-      component.logEnabled = true // log with prefix
-      component.logPrefix = 'get image url'
-      component.workspaceName = workspace1.name
-      component.dataType = 'logo'
 
       component.ngOnChanges()
       component.onImageLoad()
@@ -263,24 +257,26 @@ describe('OneCXWorkspaceDataComponent', () => {
 
     describe('provide logo - on error', () => {
       it('should load - failed - used: url', () => {
-        const { component } = setUp()
+        const { component } = setUp({
+          logEnabled: true,
+          workspaceName: workspace1.name,
+          imageUrl: 'http://image/url',
+          dataType: 'logo'
+        }) // log without prefix !
         const infoSpy = spyOn(console, 'info')
-        component.logEnabled = true // log without prefix !
-        component.workspaceName = workspace1.name
-        component.imageUrl = 'http://image/url'
-        component.dataType = 'logo'
 
-        component.onImageLoadError(component.imageUrl)
+        component.onImageLoadError(component.imageUrl()!)
 
         expect(infoSpy).toHaveBeenCalledWith('onecx-workspace-data:  => ', 'onImageLoadError using => http://image/url')
       })
 
       it('should use image - failed - use default', () => {
-        const { component } = setUp()
-        component.logEnabled = false
-        component.logPrefix = 'default logo'
-        component.workspaceName = workspace1.name
-        component.dataType = 'logo'
+        const { component } = setUp({
+          logEnabled: false,
+          logPrefix: 'default logo',
+          workspaceName: workspace1.name,
+          dataType: 'logo'
+        })
 
         component.onImageLoadError('base_url/bff/images/workspace1/logo')
 
@@ -290,9 +286,7 @@ describe('OneCXWorkspaceDataComponent', () => {
 
     describe('provide logo - get url', () => {
       it('should get image url - data type undefined', () => {
-        const { component } = setUp()
-        component.dataType = undefined
-        component.workspaceName = workspace1.name
+        const { component } = setUp({ dataType: undefined, workspaceName: workspace1.name })
 
         const url = component.getImageUrl(workspace1.name, 'other')
 
@@ -300,26 +294,28 @@ describe('OneCXWorkspaceDataComponent', () => {
       })
 
       it('should get image url - use input image url', () => {
-        const { component } = setUp()
-        component.dataType = 'logo'
-        component.logEnabled = false
-        component.logPrefix = 'url'
-        component.workspaceName = workspace1.name
-        component.imageUrl = '/url'
+        const { component } = setUp({
+          dataType: 'logo',
+          logEnabled: false,
+          logPrefix: 'url',
+          workspaceName: workspace1.name,
+          imageUrl: '/url'
+        })
 
         const url = component.getImageUrl(workspace1.name, 'url')
 
-        expect(url).toBe(component.imageUrl)
+        expect(url).toBe(component.imageUrl())
       })
 
       it('should get url - use default image url', () => {
-        const { component } = setUp()
-        component.dataType = 'logo'
-        component.logEnabled = false
-        component.logPrefix = 'default url'
-        component.workspaceName = workspace1.name
+        const { component } = setUp({
+          dataType: 'logo',
+          logEnabled: false,
+          logPrefix: 'default url',
+          workspaceName: workspace1.name,
+          useDefaultLogo: true
+        }) // enable use of default image
         component.defaultImageUrl = '/default/url'
-        component.useDefaultLogo = true // enable use of default image
 
         const url = component.getImageUrl(workspace1.name, 'default')
 
