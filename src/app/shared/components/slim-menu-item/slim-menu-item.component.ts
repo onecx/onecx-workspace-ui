@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, input } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { RouterModule } from '@angular/router'
 
@@ -18,9 +18,9 @@ import { ItemType, SlimMenuItem } from 'src/app/shared/model/slim-menu-item'
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ocx-menu-item-slim flex flex-column align-items-center justify-content-center',
-    '[class.ocx-menu-item-slim-active]': 'item?.active',
-    '[class.ocx-menu-item-slim-plus]': 'activeMode === SlimMenuMode.SLIM_PLUS',
-    '[id]': 'id'
+    '[class.ocx-menu-item-slim-active]': 'item()?.active',
+    '[class.ocx-menu-item-slim-plus]': 'activeMode() === SlimMenuMode.SLIM_PLUS',
+    '[id]': 'id()'
   }
 })
 export class SlimMenuItemComponent {
@@ -28,8 +28,8 @@ export class SlimMenuItemComponent {
   public SlimMenuMode = SlimMenuMode
   public wsRegExp = /\s/g
 
-  @Input() id: string = 'ws_slim_menu_item_'
-  @Input() item: SlimMenuItem | undefined
-  @Input() index: number = 0
-  @Input() activeMode: SlimMenuMode = SlimMenuMode.INACTIVE
+  readonly id = input<string>('ws_slim_menu_item_')
+  readonly item = input<SlimMenuItem>()
+  readonly index = input<number>(0)
+  readonly activeMode = input<SlimMenuMode>(SlimMenuMode.INACTIVE)
 }

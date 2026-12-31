@@ -1,7 +1,7 @@
-@if (item) {
+@if (item()) {
   <ng-container
     [ngTemplateOutlet]="itemTemplate"
-    [ngTemplateOutletContext]="{ $implicit: item, index: index }"
+    [ngTemplateOutletContext]="{ $implicit: item(), index: index() }"
   ></ng-container>
 
   <!-- ITEM CONTENT via TEMPLATE -->
@@ -73,7 +73,7 @@
 
   <!-- TEXT TEMPLATE -->
   <ng-template #textTemplate let-item>
-    @if (activeMode === SlimMenuMode.SLIM_PLUS) {
+    @if (activeMode() === SlimMenuMode.SLIM_PLUS) {
       @let whitespace_included = item.label?.match(wsRegExp);
       <div
         class="ocx-menu-item-slim-text text-center"
