@@ -201,6 +201,8 @@ describe('MenuDetailComponent', () => {
     menuApiServiceSpy.createMenuItemForWorkspace.calls.reset()
     menuApiServiceSpy.updateMenuItem.calls.reset()
     translateServiceSpy.get.calls.reset()
+    // to spy data: refill with neutral data
+    wProductApiServiceSpy.getProductsByWorkspaceId.and.returnValue(of({}))
   })
 
   beforeEach(() => {
