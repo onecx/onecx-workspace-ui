@@ -2,7 +2,7 @@
 
 Angular microfrontend for managing workspaces in OneCX.
 
-- **Documentation:** [onecx.github.io/docs/onecx-workspace/current/onecx-workspace-ui](https://github.io "OneCX Workspace UI documentation")
+- **Documentation:** [OneCX Workspace UI documentation](onecx.github.io/docs/onecx-workspace/current/onecx-workspace-ui)
 - **License:** [Apache-2.0](LICENSE)
 
 ## Development
